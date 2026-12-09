@@ -176,7 +176,7 @@ public sealed class TweakCatalog
     public static readonly HashSet<string> UserOverrides = [
         "update.automatic-updates-off", "security.realtime-protection-off",
         "update.services-off", "update.exclude-drivers", "update.no-auto-reboot",
-        "security.smartscreen-off", "security.cloud-protection-off",
+        "security.smartscreen-off", "security.cloud-protection-off", "security.uac-never-notify",
     ];
 
     public static bool IsForbidden(string text)

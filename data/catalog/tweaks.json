@@ -7442,6 +7442,47 @@
         "Also stops Magnifier or the On-screen Keyboard if they were set to start on the sign-in screen."
       ],
       "source": "Windows Settings > Accessibility > Narrator"
+    },
+    {
+      "id": "security.uac-never-notify",
+      "section": "windows",
+      "where": "Control Panel > Change User Account Control settings (slider to Never notify)",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "UAC: never notify",
+      "category": "Windows Update & Security",
+      "description": "Moves the User Account Control slider to 'Never notify'. Programs that ask for administrator rights get them without a prompt. UAC itself stays on (the EnableLUA switch is not touched), so Store apps and Windows features keep working. Use the switch again to put the slider back to Windows' default.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+        "values": {
+          "ConsentPromptBehaviorAdmin": 0,
+          "PromptOnSecureDesktop": 0
+        },
+        "applied_label": "Never notify",
+        "default_label": "Notify when apps make changes (Windows default)"
+      },
+      "read": "Control Panel > User Accounts > Change User Account Control settings",
+      "apply": "Write the values (administrator)",
+      "verify": "Read them back",
+      "revert": "Write the recorded values back, or delete them if they didn't exist",
+      "test": "Open Change User Account Control settings: the slider is at the bottom.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Any program, including malware you run by mistake, can now gain administrator rights without asking.",
+        "Windows Security may show a warning that UAC is off."
+      ],
+      "source": "Microsoft Learn: User Account Control settings and configuration (ConsentPromptBehaviorAdmin, PromptOnSecureDesktop)"
     }
   ]
 }
