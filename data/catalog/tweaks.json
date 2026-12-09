@@ -5283,6 +5283,48 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, NoViewContextMenu policy"
+    },
+    {
+      "id": "mouse.csrss-high-priority",
+      "section": "windows",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\csrss.exe\\PerfOptions > CpuPriorityClass",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Mouse input process (csrss.exe) at High priority",
+      "category": "Mouse",
+      "description": "csrss.exe is the Windows process that handles raw mouse and keyboard input. This starts it at High CPU priority (value 3) using the Image File Execution Options PerfOptions key, which some players find makes mouse movement feel smoother. There is no published benchmark, so it's a try-it switch. Never use Realtime (4): it can freeze the PC. Takes effect after a restart.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\csrss.exe\\PerfOptions",
+        "name": "CpuPriorityClass",
+        "value": 3,
+        "labels": {
+          "3": "High priority",
+          "2": "Normal (default)"
+        },
+        "absent_label": "Normal (Windows default)"
+      },
+      "read": "HKLM\\...\\Image File Execution Options\\csrss.exe\\PerfOptions > CpuPriorityClass",
+      "apply": "Set CpuPriorityClass to 3 (administrator)",
+      "verify": "Read the value again",
+      "revert": "Delete the value or write the recorded one back",
+      "test": "After a restart, Task Manager > Details shows csrss.exe at High.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Community-reported, not documented on Microsoft Learn.",
+        "Undo it from the Changes page and restart if mouse input feels worse or the PC misbehaves."
+      ],
+      "source": "Image File Execution Options PerfOptions (CpuPriorityClass), community-reported; not documented on Microsoft Learn"
     }
   ]
 }
