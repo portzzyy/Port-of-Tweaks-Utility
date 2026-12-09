@@ -13,6 +13,7 @@ internal static class RegLocation
     {
         "HKCU" => Registry.CurrentUser,
         "HKLM" => Registry.LocalMachine,
+        "HKU" => Registry.Users,
         var h => throw new InvalidDataException($"Unsupported hive '{h}'."),
     };
 
@@ -28,11 +29,14 @@ public sealed class RegistryMultiProvider : ISettingProvider
 {
     public string Kind => "registry.multi";
 
-    private static List<(string Name, int Want)> Values(TweakDefinition t)
+    /// <summary>A wanted value: a number (REG_DWORD) or text (REG_SZ).</summary>
+    private static List<(string Name, string Want, bool IsText)> Values(TweakDefinition t)
     {
         if (t.Args.ValueKind != JsonValueKind.Object || !t.Args.TryGetProperty("values", out var v) || v.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Missing 'values'.");
-        return v.EnumerateObject().Select(p => (p.Name, p.Value.GetInt32())).ToList();
+        return v.EnumerateObject().Select(p => p.Value.ValueKind == JsonValueKind.String
+            ? (p.Name, p.Value.GetString() ?? "", true)
+            : (p.Name, p.Value.GetInt32().ToString(CultureInfo.InvariantCulture), false)).ToList();
     }
 
     private static string Encode(IEnumerable<(string Name, string? Value)> pairs) =>
@@ -43,26 +47,52 @@ public sealed class RegistryMultiProvider : ISettingProvider
             .Select(x => x.Split('=', 2))
             .ToDictionary(x => x[0], x => x.Length > 1 && x[1] != "-" ? x[1] : null, StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>A value name may include sub-key parts ("Desktop\\Wallpaper"); the last part is the value, the rest extends the key.</summary>
+    private static (string SubKey, string Value) Split(TweakDefinition t, string name)
+    {
+        var key = t.ArgString("key") ?? "";
+        var full = key.Length > 0 ? key + "\\" + name : name;
+        var i = full.LastIndexOf('\\');
+        return i < 0 ? ("", full) : (full[..i], full[(i + 1)..]);
+    }
+
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
-        using var k = RegLocation.Root(t).OpenSubKey(RegLocation.Key(t));
+        var root = RegLocation.Root(t);
         return SettingValue.Of(Encode(Values(t).Select(v =>
-            (v.Name, k?.GetValue(v.Name) is int i ? i.ToString(CultureInfo.InvariantCulture) : (string?)null))));
+        {
+            var (sub, name) = Split(t, v.Name);
+            using var k = root.OpenSubKey(sub);
+            return (v.Name, k?.GetValue(name) switch
+            {
+                int i => i.ToString(CultureInfo.InvariantCulture),
+                string str when v.IsText => str,
+                _ => (string?)null,
+            });
+        })));
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>
-        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, (string?)v.Want.ToString(CultureInfo.InvariantCulture)))));
+        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, (string?)v.Want))));
 
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {
         var wanted = Decode(value.Value);
-        using var k = RegLocation.Root(t).CreateSubKey(RegLocation.Key(t), writable: true);
-        foreach (var (name, _) in Values(t))
+        var root = RegLocation.Root(t);
+        foreach (var (full, _, isText) in Values(t))
         {
-            if (wanted.TryGetValue(name, out var v) && v is not null)
-                k.SetValue(name, int.Parse(v, CultureInfo.InvariantCulture), RegistryValueKind.DWord);
+            var (sub, name) = Split(t, full);
+            if (wanted.TryGetValue(full, out var v) && v is not null)
+            {
+                using var k = root.CreateSubKey(sub, writable: true);
+                if (isText) k.SetValue(name, v, RegistryValueKind.String);
+                else k.SetValue(name, int.Parse(v, CultureInfo.InvariantCulture), RegistryValueKind.DWord);
+            }
             else
-                k.DeleteValue(name, throwOnMissingValue: false);
+            {
+                using var k = root.OpenSubKey(sub, writable: true);
+                k?.DeleteValue(name, throwOnMissingValue: false);
+            }
         }
     }
 

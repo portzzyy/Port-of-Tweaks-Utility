@@ -7323,6 +7323,125 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Windows Settings > Time & language > Typing"
+    },
+    {
+      "id": "windows.background-solid-black",
+      "section": "windows",
+      "where": "Settings > Personalization > Background > Personalize your background > Solid color",
+      "open": "ms-settings:personalization-background",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Desktop background: solid black",
+      "category": "Windows Settings",
+      "description": "Removes the wallpaper picture and sets a plain black background (Settings > Personalization > Background > Solid color). Takes effect after you sign out and back in.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKCU",
+        "key": "",
+        "values": {
+          "Control Panel\\Desktop\\Wallpaper": "",
+          "Control Panel\\Colors\\Background": "0 0 0",
+          "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Wallpapers\\BackgroundType": 1
+        },
+        "applied_label": "Solid black background",
+        "default_label": "Wallpaper picture (Windows default)"
+      },
+      "read": "Settings > Personalization > Background > Personalize your background > Solid color",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [
+        "Your current wallpaper path is saved first, so undo brings the picture back."
+      ],
+      "source": "Windows Settings > Personalization > Background"
+    },
+    {
+      "id": "windows.narrator-autostart-off",
+      "section": "windows",
+      "where": "Settings > Accessibility > Narrator > Start Narrator after sign-in",
+      "open": "ms-settings:easeofaccess-narrator",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Don't start Narrator after sign-in",
+      "category": "Windows Settings",
+      "description": "Clears the list of accessibility tools that start when you sign in, so Narrator doesn't.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.string",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows NT\\CurrentVersion\\Accessibility",
+        "name": "Configuration",
+        "value": "",
+        "labels": {
+          "": "Nothing starts at sign-in"
+        }
+      },
+      "read": "Settings > Accessibility > Narrator > Start Narrator after sign-in",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [
+        "Also stops Magnifier or the On-screen Keyboard if they were set to start at sign-in."
+      ],
+      "source": "Windows Settings > Accessibility > Narrator"
+    },
+    {
+      "id": "windows.narrator-before-signin-off",
+      "section": "windows",
+      "where": "Settings > Accessibility > Narrator > Start Narrator before sign-in",
+      "open": "ms-settings:easeofaccess-narrator",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Don't start Narrator before sign-in",
+      "category": "Windows Settings",
+      "description": "Clears the accessibility tools that start on the sign-in screen, so Narrator doesn't.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.string",
+      "args": {
+        "hive": "HKU",
+        "key": ".DEFAULT\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Accessibility",
+        "name": "Configuration",
+        "value": "",
+        "labels": {
+          "": "Nothing starts on the sign-in screen"
+        }
+      },
+      "read": "Settings > Accessibility > Narrator > Start Narrator before sign-in",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Also stops Magnifier or the On-screen Keyboard if they were set to start on the sign-in screen."
+      ],
+      "source": "Windows Settings > Accessibility > Narrator"
     }
   ]
 }
