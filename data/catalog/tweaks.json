@@ -5800,6 +5800,320 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Windows Settings > System > Shared experiences"
+    },
+    {
+      "id": "windows.search-icon-only",
+      "section": "windows",
+      "where": "Settings > Personalization > Taskbar > Search",
+      "open": "ms-settings:taskbar",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Taskbar search: icon only",
+      "category": "Windows Settings",
+      "description": "Shows just the search icon on the taskbar instead of the full search box.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "SearchboxTaskbarMode",
+        "value": 1,
+        "labels": {
+          "0": "Hidden",
+          "1": "Icon only",
+          "2": "Search box",
+          "3": "Icon and label"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > Personalization > Taskbar > Search",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Personalization > Taskbar"
+    },
+    {
+      "id": "windows.widgets-off",
+      "section": "windows",
+      "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh > AllowNewsAndInterests",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Widgets",
+      "category": "Windows Settings",
+      "description": "Removes the Widgets button and board using the 'Allow widgets' policy.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "windows11"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Dsh",
+        "name": "AllowNewsAndInterests",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh > AllowNewsAndInterests",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - NewsAndInterests / AllowNewsAndInterests"
+    },
+    {
+      "id": "windows.notifications-off",
+      "section": "windows",
+      "where": "Settings > System > Notifications > Notifications",
+      "open": "ms-settings:notifications",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off notifications from apps and senders",
+      "category": "Windows Settings",
+      "description": "Master switch for toast notifications, the same as Settings > System > Notifications.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+        "name": "ToastEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > System > Notifications > Notifications",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Notifications"
+    },
+    {
+      "id": "windows.notifications-lockscreen-off",
+      "section": "windows",
+      "where": "Settings > System > Notifications > Show notifications on the lock screen",
+      "open": "ms-settings:notifications",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide notifications on the lock screen",
+      "category": "Windows Settings",
+      "description": "Stops toast notifications appearing on the lock screen.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+        "name": "NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > System > Notifications > Show notifications on the lock screen",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Notifications"
+    },
+    {
+      "id": "windows.notifications-sounds-off",
+      "section": "windows",
+      "where": "Settings > System > Notifications > Allow notifications to play sounds",
+      "open": "ms-settings:notifications",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off notification sounds",
+      "category": "Windows Settings",
+      "description": "Stops notifications playing a sound.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+        "name": "NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > System > Notifications > Allow notifications to play sounds",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Notifications"
+    },
+    {
+      "id": "windows.notifications-tips-off",
+      "section": "windows",
+      "where": "Settings > System > Notifications > Additional settings > Get tips and suggestions",
+      "open": "ms-settings:notifications",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off tips and suggestions notifications",
+      "category": "Windows Settings",
+      "description": "Stops the 'Get tips and suggestions when using Windows' notifications.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338389Enabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > System > Notifications > Additional settings > Get tips and suggestions",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Notifications"
+    },
+    {
+      "id": "windows.notifications-welcome-off",
+      "section": "windows",
+      "where": "Settings > System > Notifications > Additional settings > Show the Windows welcome experience",
+      "open": "ms-settings:notifications",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off the Windows welcome experience",
+      "category": "Windows Settings",
+      "description": "Stops the 'Show the Windows welcome experience after updates' screen.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-310093Enabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > System > Notifications > Additional settings > Show the Windows welcome experience",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Notifications"
+    },
+    {
+      "id": "windows.storage-sense-off",
+      "section": "windows",
+      "where": "Settings > System > Storage > Storage Sense",
+      "open": "ms-settings:storagesense",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Storage Sense",
+      "category": "Windows Settings",
+      "description": "Stops Windows deleting temporary files and emptying the Recycle Bin on its own.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy",
+        "name": "01",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > System > Storage > Storage Sense",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Storage"
     }
   ]
 }
