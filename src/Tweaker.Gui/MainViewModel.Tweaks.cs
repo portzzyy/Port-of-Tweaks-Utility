@@ -334,7 +334,7 @@ public sealed partial class MainViewModel
 
     // ---------- Tabs (organised like WinUtil / Hellzerg: by what the tweak is for) ----------
 
-    public static readonly string[] TweakTabs = ["Windows", "GPU", "Power", "Storage", "Network", "Devices", "Registry & Kernel", "Privacy", "Repair", "Debloat"];
+    public static readonly string[] TweakTabs = ["Windows", "GPU", "Power", "Storage", "Network", "Devices", "Services", "Registry & Kernel", "Privacy", "Repair", "Debloat"];
 
     private string _tweakTab = "Windows";
     public string TweakTab
@@ -413,7 +413,7 @@ public sealed partial class MainViewModel
         "Storage" => "SSD and hard drive settings: TRIM, file-system behaviour and drive care. Each tile shows whether it suits an SSD, a hard drive or both.",
         "Network" => "TCP/IP settings, network repair commands, and every option and DNS server for your Ethernet and Wi-Fi adapters.",
         "Devices" => "MSI mode, interrupt priority and CPU affinity, and devices you can turn off.",
-        "Services" => "Windows services you can disable, plus switches for automatic Windows Updates and Defender real-time protection. Each switch remembers the original startup type and can be undone.",
+        "Services" => "Windows services you can switch off, such as telemetry, remote access and Windows Update services. Each switch remembers the original startup type, so you can undo it. Anti-cheat and core services are never touched.",
         "Registry & Kernel" => "Registry and boot (bcdedit) values for the scheduler and timers. Microsoft documents what these do, not that they raise FPS, so each is an optional switch with Microsoft's own note. Values other tools changed can be put back to the Windows default.",
         "Privacy" => "Telemetry, ads, tracking and AI features. For privacy, not FPS.",
         "Repair" => "Unlock Windows tools that malware or an old tweak pack blocked with a policy: Task Manager, Command Prompt, Registry Editor, Control Panel, Folder Options, Run and the right-click menu.",
@@ -439,7 +439,7 @@ public sealed partial class MainViewModel
         "network" => "Network",
         "storage" => "Storage",
         "devices" => "Devices",
-        "services" => "Windows",
+        "services" => "Services",
         "registry_kernel" => "Registry & Kernel",
         "privacy" => "Privacy",
         "repair" => "Repair",

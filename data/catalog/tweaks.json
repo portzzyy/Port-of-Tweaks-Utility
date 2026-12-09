@@ -1249,7 +1249,7 @@
     },
     {
       "id": "services.disable",
-      "section": "windows",
+      "section": "services",
       "where": "Services (services.msc) > double-click the service > Startup type",
       "open": "services.msc",
       "kind": "setting",
@@ -2521,7 +2521,7 @@
     },
     {
       "id": "windows.long-paths",
-      "section": "windows",
+      "section": "registry_kernel",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem > LongPathsEnabled",
       "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
       "kind": "setting",
@@ -2996,7 +2996,7 @@
     },
     {
       "id": "windows.menu-delay-fast",
-      "section": "windows",
+      "section": "registry_kernel",
       "where": "Registry: HKCU\\Control Panel\\Desktop > MenuShowDelay",
       "open": "regedit:HKEY_CURRENT_USER\\Control Panel\\Desktop",
       "kind": "setting",
@@ -4730,7 +4730,7 @@
     },
     {
       "id": "update.services-off",
-      "section": "windows",
+      "section": "services",
       "where": "Services (services.msc) > Windows Update and Update Orchestrator Service > Startup type",
       "open": "services.msc",
       "kind": "setting",
@@ -5525,7 +5525,7 @@
     },
     {
       "id": "windows.startup-delay-off",
-      "section": "windows",
+      "section": "registry_kernel",
       "where": "Registry: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize > StartupDelayInMSec",
       "open": "",
       "kind": "setting",
@@ -5844,7 +5844,7 @@
     },
     {
       "id": "windows.widgets-off",
-      "section": "windows",
+      "section": "registry_kernel",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh > AllowNewsAndInterests",
       "open": "",
       "kind": "setting",
@@ -7445,7 +7445,7 @@
     },
     {
       "id": "security.uac-never-notify",
-      "section": "windows",
+      "section": "registry_kernel",
       "where": "Control Panel > Change User Account Control settings (slider to Never notify)",
       "open": "",
       "kind": "setting",

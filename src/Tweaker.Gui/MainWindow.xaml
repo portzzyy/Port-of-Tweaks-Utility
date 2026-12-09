@@ -1057,6 +1057,8 @@
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Network}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Devices" Checked="OnTweakTab" Content="{Binding DevicesTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Devices}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Services" Checked="OnTweakTab" Content="{Binding ServicesTabLabel}" Margin="0,0,0,6"
+                                                 IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Services}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Registry &amp; Kernel" Checked="OnTweakTab" Content="{Binding RegistryKernelTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Registry &amp; Kernel}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Privacy" Checked="OnTweakTab" Content="{Binding PrivacyTabLabel}" Margin="0,0,0,6"
