@@ -6231,6 +6231,591 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Windows Settings > Gaming > Captures"
+    },
+    {
+      "id": "privacy.contacts-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Contacts",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block app access to contacts",
+      "category": "Privacy",
+      "description": "Stops apps reading your contacts. Applies to every app and user.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessContacts",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Contacts",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsAccessContacts"
+    },
+    {
+      "id": "privacy.calendar-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Calendar",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block app access to the calendar",
+      "category": "Privacy",
+      "description": "Stops apps reading your calendar. Applies to every app and user.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessCalendar",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Calendar",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsAccessCalendar"
+    },
+    {
+      "id": "privacy.tasks-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Tasks",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block app access to tasks",
+      "category": "Privacy",
+      "description": "Stops apps reading your tasks. Applies to every app and user.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessTasks",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Tasks",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsAccessTasks"
+    },
+    {
+      "id": "privacy.account-info-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Account info",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block app access to your account info",
+      "category": "Privacy",
+      "description": "Stops apps reading your name, picture and account details.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessAccountInfo",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Account info",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsAccessAccountInfo"
+    },
+    {
+      "id": "privacy.voice-activation-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Voice activation",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block voice activation",
+      "category": "Privacy",
+      "description": "Stops apps starting from a voice keyword, including on the lock screen.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsActivateWithVoice",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Voice activation",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsActivateWithVoice"
+    },
+    {
+      "id": "privacy.screenshot-capture-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Screenshots and screen recording",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block app access to screenshots and screen recording",
+      "category": "Privacy",
+      "description": "Stops apps capturing the screen programmatically.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessGraphicsCaptureProgrammatic",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Screenshots and screen recording",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsAccessGraphicsCaptureProgrammatic"
+    },
+    {
+      "id": "privacy.screenshot-borders-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Screenshot borders",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block apps turning off screenshot borders",
+      "category": "Privacy",
+      "description": "Stops apps removing the border that shows when the screen is captured.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsAccessGraphicsCaptureWithoutBorder",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Screenshot borders",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsAccessGraphicsCaptureWithoutBorder"
+    },
+    {
+      "id": "privacy.generative-ai-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Text and image generation",
+      "open": "ms-settings:privacy",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Block app access to text and image generation",
+      "category": "Privacy",
+      "description": "Stops apps using on-device generative AI models.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "name": "LetAppsGenerativeAI",
+        "value": 2,
+        "labels": {
+          "2": "Force deny",
+          "0": "User is in control"
+        },
+        "absent_label": "Not set (user is in control)"
+      },
+      "read": "Settings > Privacy & security > Text and image generation",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy / LetAppsGenerativeAI"
+    },
+    {
+      "id": "privacy.search-history-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Search permissions > History",
+      "open": "ms-settings:search-permissions",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Don't store search history on this device",
+      "category": "Privacy",
+      "description": "Stops Windows saving your searches to improve results.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+        "name": "IsDeviceSearchHistoryEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Privacy & security > Search permissions > History",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Privacy & security > Search permissions"
+    },
+    {
+      "id": "privacy.search-highlights-off",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Search permissions > More settings > Show search highlights",
+      "open": "ms-settings:search-permissions",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off search highlights",
+      "category": "Privacy",
+      "description": "Removes the daily illustrations and trending items from the search box.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+        "name": "IsDynamicSearchBoxEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Privacy & security > Search permissions > More settings > Show search highlights",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Privacy & security > Search permissions"
+    },
+    {
+      "id": "privacy.settings-suggestions-1",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
+      "open": "ms-settings:privacy-general",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide suggested content in Settings (1 of 3)",
+      "category": "Privacy",
+      "description": "Stops Windows showing suggested content and offers inside the Settings app.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-338393Enabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Privacy & security > Recommendations & offers"
+    },
+    {
+      "id": "privacy.settings-suggestions-2",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
+      "open": "ms-settings:privacy-general",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide suggested content in Settings (2 of 3)",
+      "category": "Privacy",
+      "description": "Stops Windows showing suggested content and offers inside the Settings app.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353694Enabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Privacy & security > Recommendations & offers"
+    },
+    {
+      "id": "privacy.settings-suggestions-3",
+      "section": "privacy",
+      "where": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
+      "open": "ms-settings:privacy-general",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide suggested content in Settings (3 of 3)",
+      "category": "Privacy",
+      "description": "Stops Windows showing suggested content and offers inside the Settings app.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+        "name": "SubscribedContent-353696Enabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Privacy & security > Recommendations & offers"
+    },
+    {
+      "id": "windows.narrator-shortcut-off",
+      "section": "windows",
+      "where": "Settings > Accessibility > Narrator > Keyboard shortcut for Narrator",
+      "open": "ms-settings:easeofaccess-narrator",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off the Narrator keyboard shortcut",
+      "category": "Windows Settings",
+      "description": "Stops Win+Ctrl+Enter starting Narrator by accident.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Narrator\\NoRoam",
+        "name": "WinEnterLaunchEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Accessibility > Narrator > Keyboard shortcut for Narrator",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Accessibility > Narrator"
+    },
+    {
+      "id": "windows.magnifier-smoothing-off",
+      "section": "windows",
+      "where": "Settings > Accessibility > Magnifier > Smooth edges of images and text",
+      "open": "ms-settings:easeofaccess-magnifier",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Magnifier: don't smooth edges of images and text",
+      "category": "Windows Settings",
+      "description": "Turns off bitmap smoothing in Magnifier.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\ScreenMagnifier",
+        "name": "UseBitmapSmoothing",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > Accessibility > Magnifier > Smooth edges of images and text",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in the Settings page named above.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Accessibility > Magnifier"
     }
   ]
 }
