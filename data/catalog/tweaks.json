@@ -5286,7 +5286,7 @@
     },
     {
       "id": "mouse.csrss-high-priority",
-      "section": "windows",
+      "section": "registry_kernel",
       "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\csrss.exe\\PerfOptions > CpuPriorityClass",
       "open": "",
       "kind": "setting",
