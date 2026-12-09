@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure logic: models, health rules, tweak catalog/engine, report rendering. No OS access, so it is fully unit-testable. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\data\catalog\tweaks.json" LogicalName="tweaks.json" />
+    <EmbeddedResource Include="..\..\data\catalog\myths.json" LogicalName="myths.json" />
+    <EmbeddedResource Include="..\..\data\catalog\debloat.json" LogicalName="debloat.json" />
+    <EmbeddedResource Include="..\..\data\catalog\apps.json" LogicalName="apps.json" />
+  </ItemGroup>
+</Project>

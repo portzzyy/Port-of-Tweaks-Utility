@@ -1,0 +1,116 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using Tweaker.Core.Tweaks;
+
+namespace Tweaker.Apply;
+
+/// <summary>
+/// Global TCP/IP settings, read with Get-NetTCPSetting / Get-NetOffloadGlobalSetting and set with the documented
+/// `netsh interface tcp set global`. Arg "param": "autotuning" (Receive Window Auto-Tuning) or "rss" (Receive Side Scaling).
+/// </summary>
+public sealed class TcpGlobalProvider : ISettingProvider
+{
+    public string Kind => "tcp.global";
+    public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
+
+    private static readonly Dictionary<string, string[]> Allowed = new()
+    {
+        ["autotuning"] = ["normal", "disabled", "highlyrestricted", "restricted", "experimental"],
+        ["rss"] = ["enabled", "disabled"],
+        ["ecn"] = ["enabled", "disabled"],
+        ["rsc"] = ["enabled", "disabled"],
+        ["congestion"] = ["cubic", "bbr2", "newreno", "ctcp", "dctcp"],
+    };
+
+    private static string Param(TweakDefinition t) =>
+        t.ArgString("param") is { } p && Allowed.ContainsKey(p) ? p : throw new InvalidDataException("Unknown TCP setting.");
+
+    public SettingValue Read(TweakDefinition t, TweakTarget target)
+    {
+        var script = Param(t) switch
+        {
+            "autotuning" => "[string](Get-NetTCPSetting -SettingName Internet).AutoTuningLevelLocal",
+            "rss" => "[string](Get-NetOffloadGlobalSetting).ReceiveSideScaling",
+            "rsc" => "[string](Get-NetOffloadGlobalSetting).ReceiveSegmentCoalescing",
+            "ecn" => "[string](Get-NetTCPSetting -SettingName Internet).EcnCapability",
+            _ => "[string](Get-NetTCPSetting -SettingName Internet).CongestionProvider",
+        };
+        return SettingValue.Of(NetAdapterAdvancedProvider.RunPowerShell(script).Trim().ToLowerInvariant());
+    }
+
+    public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>
+        SettingValue.Of(t.ArgString("value") ?? throw new InvalidDataException("Missing 'value'."));
+
+    public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
+    {
+        var p = Param(t);
+        var v = (value.Value ?? "").ToLowerInvariant();
+        if (!Allowed[p].Contains(v)) throw new InvalidOperationException($"'{value.Value}' isn't a valid value.");
+        string[] args = p switch
+        {
+            "autotuning" => ["interface", "tcp", "set", "global", $"autotuninglevel={v}"],
+            "congestion" => ["interface", "tcp", "set", "supplemental", "template=internet", $"congestionprovider={v}"],
+            "ecn" => ["interface", "tcp", "set", "global", $"ecncapability={v}"],
+            _ => ["interface", "tcp", "set", "global", $"{p}={v}"], // rss / rsc
+        };
+        var psi = new ProcessStartInfo("netsh.exe")
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException("Couldn't start netsh.");
+        var output = proc.StandardOutput.ReadToEnd() + proc.StandardError.ReadToEnd();
+        proc.WaitForExit(15_000);
+        if (proc.ExitCode != 0) throw new InvalidOperationException($"netsh failed: {output.Trim()}");
+    }
+
+    public string Describe(TweakDefinition t, SettingValue value) => value.Value switch
+    {
+        null or "" => "unknown",
+        "bbr2" => "BBR2", "cubic" => "CUBIC", "newreno" => "NewReno", "ctcp" => "CTCP", "dctcp" => "DCTCP",
+        var v => char.ToUpperInvariant(v[0]) + v[1..],
+    };
+}
+
+/// <summary>
+/// One-off network repair jobs from the command prompt, run elevated with fixed commands (never from user input).
+/// "flushdns", "renew" or "reset" (the classic winsock + TCP/IP reset, release/renew and DNS flush).
+/// </summary>
+public sealed class NetworkRepairAction(string job) : IActionProvider
+{
+    public string Kind => "net.repair." + job;
+
+    public static IEnumerable<NetworkRepairAction> All() => new[] { "flushdns", "renew", "reset", "arp" }.Select(j => new NetworkRepairAction(j));
+
+    private string[] Commands => job switch
+    {
+        "flushdns" => ["ipconfig /flushdns"],
+        "arp" => ["netsh interface ip delete arpcache"],
+        "renew" => ["ipconfig /release", "ipconfig /renew", "ipconfig /flushdns"],
+        "reset" => ["netsh winsock reset", "netsh int ip reset", "ipconfig /release", "ipconfig /renew", "ipconfig /flushdns"],
+        _ => throw new InvalidOperationException("Unknown network job."),
+    };
+
+    public string Describe() => string.Join(" → ", Commands);
+
+    public string Run(Action<string> progress)
+    {
+        foreach (var c in Commands) progress(c);
+        var needsAdmin = job != "flushdns";
+        var psi = new ProcessStartInfo("cmd.exe", "/c " + string.Join(" & ", Commands))
+        {
+            UseShellExecute = needsAdmin, Verb = needsAdmin && !ProcessElevator.IsProcessElevated() ? "runas" : "",
+            CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden,
+        };
+        try
+        {
+            using var p = Process.Start(psi) ?? throw new InvalidOperationException("Couldn't start the command prompt.");
+            if (!p.WaitForExit(120_000)) throw new TimeoutException("The commands took longer than 2 minutes.");
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            throw new OperationCanceledException("You declined the administrator prompt, so nothing was run.");
+        }
+        return job == "reset" ? "Network stack reset. Restart Windows to finish." : "Done.";
+    }
+}

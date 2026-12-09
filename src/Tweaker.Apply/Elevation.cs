@@ -1,0 +1,174 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Security.Principal;
+using System.Text;
+using System.Text.Json;
+using Tweaker.Core.Tweaks;
+
+namespace Tweaker.Apply;
+
+/// <summary>
+/// Privilege separation: the app runs as a normal user. For a tweak marked requires_admin, it relaunches
+/// itself elevated for exactly one write (one UAC prompt), then the normal-user app verifies and logs it.
+/// </summary>
+public sealed class ProcessElevator(string exePath) : IElevator
+{
+    public const string Argument = "--elevated-write";
+    public const string RestorePointArgument = "--elevated-restore-point";
+
+    public enum RestorePointResult { Created = 0, Skipped = 4, Unavailable = 5, Declined = 6, Failed = 7 }
+
+    /// <summary>Asks for admin once and creates a System Restore point, reporting whether Windows actually made one.</summary>
+    public RestorePointResult CreateRestorePoint(string description)
+    {
+        var payload = Convert.ToBase64String(Encoding.UTF8.GetBytes(description));
+        var psi = new ProcessStartInfo(exePath, $"{RestorePointArgument} {payload}")
+        {
+            UseShellExecute = true,
+            Verb = IsProcessElevated() ? "" : "runas",
+            WindowStyle = ProcessWindowStyle.Hidden,
+        };
+        try
+        {
+            using var p = Process.Start(psi);
+            if (p is null) return RestorePointResult.Failed;
+            p.WaitForExit();
+            return Enum.IsDefined(typeof(RestorePointResult), p.ExitCode) ? (RestorePointResult)p.ExitCode : RestorePointResult.Failed;
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223)
+        {
+            return RestorePointResult.Declined;
+        }
+    }
+
+    /// <summary>
+    /// Runs elevated. Counts restore points before and after, because Windows returns success but silently skips
+    /// a new point if one was made in the last 24 hours (default SystemRestorePointCreationFrequency).
+    /// </summary>
+    public static int RunRestorePoint(string payload, Action<string> log)
+    {
+        try
+        {
+            var description = Encoding.UTF8.GetString(Convert.FromBase64String(payload));
+            if (description.Length > 200) description = description[..200];
+            int Count()
+            {
+                using var searcher = new System.Management.ManagementObjectSearcher(@"root\default", "SELECT SequenceNumber FROM SystemRestore");
+                using var results = searcher.Get();
+                return results.Count;
+            }
+            var before = Count();
+            using var sr = new System.Management.ManagementClass(@"root\default", "SystemRestore", null);
+            using var inParams = sr.GetMethodParameters("CreateRestorePoint");
+            inParams["Description"] = description;
+            inParams["RestorePointType"] = 12; // MODIFY_SETTINGS
+            inParams["EventType"] = 100;       // BEGIN_SYSTEM_CHANGE
+            using var outParams = sr.InvokeMethod("CreateRestorePoint", inParams, null);
+            var rc = Convert.ToInt32(outParams["ReturnValue"]);
+            if (rc != 0)
+            {
+                log($"RESTORE POINT failed rc={rc} (System Restore may be off)");
+                return (int)RestorePointResult.Unavailable;
+            }
+            var created = Count() > before;
+            log(created ? "RESTORE POINT created" : "RESTORE POINT skipped by Windows (one already made in the last 24 hours)");
+            return (int)(created ? RestorePointResult.Created : RestorePointResult.Skipped);
+        }
+        catch (Exception ex)
+        {
+            log($"RESTORE POINT error: {ex.Message}");
+            return (int)RestorePointResult.Unavailable;
+        }
+    }
+
+    private sealed record Request(string TweakId, string TargetId, bool Exists, string? Value);
+
+    public bool IsElevated => IsProcessElevated();
+
+    public static bool IsProcessElevated()
+    {
+        using var id = WindowsIdentity.GetCurrent();
+        return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
+    }
+
+    public void WriteElevated(TweakDefinition t, TweakTarget target, SettingValue value)
+    {
+        var payload = Convert.ToBase64String(Encoding.UTF8.GetBytes(
+            JsonSerializer.Serialize(new Request(t.Id, target.Id, value.Exists, value.Value))));
+        // Command lines max out near 32K characters; a big hosts file goes through a request file instead.
+        if (payload.Length > 30_000)
+        {
+            var file = Path.Combine(Path.GetTempPath(), $"potu-request-{Guid.NewGuid():N}.txt");
+            File.WriteAllText(file, payload);
+            payload = "@" + file;
+        }
+        try { StartHelper(payload); }
+        finally
+        {
+            if (payload.StartsWith('@') && File.Exists(payload[1..])) File.Delete(payload[1..]);
+        }
+    }
+
+    private void StartHelper(string payload)
+    {
+        var psi = new ProcessStartInfo(exePath, $"{Argument} \"{payload}\"")
+        {
+            UseShellExecute = true,
+            Verb = "runas",
+            WindowStyle = ProcessWindowStyle.Hidden,
+        };
+        Process? p;
+        try
+        {
+            p = Process.Start(psi);
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == 1223) // ERROR_CANCELLED: UAC prompt declined
+        {
+            throw new OperationCanceledException("You declined the administrator prompt, so nothing was changed.");
+        }
+        using (p)
+        {
+            if (p is null) throw new InvalidOperationException("Couldn't start the administrator helper.");
+            p.WaitForExit();
+            if (p.ExitCode != 0) throw new InvalidOperationException($"The administrator helper couldn't make the change (code {p.ExitCode}).");
+        }
+    }
+
+    /// <summary>
+    /// Runs inside the elevated helper process. Only writes catalog entries that are shipped and marked
+    /// requires_admin; the key and value name always come from the built-in catalog, never from the caller.
+    /// </summary>
+    public static int RunElevatedWrite(string payload, Action<string> log)
+    {
+        try
+        {
+            if (payload.StartsWith('@'))
+            {
+                var file = payload[1..];
+                var text = File.ReadAllText(file);
+                try { File.Delete(file); } catch { /* temp file */ }
+                payload = text;
+            }
+            var req = JsonSerializer.Deserialize<Request>(Encoding.UTF8.GetString(Convert.FromBase64String(payload)))
+                      ?? throw new InvalidDataException("Empty request.");
+            var catalog = TweakCatalog.LoadEmbedded();
+            var t = catalog.Find(req.TweakId);
+            var target = new TweakTarget(req.TargetId, "");
+            if (t is null || t.Kind != TweakKind.Setting || !ProviderRegistry.Create().TryGetValue(t.Provider, out var provider)
+                || !provider.RequiresAdmin(t, target))
+            {
+                log($"ELEVATED refused: '{req.TweakId}' is not an admin setting in the built-in catalog");
+                return 2;
+            }
+            var value = req.Exists ? SettingValue.Of(req.Value ?? "") : SettingValue.Absent;
+            provider.Write(t, target, value);
+            log($"ELEVATED wrote {t.Id} = {value}");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            log($"ELEVATED failed: {ex}");
+            return 3;
+        }
+    }
+}

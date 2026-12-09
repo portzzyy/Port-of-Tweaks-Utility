@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tweaker.Apply/Tweaker.Apply.csproj" />
+    <Project Path="src/Tweaker.Cli/Tweaker.Cli.csproj" />
+    <Project Path="src/Tweaker.Core/Tweaker.Core.csproj" />
+    <Project Path="src/Tweaker.Gui/Tweaker.Gui.csproj" />
+    <Project Path="src/Tweaker.Probes/Tweaker.Probes.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Tweaker.Tests/Tweaker.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,160 @@
+{
+  // "Why we don't do this": popular tweaks that failed the placebo check or are harmful.
+  // Shown on the Myths page so people who come looking for them get an explanation instead.
+  "myths": [
+    {
+      "title": "Disabling GPU preemption (EnablePreemption = 0)",
+      "verdict": "Debug-only / harmful",
+      "why": "The page these packs cite was a Microsoft debugging guide and no longer exists. Microsoft's GPU preemption documentation says that without preemption, high-priority GPU work such as the desktop compositor gets delayed, causing glitches. A long-running GPU job can also hang the display until Windows resets the driver.",
+      "link": "https://learn.microsoft.com/windows-hardware/drivers/display/gpu-preemption"
+    },
+    {
+      "title": "'Resource Sets' (ResourcePolicyStore policy overrides)",
+      "verdict": "Undocumented / risky",
+      "why": "These packs rewrite about 100 internal Windows resource policies so that every background, frozen and paused app is treated as 'Critical' foreground work. Microsoft doesn't document these keys. Raising everything to the top priority removes the difference between the game and background apps, which is the opposite of the goal."
+    },
+    {
+      "title": "SerializeTimerExpiration",
+      "verdict": "Undocumented",
+      "why": "Not documented anywhere on Microsoft Learn. The only evidence offered is a video, with no before/after frame-time data. The Kernel tab checks it and can put the default (not set) back."
+    },
+    {
+      "title": "Kernel DPC and interrupt registry values (DpcTimeout, IdealDpcRate, ThreadDpcEnable, InterruptSteeringDisabled, DistributeTimers, DpcWatchdogPeriod)",
+      "verdict": "Unverified / risky",
+      "why": "Packs like AlchemyTweaks' 'Verified Tweaks' set these under Session Manager\\kernel. Microsoft doesn't document them as tuning settings, and the packs publish a video, not before/after frame-time numbers. Zeroing the DPC watchdog removes the check that catches a stuck driver, so a driver bug can freeze the PC instead of being reported. If you have real DPC latency, find the driver causing it with LatencyMon and update or replace it.",
+      "link": "https://learn.microsoft.com/windows-hardware/drivers/kernel/introduction-to-dpc-objects"
+    },
+    {
+      "title": "'Max Pending Interrupts' lists (TIMER_RESOLUTION, CPU_BOOST_POLICY, *_PENDING_INTERRUPTS under Session Manager\\Environment)",
+      "verdict": "Placebo",
+      "why": "Session Manager\\Environment holds system environment variables, the same list you see in System Properties > Environment Variables. Windows doesn't read settings like timer resolution or interrupt limits from variables with these names, so they do nothing except clutter every program's environment.",
+      "link": "https://learn.microsoft.com/windows/win32/procthread/environment-variables"
+    },
+    {
+      "title": "Disabling MMCSS, or its LazyMode / AlwaysOn values",
+      "verdict": "Placebo / harmful",
+      "why": "The Multimedia Class Scheduler raises the priority of audio and video threads so sound doesn't crackle under load. Turning the service off removes that protection; LazyMode and AlwaysOn aren't documented by Microsoft. No published frame-time data shows a gain.",
+      "link": "https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"
+    },
+    {
+      "title": "DWM registry overrides (FrameLatency, MaxQueuedPresentBuffers, debug flags) and restarting dwm.exe",
+      "verdict": "Placebo",
+      "why": "These values under Software\\Microsoft\\Windows\\DWM aren't documented settings. Games in fullscreen or using the flip model with independent flip already bypass desktop composition, which is what actually lowers latency. Use the Windowed games optimizations tweak instead.",
+      "link": "https://learn.microsoft.com/windows/win32/direct3ddxgi/for-best-performance--use-dxgi-flip-model"
+    },
+    {
+      "title": "NVMe driver parameters (QueueDepth, ForceFlush, NvmeMaxReadSplit and others under stornvme)",
+      "verdict": "Unverified / risky",
+      "why": "Microsoft doesn't document these as user settings for the inbox NVMe driver. Drive speed affects load times, not FPS. Values that sound like they change flushing or write behaviour risk data loss on a power cut if they do anything at all.",
+      "link": "https://learn.microsoft.com/windows-hardware/drivers/storage/stornvme-command-set-support"
+    },
+    {
+      "title": "NVIDIA: disabling dynamic P-states or HDCP",
+      "verdict": "Placebo / side effects",
+      "why": "Under load the GPU already runs at its top performance state, so locking it there only adds heat and power draw at idle. Turning HDCP off breaks protected video such as streaming services and Blu-ray. Neither is an NVIDIA-documented setting."
+    },
+    {
+      "title": "Power registry tweaks: CPPC off, PEP perf states off, package idle off, Modern Standby override, PCIe ASPM opt-out",
+      "verdict": "Harmful on many PCs",
+      "why": "CPPC is how the processor tells Windows which cores are fastest; turning it off can stop Windows from favouring them on Ryzen and hybrid Intel CPUs. The others mostly stop power saving: on desktops that's heat for no measured gain, on laptops it costs battery and can break sleep. Pick a power plan on the Tweaks page instead."
+    },
+    {
+      "title": "NTFS tunnelling off, extra kernel worker threads",
+      "verdict": "Placebo for games",
+      "why": "Tunnelling only keeps a file's creation date when an app saves by delete-and-rename. Extra worker threads matter for heavy server file workloads. Neither touches how a game renders frames, and no published frame-time data shows a difference."
+    },
+    {
+      "title": "Changing DNS to lower your ping",
+      "verdict": "Placebo",
+      "why": "DNS only turns a name into an address when a connection starts. Once you're in a game, packets go straight to the server's IP; your DNS server is never involved. A faster DNS can make web pages start loading a few milliseconds sooner, nothing more."
+    },
+    {
+      "title": "Ping boosters, 'network optimizers' and TCP tweaks (Nagle, TcpAckFrequency, NetworkThrottlingIndex)",
+      "verdict": "Placebo",
+      "why": "Almost all games send their traffic over UDP, which these TCP settings don't touch. Ping is set by distance, your ISP's route and congestion. Spikes when someone else uses the connection (bufferbloat) are fixed on the router with SQM (CAKE or FQ-CoDel), not in Windows. Check yours with the Waveform bufferbloat test.",
+      "link": "https://www.waveform.com/tools/bufferbloat"
+    },
+    {
+      "title": "Forcing timer resolution globally",
+      "verdict": "Placebo / harmful",
+      "why": "Since Windows 10 version 2004, timer resolution is per process: a tool forcing it no longer changes other programs' timing the way it used to. Forcing it mainly raises idle power use. Games that need a fine timer request it themselves.",
+      "link": "https://github.com/AlchemyTweaks/timer-resolution"
+    },
+    {
+      "title": "Disabling HPET or changing bcdedit timer settings (useplatformclock, disabledynamictick)",
+      "verdict": "Placebo on modern PCs",
+      "why": "Microsoft's own bcdedit documentation says disabledynamictick 'should only be used for debugging'. Modern Windows picks the best timer itself. These changes rarely help on current platforms, can hurt on some, and are easy to forget about later. Only worth investigating with a measured DPC-latency problem. disabledynamictick is offered on the Registry & Kernel tab as an optional switch, so you can test it yourself and undo it."
+    },
+    {
+      "title": "Registry cleaners and 'kernel optimizers'",
+      "verdict": "Placebo / harmful",
+      "why": "Leftover registry entries don't slow Windows down; the registry is indexed. Cleaners occasionally delete something needed, which is how they cause problems rather than fix them."
+    },
+    {
+      "title": "Custom 'gaming' Windows ISOs",
+      "verdict": "Harmful",
+      "why": "They strip security updates, Defender and components games and anti-cheat rely on, and you can't verify what else was changed. Any FPS difference comes from fewer background apps, which you can get safely on normal Windows."
+    },
+    {
+      "title": "Debloating Windows for FPS",
+      "verdict": "Placebo",
+      "why": "Installed apps that aren't running use no CPU or GPU time. Removing them doesn't raise FPS. What matters is what runs in the background while you play: see the Background apps and Startup apps pages. The Debloat section on the Tweaks page removes apps you don't want for a tidier, more private PC, and every removal can be undone."
+    },
+    {
+      "title": "Disabling Windows services, Xbox services or Game Bar",
+      "verdict": "Placebo / harmful",
+      "why": "Idle services cost essentially nothing. Disabling them breaks things: Xbox services and Game Bar are needed for Game Pass games, and AMD dual-CCD core parking depends on Game Bar. If you want to anyway, the Windows tab (Services group) switches them off one at a time, and each can be undone."
+    },
+    {
+      "title": "Disabling Secure Boot, TPM, VBS / Memory Integrity, or using unsigned drivers",
+      "verdict": "Harmful",
+      "why": "Kernel anti-cheats (Vanguard, FACEIT, and others) require these. Turning them off can stop games from launching and can get accounts flagged. Any gain from VBS off is small and specific; never worth the security loss on a gaming account."
+    },
+    {
+      "title": "Disabling CPU cores, ACPI devices or CPU vulnerability mitigations",
+      "verdict": "Harmful",
+      "why": "Disabling cores or devices removes capacity and can break power management. Mitigations protect against real attacks, and modern CPUs pay little for them. For AMD dual-CCD chips, core parking already handles which cores games use."
+    },
+    {
+      "title": "Disabling core parking with powercfg on AMD X3D",
+      "verdict": "Harmful on dual-CCD X3D",
+      "why": "On dual-CCD X3D processors, core parking is what keeps games on the cache CCD. Disabling it can lower FPS."
+    },
+    {
+      "title": "Raising voltage on Intel 13th/14th gen to stop crashes",
+      "verdict": "Harmful",
+      "why": "Crashes on these CPUs can mean the chip is already degraded by the Vmin Shift issue. More voltage speeds that up. Update the BIOS for Intel's microcode fix, use Intel's default power profile, and use Intel's warranty if crashes continue."
+    },
+    {
+      "title": "Ultimate Performance power plan on desktops",
+      "verdict": "Placebo (usually)",
+      "why": "Modern CPUs boost just as fast on Balanced, and Balanced is required for AMD dual-CCD core parking. Ultimate Performance mainly raises idle power and heat."
+    },
+    {
+      "title": "Win32PrioritySeparation, 'GPU priority' and SystemResponsiveness registry values",
+      "verdict": "Placebo",
+      "why": "Both are documented on Microsoft Learn, but only as what they do, never as a gaming gain. Win32PrioritySeparation sets how much extra time the foreground app gets, and Windows already gives it the maximum boost by default. For SystemResponsiveness, Microsoft says values below 10 are clamped to 20, so the popular '0' setting quietly does nothing, and 100 turns MMCSS off. No controlled frame-time test we know of shows a gain. Game Mode is the supported way to prioritise the game.",
+      "link": "https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"
+    },
+    {
+      "title": "Visual effects set to 'best performance'",
+      "verdict": "Placebo",
+      "why": "Animations and transparency are drawn by the GPU using a tiny fraction of its power. Turning them off doesn't raise in-game FPS on any modern graphics card; it only makes Windows look older. It can make the desktop feel snappier on old or weak PCs, so it's on the Windows tab as an optional switch, and you can undo it."
+    },
+    {
+      "title": "Disabling IPv6 or Teredo",
+      "verdict": "Placebo / harmful",
+      "why": "Games connect over whichever protocol works; turning IPv6 off doesn't lower ping and can break Xbox networking, Game Pass and some multiplayer matchmaking. Microsoft recommends against disabling IPv6."
+    },
+    {
+      "title": "Setting services to Manual, or turning off search indexing",
+      "verdict": "Placebo",
+      "why": "Services set to Manual start again as soon as something needs them, and idle services cost almost nothing. Turning off indexing makes Start and File Explorer search slow without changing game FPS."
+    },
+    {
+      "title": "C-States and Spread Spectrum off in the BIOS",
+      "verdict": "Negligible",
+      "why": "On modern platforms the effect on frame times is within run-to-run noise, while C-States off raises idle power and heat. Only worth trying with a measured latency problem."
+    }
+  ]
+}

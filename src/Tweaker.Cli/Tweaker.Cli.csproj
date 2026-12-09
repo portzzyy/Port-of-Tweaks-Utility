@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <AssemblyName>potu</AssemblyName>
+    <RootNamespace>Tweaker.Cli</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Product>Port of Tweaks Util</Product>
+    <Description>Read-only PC inventory and health check</Description>
+  </PropertyGroup>
+
+  <!--
+    Portable build for any user: one exe, no .NET install, no admin rights.
+      dotnet publish src/Tweaker.Cli -c Release -r win-x64
+      dotnet publish src/Tweaker.Cli -c Release -r win-arm64
+    Trimming stays off: WMI and JSON serialisation use reflection, and a trimmed build could silently drop data.
+  -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>none</DebugType>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tweaker.Core\Tweaker.Core.csproj" />
+    <ProjectReference Include="..\Tweaker.Probes\Tweaker.Probes.csproj" />
+    <ProjectReference Include="..\Tweaker.Apply\Tweaker.Apply.csproj" />
+  </ItemGroup>
+</Project>

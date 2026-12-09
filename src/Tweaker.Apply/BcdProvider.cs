@@ -1,0 +1,70 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+using Tweaker.Core.Tweaks;
+
+namespace Tweaker.Apply;
+
+/// <summary>
+/// One boolean option of the current boot entry, via the documented bcdedit /set and /deletevalue commands.
+/// Only option names on a fixed list can be changed; Secure Boot, test signing, hypervisor and
+/// integrity-check options are not on it (rule 6).
+/// </summary>
+public sealed partial class BcdOptionProvider : ISettingProvider
+{
+    public string Kind => "bcd.option";
+
+    private static readonly HashSet<string> Allowed = ["disabledynamictick", "useplatformtick"];
+
+    [GeneratedRegex(@"^\s*(\S+)\s+(.+?)\s*$")]
+    private static partial Regex Line();
+
+    private static string Option(TweakDefinition t)
+    {
+        var name = t.ArgString("option") ?? "";
+        if (!Allowed.Contains(name)) throw new InvalidOperationException($"'{name}' isn't a boot option this app changes.");
+        return name;
+    }
+
+    private static string Run(string args)
+    {
+        using var p = Process.Start(new ProcessStartInfo("bcdedit.exe", args)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        }) ?? throw new InvalidOperationException("Couldn't start bcdedit.");
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        p.WaitForExit(15_000);
+        if (p.ExitCode != 0)
+            throw new InvalidOperationException(output.Contains("denied", StringComparison.OrdinalIgnoreCase)
+                ? "Windows only lets administrators read boot settings. Run Port of Tweaks Util as administrator to see and change this."
+                : $"bcdedit failed: {output.Trim()}");
+        return output;
+    }
+
+    public SettingValue Read(TweakDefinition t, TweakTarget target)
+    {
+        var name = Option(t);
+        foreach (var raw in Run("/enum {current}").Split('\n'))
+        {
+            var m = Line().Match(raw);
+            if (m.Success && m.Groups[1].Value.Equals(name, StringComparison.OrdinalIgnoreCase))
+                return SettingValue.Of(m.Groups[2].Value.Trim().ToLowerInvariant());
+        }
+        return SettingValue.Absent;
+    }
+
+    public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) => SettingValue.Of(t.ArgString("value") ?? "yes");
+
+    public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
+    {
+        var name = Option(t);
+        if (!value.Exists) Run($"/deletevalue {{current}} {name}");
+        else
+        {
+            var v = value.Value is "yes" or "no" ? value.Value : throw new InvalidOperationException("Boot option values are yes or no.");
+            Run($"/set {{current}} {name} {v}");
+        }
+    }
+
+    public string Describe(TweakDefinition t, SettingValue value) =>
+        !value.Exists ? $"{t.ArgString("option")}: not set (Windows default)" : $"{t.ArgString("option")}: {value.Value}";
+}

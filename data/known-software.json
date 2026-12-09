@@ -1,0 +1,22 @@
+{
+  "_comment": "Software that injects overlays/hooks or polls hardware in the background. Matched by running process name (without .exe, case-insensitive). Data, not code: extend it with a reviewed PR. Being listed here is not a judgement that the software is bad.",
+  "entries": [
+    { "name": "Discord", "category": "overlay", "processes": ["Discord"], "note": "In-game overlay can be turned off per game in Discord settings." },
+    { "name": "Steam", "category": "overlay", "processes": ["steam", "GameOverlayUI"], "note": "In-game overlay can be turned off per game in Steam properties." },
+    { "name": "NVIDIA overlay", "category": "overlay", "processes": ["NVIDIA Overlay"], "note": null },
+    { "name": "AMD Software (Adrenalin)", "category": "overlay", "processes": ["RadeonSoftware"], "note": null },
+    { "name": "Xbox Game Bar", "category": "overlay", "processes": ["GameBar"], "note": "Keep it updated if your CPU relies on Game Mode for core scheduling." },
+    { "name": "MSI Afterburner", "category": "monitoring", "processes": ["MSIAfterburner"], "note": null },
+    { "name": "RivaTuner Statistics Server", "category": "overlay", "processes": ["RTSS"], "note": "Also used as a frame limiter; check its settings before A/B testing." },
+    { "name": "OBS Studio", "category": "capture", "processes": ["obs64"], "note": null },
+    { "name": "Medal", "category": "capture", "processes": ["Medal"], "note": null },
+    { "name": "Overwolf", "category": "overlay", "processes": ["Overwolf"], "note": null },
+    { "name": "Corsair iCUE", "category": "rgb-peripheral", "processes": ["iCUE"], "note": null },
+    { "name": "Logitech G HUB", "category": "rgb-peripheral", "processes": ["lghub", "lghub_agent"], "note": null },
+    { "name": "SignalRGB", "category": "rgb-peripheral", "processes": ["SignalRgb"], "note": null },
+    { "name": "OpenRGB", "category": "rgb-peripheral", "processes": ["OpenRGB"], "note": null },
+    { "name": "NZXT CAM", "category": "rgb-peripheral", "processes": ["NZXT CAM"], "note": null },
+    { "name": "SteelSeries GG", "category": "rgb-peripheral", "processes": ["SteelSeriesGG"], "note": null },
+    { "name": "Wallpaper Engine", "category": "background", "processes": ["wallpaper64", "wallpaper32"], "note": "Can be set to pause while a game is fullscreen." }
+  ]
+}

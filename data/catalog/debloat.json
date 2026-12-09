@@ -1,0 +1,34 @@
+{
+  // Preinstalled Store apps the Debloat section may offer to remove (for the current user only).
+  // Only apps listed here are ever offered. Never add: Microsoft.WindowsStore, Microsoft.XboxGamingOverlay
+  // (Game Bar: AMD core parking needs it), Microsoft.GamingApp, Microsoft.XboxIdentityProvider,
+  // Microsoft.SecHealthUI (Windows Security), Microsoft.DesktopAppInstaller (winget), frameworks (VCLibs, UI.Xaml, NET.Native).
+  "apps": [
+    { "name": "Microsoft.BingNews", "title": "Microsoft News" },
+    { "name": "Microsoft.BingWeather", "title": "Weather" },
+    { "name": "Microsoft.BingSearch", "title": "Bing Search" },
+    { "name": "Microsoft.GetHelp", "title": "Get Help" },
+    { "name": "Microsoft.Getstarted", "title": "Tips / Get Started" },
+    { "name": "Microsoft.MicrosoftSolitaireCollection", "title": "Solitaire & Casual Games" },
+    { "name": "Microsoft.MicrosoftOfficeHub", "title": "Microsoft 365 (Office) hub" },
+    { "name": "Microsoft.People", "title": "People" },
+    { "name": "Microsoft.WindowsFeedbackHub", "title": "Feedback Hub" },
+    { "name": "Microsoft.WindowsMaps", "title": "Maps" },
+    { "name": "Microsoft.Todos", "title": "Microsoft To Do" },
+    { "name": "Microsoft.PowerAutomateDesktop", "title": "Power Automate" },
+    { "name": "Microsoft.549981C3F5F10", "title": "Cortana" },
+    { "name": "Clipchamp.Clipchamp", "title": "Clipchamp" },
+    { "name": "Microsoft.MicrosoftStickyNotes", "title": "Sticky Notes" },
+    { "name": "Microsoft.WindowsAlarms", "title": "Clock" },
+    { "name": "Microsoft.YourPhone", "title": "Phone Link" },
+    { "name": "Microsoft.OutlookForWindows", "title": "Outlook (new)" },
+    { "name": "MSTeams", "title": "Microsoft Teams (personal)" },
+    { "name": "MicrosoftCorporationII.MicrosoftFamily", "title": "Microsoft Family Safety" },
+    { "name": "Microsoft.Windows.DevHome", "title": "Dev Home" },
+    { "name": "Microsoft.Copilot", "title": "Copilot" },
+    { "name": "Microsoft.ZuneVideo", "title": "Movies & TV" },
+    { "name": "Microsoft.WindowsSoundRecorder", "title": "Sound Recorder" },
+    { "name": "Microsoft.MixedReality.Portal", "title": "Mixed Reality Portal" },
+    { "name": "Microsoft.SkypeApp", "title": "Skype" }
+  ]
+}

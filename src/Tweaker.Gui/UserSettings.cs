@@ -1,0 +1,52 @@
+using System.IO;
+using System.Text.Json;
+using Tweaker.Core;
+
+namespace Tweaker.Gui;
+
+/// <summary>App preferences, stored in %LOCALAPPDATA%\Port of Tweaks Util\settings.json. Never touches system settings.</summary>
+public sealed class UserSettings
+{
+    public bool SkipIntro { get; set; }
+
+    /// <summary>0 Windows settings only, 1 + BIOS guides, 2 + overclocking guides, 3 + firmware guides. Chosen on first run.</summary>
+    public int RiskTolerance { get; set; }
+
+    public bool DarkMode { get; set; } = true;
+
+    /// <summary>Accent colour as #RRGGBB.</summary>
+    public string Accent { get; set; } = ThemeManager.DefaultAccent;
+
+    /// <summary>Scan automatically when the app opens (after the intro, or straight away if the intro is skipped).</summary>
+    public bool ScanOnLaunch { get; set; } = true;
+
+    private static string FilePath =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Product.FolderName, "settings.json");
+
+    public static UserSettings Load()
+    {
+        try
+        {
+            return File.Exists(FilePath)
+                ? JsonSerializer.Deserialize<UserSettings>(File.ReadAllText(FilePath)) ?? new UserSettings()
+                : new UserSettings();
+        }
+        catch
+        {
+            return new UserSettings(); // a damaged settings file just means defaults
+        }
+    }
+
+    public void Save()
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
+            File.WriteAllText(FilePath, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch
+        {
+            // preferences are optional; failing to save one must never break the app
+        }
+    }
+}

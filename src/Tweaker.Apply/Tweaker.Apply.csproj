@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The only project that writes system settings. Every write goes through TweakEngine (journal → write → verify). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Tweaker.Core\Tweaker.Core.csproj" />
+    <ProjectReference Include="..\Tweaker.Probes\Tweaker.Probes.csproj" />
+  </ItemGroup>
+</Project>
