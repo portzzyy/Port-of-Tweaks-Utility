@@ -6114,6 +6114,123 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Windows Settings > System > Storage"
+    },
+    {
+      "id": "windows.capture-audio-off",
+      "section": "windows",
+      "where": "Settings > Gaming > Captures > Record audio when I record a game",
+      "open": "ms-settings:gaming-gamedvr",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Don't record audio in game captures",
+      "category": "Windows Settings",
+      "description": "Stops game captures including sound, which saves a little CPU while capturing.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "AudioCaptureEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > Gaming > Captures > Record audio when I record a game",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in Settings > Gaming > Captures.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Gaming > Captures"
+    },
+    {
+      "id": "windows.capture-cursor-off",
+      "section": "windows",
+      "where": "Settings > Gaming > Captures > Capture mouse cursor when recording",
+      "open": "ms-settings:gaming-gamedvr",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Don't capture the mouse cursor in game captures",
+      "category": "Windows Settings",
+      "description": "Leaves the pointer out of game captures.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "CursorCaptureEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > Gaming > Captures > Capture mouse cursor when recording",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in Settings > Gaming > Captures.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Gaming > Captures"
+    },
+    {
+      "id": "windows.capture-off",
+      "section": "windows",
+      "where": "Settings > Gaming > Captures",
+      "open": "ms-settings:gaming-gamedvr",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off game capture",
+      "category": "Windows Settings",
+      "description": "Turns Windows game capture off, so Game Bar can't record clips or screenshots of games.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+        "name": "AppCaptureEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > Gaming > Captures",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Check the setting in Settings > Gaming > Captures.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Gaming > Captures"
     }
   ]
 }
