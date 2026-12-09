@@ -5325,6 +5325,481 @@
         "Undo it from the Changes page and restart if mouse input feels worse or the PC misbehaves."
       ],
       "source": "Image File Execution Options PerfOptions (CpuPriorityClass), community-reported; not documented on Microsoft Learn"
+    },
+    {
+      "id": "windows.task-view-off",
+      "section": "windows",
+      "where": "Settings > Personalization > Taskbar > Task view",
+      "open": "ms-settings:taskbar",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide the Task View button",
+      "category": "Taskbar",
+      "description": "Removes the Task View button from the taskbar. Win+Tab still works.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowTaskViewButton",
+        "value": 0,
+        "labels": {
+          "0": "Hidden",
+          "1": "Shown"
+        },
+        "absent_label": "Not set (Windows default: shown)"
+      },
+      "read": "Settings > Personalization > Taskbar > Task view",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Personalization > Taskbar"
+    },
+    {
+      "id": "windows.search-box-off",
+      "section": "windows",
+      "where": "Settings > Personalization > Taskbar > Search",
+      "open": "ms-settings:taskbar",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide the taskbar search box",
+      "category": "Taskbar",
+      "description": "Hides the search box so it takes no taskbar space. Search still works from the Start menu.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+        "name": "SearchboxTaskbarMode",
+        "value": 0,
+        "labels": {
+          "0": "Hidden",
+          "1": "Icon only",
+          "2": "Search box",
+          "3": "Icon and label"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > Personalization > Taskbar > Search",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Personalization > Taskbar"
+    },
+    {
+      "id": "windows.copilot-button-off",
+      "section": "windows",
+      "where": "Settings > Personalization > Taskbar > Copilot",
+      "open": "ms-settings:taskbar",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Hide the Copilot button",
+      "category": "Taskbar",
+      "description": "Removes the Copilot button from the taskbar. This hides the button only; the Privacy tab has a switch for the Copilot policy itself.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "windows11"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "ShowCopilotButton",
+        "value": 0,
+        "labels": {
+          "0": "Hidden",
+          "1": "Shown"
+        },
+        "absent_label": "Not set (Windows default: shown)"
+      },
+      "read": "Settings > Personalization > Taskbar > Copilot",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > Personalization > Taskbar"
+    },
+    {
+      "id": "windows.explorer-full-path",
+      "section": "windows",
+      "where": "File Explorer > View > Options > View > Display the full path in the title bar",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Show the full path in File Explorer's title bar",
+      "category": "File Explorer",
+      "description": "Shows the whole folder path in the window title instead of just the folder name.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState",
+        "name": "FullPath",
+        "value": 1,
+        "labels": {
+          "1": "Full path",
+          "0": "Folder name only"
+        },
+        "absent_label": "Not set (Windows default: folder name only)"
+      },
+      "read": "File Explorer > View > Options > View > Display the full path in the title bar",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "File Explorer folder options"
+    },
+    {
+      "id": "windows.shake-off",
+      "section": "windows",
+      "where": "Settings > System > Multitasking > Title bar window shake",
+      "open": "ms-settings:multitasking",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Aero Shake",
+      "category": "Windows Settings",
+      "description": "Stops other windows minimizing when you shake a window by its title bar, which can trigger by accident while dragging in games' launchers.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+        "name": "DisallowShaking",
+        "value": 1,
+        "labels": {
+          "1": "Off",
+          "0": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Settings > System > Multitasking > Title bar window shake",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Multitasking"
+    },
+    {
+      "id": "windows.startup-delay-off",
+      "section": "windows",
+      "where": "Registry: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize > StartupDelayInMSec",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Remove the delay before startup apps launch",
+      "category": "Startup",
+      "description": "Windows waits a few seconds after the desktop appears before starting your startup programs. Setting this delay to 0 starts them straight away. It does not make anything run faster, it only removes the wait.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+        "name": "StartupDelayInMSec",
+        "value": 0,
+        "labels": {
+          "0": "No delay"
+        },
+        "absent_label": "Not set (Windows default: a short delay)"
+      },
+      "read": "Registry: HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize > StartupDelayInMSec",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [
+        "Many startup apps starting at once can make the desktop feel busy for the first moments after sign-in."
+      ],
+      "source": "Community-reported; not documented on Microsoft Learn"
+    },
+    {
+      "id": "kernel.disable-paging-executive",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management > DisablePagingExecutive",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Keep the kernel and drivers in RAM",
+      "category": "Kernel & scheduler",
+      "description": "Stops Windows paging kernel and driver code out to the page file, so it stays in memory. Only worth it with plenty of RAM (16 GB or more); on small-memory PCs it leaves less for games.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+        "name": "DisablePagingExecutive",
+        "value": 1,
+        "labels": {
+          "1": "Kept in RAM",
+          "0": "Can be paged out"
+        },
+        "absent_label": "Not set (Windows default: can be paged out)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management > DisablePagingExecutive",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Leaves less RAM for apps on PCs with 8 GB or less."
+      ],
+      "source": "Windows registry value, described in Microsoft's older memory management documentation; no published benchmark"
+    },
+    {
+      "id": "debloat.edge-startup-boost-off",
+      "section": "debloat",
+      "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > StartupBoostEnabled",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Edge starting with Windows (Startup boost)",
+      "category": "Browsers",
+      "description": "Edge preloads itself at sign-in so it opens faster, using memory and CPU in the background. This turns that off.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "StartupBoostEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Edge default: on)"
+      },
+      "read": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > StartupBoostEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Microsoft Edge policy StartupBoostEnabled"
+    },
+    {
+      "id": "debloat.edge-background-off",
+      "section": "debloat",
+      "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > BackgroundModeEnabled",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Edge running in the background after you close it",
+      "category": "Browsers",
+      "description": "Keeps Edge from staying active in the background once its windows are closed.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "BackgroundModeEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Edge default: on)"
+      },
+      "read": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > BackgroundModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Microsoft Edge policy BackgroundModeEnabled"
+    },
+    {
+      "id": "debloat.edge-sidebar-off",
+      "section": "debloat",
+      "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > HubsSidebarEnabled",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off the Edge sidebar",
+      "category": "Browsers",
+      "description": "Removes the Edge sidebar (Copilot, shopping and Bing panels).",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "HubsSidebarEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Edge default: on)"
+      },
+      "read": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > HubsSidebarEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Microsoft Edge policy HubsSidebarEnabled"
+    },
+    {
+      "id": "debloat.chrome-background-off",
+      "section": "debloat",
+      "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Chrome running in the background after you close it",
+      "category": "Browsers",
+      "description": "Keeps Chrome from staying active in the background once its windows are closed.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "BackgroundModeEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Chrome default: on)"
+      },
+      "read": "Registry policy: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Chrome Enterprise policy BackgroundModeEnabled"
+    },
+    {
+      "id": "privacy.shared-experiences-off",
+      "section": "privacy",
+      "where": "Settings > System > Shared experiences",
+      "open": "ms-settings:crossdevice",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Shared experiences (cross-device)",
+      "category": "Privacy",
+      "description": "Stops this PC sharing activity and Nearby sharing data with your other devices and Microsoft's connected-devices platform.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Windows\\CurrentVersion\\CDP",
+        "name": "CdpSessionUserAuthzPolicy",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Settings > System > Shared experiences",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Windows Settings > System > Shared experiences"
     }
   ]
 }
