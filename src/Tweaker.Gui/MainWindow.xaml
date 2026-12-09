@@ -359,6 +359,12 @@
                             </Border>
                         </Grid>
                     </RadioButton>
+                    <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Tag="Repair" Checked="OnNav">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE90F;" Margin="0,0,12,0" />
+                            <TextBlock Text="Repair" />
+                        </StackPanel>
+                    </RadioButton>
                     <RadioButton Style="{StaticResource NavItem}" GroupName="Nav" Tag="Cleaner" Checked="OnNav">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" Margin="0,0,12,0" />
@@ -1055,8 +1061,7 @@
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Registry &amp; Kernel}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Privacy" Checked="OnTweakTab" Content="{Binding PrivacyTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Privacy}" />
-                                    <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Repair" Checked="OnTweakTab" Content="{Binding RepairTabLabel}" Margin="0,0,0,6"
-                                                 IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Debloat}" />
+                                    
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Debloat" Checked="OnTweakTab" Content="{Binding DebloatTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Debloat}" />
                                 </WrapPanel>

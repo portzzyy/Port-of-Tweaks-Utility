@@ -598,7 +598,12 @@ public partial class MainWindow : Window
     {
         if (sender is RadioButton { Tag: string page } && _vm is not null)
         {
-            _vm.Page = page;
+            if (page == "Repair") { _vm.Page = "Tweaks"; _vm.TweakTab = "Repair"; }
+            else
+            {
+                _vm.Page = page;
+                if (page == "Tweaks" && _vm.TweakTab == "Repair") _vm.TweakTab = "Windows";
+            }
             PageScroll?.ScrollToTop();
             if (page == "Apps") _ = _vm.LoadAppsAsync();
             if (page == "Background") _ = _vm.LoadRunningAppsAsync();
