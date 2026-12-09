@@ -54,7 +54,16 @@ public partial class MainWindow : Window
     {
         if (sender is not FrameworkElement { DataContext: TweakRowVm row } || !_vm.IsIdle) return;
         if (row.IsOn && row.Row.Change is { } change) await _vm.UndoAsync(change);
-        else await _vm.ApplyAsync(row);
+        else
+        {
+            var d = row.Row.Definition;
+            var effects = d.SideEffects is { Count: > 0 } ? "\n\nHeads up:\n  • " + string.Join("\n  • ", d.SideEffects) : "";
+            var text = $"{d.Title}\n\nWhat it changes: {d.Apply}\nWhere: {d.Where}\n\n{d.Description}{effects}\n\n" +
+                       "Your current value is saved first, the change is checked after, and you can undo it on the Changes page.";
+            var ask = MessageBox.Show(this, text, "Apply this change?", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+            if (ask != MessageBoxResult.OK) { _vm.RefreshTweaks(); return; }
+            await _vm.ApplyAsync(row);
+        }
     }
 
     private async void OnUndoChange(object sender, RoutedEventArgs e)
@@ -436,6 +445,44 @@ public partial class MainWindow : Window
                 "Devices", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) == MessageBoxResult.OK)
             await _vm.ToggleDeviceEnabledAsync(row);
         else _ = _vm.LoadDevicesAsync();
+    }
+
+    private void OnSaveNip(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.SaveFileDialog { FileName = "PortOfTweaks-LowLatency.nip", Filter = "NVIDIA Profile Inspector profile (*.nip)|*.nip" };
+        if (dlg.ShowDialog(this) != true) return;
+        (string Name, string Id, string Value)[] s =
+        [
+            ("Power management mode", "1057EB71", "1"),
+            ("Maximum pre-rendered frames", "007BA09E", "1"),
+            ("Shader Cache - Cache Size", "00198FFF", "1"),
+            ("Texture filtering - Quality", "00CE2691", "20"),
+            ("Threaded optimization", "20C1221E", "1"),
+            ("Vertical Sync", "00A879CF", "138413895"),
+            ("Variable refresh rate - G-SYNC for windowed mode", "1194F158", "2"),
+        ];
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("<?xml version=\"1.0\" encoding=\"utf-16\"?>");
+        sb.AppendLine("<ArrayOfProfile>");
+        sb.AppendLine("  <Profile>");
+        sb.AppendLine("    <ProfileName>Base Profile</ProfileName>");
+        sb.AppendLine("    <Executeables />");
+        sb.AppendLine("    <Settings>");
+        foreach (var (name, id, value) in s)
+        {
+            sb.AppendLine("      <ProfileSetting>");
+            sb.AppendLine($"        <SettingNameInfo>{name}</SettingNameInfo>");
+            sb.AppendLine($"        <SettingID>{Convert.ToUInt32(id, 16)}</SettingID>");
+            sb.AppendLine($"        <SettingValue>{value}</SettingValue>");
+            sb.AppendLine("        <ValueType>Dword</ValueType>");
+            sb.AppendLine("      </ProfileSetting>");
+        }
+        sb.AppendLine("    </Settings>");
+        sb.AppendLine("  </Profile>");
+        sb.AppendLine("</ArrayOfProfile>");
+        System.IO.File.WriteAllText(dlg.FileName, sb.ToString(), System.Text.Encoding.Unicode);
+        MessageBox.Show(this, "Saved. In NVIDIA Profile Inspector choose Import (the profile icon), pick this file, then Apply changes. It sets the Base Profile (all games): power mode max performance, 1 pre-rendered frame, shader cache on, texture filtering high performance, threaded optimization on, V-Sync forced off, G-SYNC in windowed mode. The same settings are also available as switches on the GPU tab, with undo.",
+            "Profile saved", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
     private async void OnGpuTool(object sender, RoutedEventArgs e)

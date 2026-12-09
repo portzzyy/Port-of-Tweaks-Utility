@@ -36,7 +36,7 @@ public sealed class AppVm(AppEntry entry, bool installed, Brush tile, Action cha
     public string Tooltip => $"{Entry.Description}\n{Entry.Id}{(IsInstalled ? "\nInstalled" : "")}";
 
     /// <summary>The app's own icon, from its Start menu shortcut when it's installed; otherwise the letter tile shows.</summary>
-    public System.Windows.Media.ImageSource? Icon => IsInstalled ? StartMenuIcons.For(Entry.Name) : null;
+    public System.Windows.Media.ImageSource? Icon => (IsInstalled ? StartMenuIcons.For(Entry.Name) : null) ?? BundledIcons.For(Entry.Id);
     public bool HasIcon => Icon is not null;
 }
 
@@ -311,5 +311,31 @@ internal static class StartMenuIcons
         var icon = link is null ? null : FileIcons.For(Target(link) ?? link);
         Cache[appName] = icon;
         return icon;
+    }
+}
+
+/// <summary>Icons shipped inside the exe (assets/appicons), so apps that aren't installed still show a logo. Nothing is downloaded at run time.</summary>
+internal static class BundledIcons
+{
+    private static readonly Dictionary<string, System.Windows.Media.ImageSource?> Cache = [];
+
+    public static System.Windows.Media.ImageSource? For(string id)
+    {
+        if (Cache.TryGetValue(id, out var hit)) return hit;
+        System.Windows.Media.ImageSource? img = null;
+        try
+        {
+            var uri = new Uri($"pack://application:,,,/AppIcons/{id.Replace('+', 'p')}.png", UriKind.Absolute);
+            var bmp = new System.Windows.Media.Imaging.BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = uri;
+            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bmp.EndInit();
+            bmp.Freeze();
+            img = bmp;
+        }
+        catch { }
+        Cache[id] = img;
+        return img;
     }
 }

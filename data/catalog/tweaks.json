@@ -5283,6 +5283,48 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, NoViewContextMenu policy"
+    },
+    {
+      "id": "windows.cs2-high-priority",
+      "section": "windows",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\cs2.exe\\PerfOptions > CpuPriorityClass",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Counter-Strike 2 always runs at High priority",
+      "category": "Gaming",
+      "description": "Starts cs2.exe at High CPU priority every time, using the Windows Image File Execution Options PerfOptions key. Some players report smoother mouse movement; there is no published benchmark, so treat it as a try-it switch and undo it if you notice no difference. The same key works for any game: change the exe name in the key by hand.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\cs2.exe\\PerfOptions",
+        "name": "CpuPriorityClass",
+        "value": 3,
+        "labels": {
+          "3": "High priority",
+          "2": "Normal (default)"
+        },
+        "absent_label": "Normal (Windows default)"
+      },
+      "read": "HKLM\\...\\Image File Execution Options\\cs2.exe\\PerfOptions > CpuPriorityClass",
+      "apply": "Set CpuPriorityClass to 3 (administrator)",
+      "verify": "Read the value again",
+      "revert": "Delete the key value or write the recorded one back",
+      "test": "Task Manager > Details shows cs2.exe at High after launch.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Anti-cheats such as FACEIT may object to Image File Execution Options entries; check your platform's rules.",
+        "High priority can starve other apps (Discord, OBS) on weak CPUs."
+      ],
+      "source": "Image File Execution Options PerfOptions (CpuPriorityClass), community-reported; not documented on Microsoft Learn"
     }
   ]
 }

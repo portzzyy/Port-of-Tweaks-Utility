@@ -1160,6 +1160,8 @@
                                 <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Tag="Orbmu2k.nvidiaProfileInspector" Click="OnGpuTool"
                                         Content="{Binding ProfileInspectorButton}" Visibility="{Binding HasNvidia, Converter={StaticResource BoolVis}}"
                                         ToolTip="Per-game NVIDIA driver profiles and every hidden setting" />
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="OnSaveNip" Content="Save low-latency profile (.nip)" Visibility="{Binding HasNvidia, Converter={StaticResource BoolVis}}"
+                                        ToolTip="A ready-made profile for NVIDIA Profile Inspector: lowest latency and highest FPS settings" />
                                 <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Tag="Wagnardsoft.DisplayDriverUninstaller" Click="OnGpuTool"
                                         Content="{Binding DduButton}" ToolTip="Display Driver Uninstaller: removes the GPU driver completely for a clean install" />
                                 <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Tag="Guides" Click="OnGoToPage" Content="Clean install &amp; driver guides →" />

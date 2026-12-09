@@ -29,6 +29,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="../../assets/appicons/*.png" Link="AppIcons/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Tweaker.Core\Tweaker.Core.csproj" />
     <ProjectReference Include="..\Tweaker.Probes\Tweaker.Probes.csproj" />
     <ProjectReference Include="..\Tweaker.Apply\Tweaker.Apply.csproj" />
