@@ -424,7 +424,7 @@ public sealed partial class MainViewModel
     /// <summary>Fixed group order inside a tab (Windows tab mostly); anything else sorts after, by what needs doing.</summary>
     private static readonly string[] GroupOrder =
     [
-        "Mouse", "Keyboard & accessibility", "Gaming", "Windows Settings", "File Explorer", "Taskbar", "Appearance", "System",
+        "Windows Settings", "Control Panel", "Mouse", "File Explorer", "Startup",
         "Windows Update & Security", "Services", "Repair",
         "All GPUs", "NVIDIA", "Power", "SSD", "Hard drive", "All drives", "TCP/IP", "Network", "Repair", "Tools",
     ];
