@@ -21,7 +21,7 @@ public sealed class UserSettings
     public bool ScanOnLaunch { get; set; } = true;
 
     private static string FilePath =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Product.FolderName, "settings.json");
+        Path.Combine(Product.DataFolder, "settings.json");
 
     public static UserSettings Load()
     {

@@ -14,8 +14,7 @@ public sealed class StartupEntryProvider : ISettingProvider
 {
     public string Kind => "startup.entry";
 
-    public static string BackupFolder => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Product.FolderName, "startup-backup");
+    public static string BackupFolder => Path.Combine(Product.DataFolder, "startup-backup");
 
     private sealed record Loc(string Hive, string Key, string Name);
 

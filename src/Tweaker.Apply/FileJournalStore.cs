@@ -14,8 +14,7 @@ public sealed class FileJournalStore(string? path = null) : IJournalStore
 {
     public string Path { get; } = path ?? DefaultPath;
 
-    public static string DefaultPath => System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Product.FolderName, "changes.jsonl");
+    public static string DefaultPath => System.IO.Path.Combine(Product.DataFolder, "changes.jsonl");
 
     private static readonly JsonSerializerOptions Options = new()
     {

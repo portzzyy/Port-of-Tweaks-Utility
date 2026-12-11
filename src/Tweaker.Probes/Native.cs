@@ -99,6 +99,13 @@ internal static class Native
     [DllImport("powrprof.dll")]
     private static extern uint PowerReadFriendlyName(IntPtr rootPowerKey, ref Guid schemeGuid, IntPtr subGroup, IntPtr powerSetting, IntPtr buffer, ref uint bufferSize);
 
+    [DllImport("ntdll.dll")]
+    private static extern int NtQueryTimerResolution(out uint minimum, out uint maximum, out uint current);
+
+    /// <summary>The timer interval Windows is using right now, in 100 ns units. 156250 = the 15.625 ms default; 5000 = 0.5 ms.</summary>
+    public static int? CurrentTimerResolution() =>
+        NtQueryTimerResolution(out _, out _, out var cur) == 0 && cur > 0 ? (int)cur : null;
+
     [DllImport("kernel32.dll")]
     private static extern IntPtr LocalFree(IntPtr hMem);
 

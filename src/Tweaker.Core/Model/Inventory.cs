@@ -27,6 +27,9 @@ public sealed class SystemInventory
     public List<VolumeInfo> Volumes { get; set; } = [];
     public List<DisplayInfo> Displays { get; set; } = [];
     public PowerInfo? Power { get; set; }
+
+    /// <summary>Current system timer resolution in 100 ns units (NtQueryTimerResolution). Null when it couldn't be read.</summary>
+    public int? TimerResolution100ns { get; set; }
     public GraphicsSettingsInfo? GraphicsSettings { get; set; }
     public List<NetworkAdapterInfo> NetworkAdapters { get; set; } = [];
     public List<AudioDeviceInfo> AudioDevices { get; set; } = [];

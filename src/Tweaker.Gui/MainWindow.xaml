@@ -1862,5 +1862,35 @@
             <TextBlock Text="{Binding VersionText}" Foreground="{DynamicResource Faint}" FontSize="11.5"
                        HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,18" />
         </Grid>
+
+        <!-- ================= Launch animation: boat + wave, then the name ================= -->
+        <Grid x:Name="Splash" Grid.ColumnSpan="2" Background="{DynamicResource Bg}" IsHitTestVisible="True">
+            <Canvas x:Name="SplashScene" Width="600" Height="260" HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                <Path x:Name="SplashWaveBack" Stroke="{DynamicResource Accent}" StrokeThickness="3" Opacity="0.35" Canvas.Top="30"
+                      Data="M-600,200 C-550,170 -500,230 -450,200 S-350,170 -300,200 S-200,230 -150,200 S-50,170 0,200 S100,230 150,200 S250,170 300,200 S400,230 450,200 S550,170 600,200 S700,230 750,200 S850,170 900,200">
+                    <Path.RenderTransform><TranslateTransform x:Name="SplashWaveBackShift" /></Path.RenderTransform>
+                </Path>
+                <Grid x:Name="SplashBoat" Width="110" Height="110" Canvas.Top="60" Canvas.Left="0" RenderTransformOrigin="0.5,0.9">
+                    <Grid.RenderTransform>
+                        <TransformGroup>
+                            <RotateTransform x:Name="SplashBoatTilt" />
+                            <TranslateTransform x:Name="SplashBoatShift" X="-200" />
+                        </TransformGroup>
+                    </Grid.RenderTransform>
+                    <Path Fill="{DynamicResource Accent}" Data="M54,6 L54,70 L100,70 Z" />
+                    <Path Fill="{DynamicResource Accent}" Opacity="0.6" Data="M50,16 L50,70 L14,70 Z" />
+                    <Path Fill="{DynamicResource Accent}" Data="M6,76 L104,76 L88,98 L22,98 Z" />
+                </Grid>
+                <Path x:Name="SplashWaveFront" Stroke="{DynamicResource Accent}" StrokeThickness="4" Canvas.Top="52"
+                      Data="M-600,200 C-550,170 -500,230 -450,200 S-350,170 -300,200 S-200,230 -150,200 S-50,170 0,200 S100,230 150,200 S250,170 300,200 S400,230 450,200 S550,170 600,200 S700,230 750,200 S850,170 900,200">
+                    <Path.RenderTransform><TranslateTransform x:Name="SplashWaveFrontShift" /></Path.RenderTransform>
+                </Path>
+            </Canvas>
+            <StackPanel x:Name="SplashTitle" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
+                <Image Source="{DynamicResource LogoImage}" Height="110" HorizontalAlignment="Center" Stretch="Uniform" />
+                <TextBlock Text="Port of Tweaks Util" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                <TextBlock Text="Checking your PC…" Style="{StaticResource MutedText}" FontSize="13.5" HorizontalAlignment="Center" Margin="0,6,0,0" />
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>

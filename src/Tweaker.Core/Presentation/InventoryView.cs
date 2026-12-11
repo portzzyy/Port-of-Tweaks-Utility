@@ -76,6 +76,8 @@ public static class InventoryView
 
         tiles.Add(new("Power plan", Fmt.Text(inv.Power?.ActiveSchemeName),
             inv.Chassis is null ? null : inv.Chassis.Kind.ToString()));
+        tiles.Add(new("Timer resolution", inv.TimerResolution100ns is int t ? $"{t / 10000d:0.###} ms" : Fmt.Unknown,
+            inv.TimerResolution100ns is int t2 ? (t2 >= 150000 ? "Windows default. Games can request finer." : "Finer than default: some app requested it.") : null));
         return tiles;
     }
 

@@ -38,6 +38,7 @@ public static class InventoryCollector
         inv.Volumes = ctx.RunList("volumes", Volumes);
         inv.Displays = ctx.RunList("displays", Native.Displays);
         inv.Power = ctx.Run("power-plan", Native.ActivePowerScheme);
+        try { inv.TimerResolution100ns = Native.CurrentTimerResolution(); } catch { /* ntdll export missing: leave unknown */ }
         inv.GraphicsSettings = ctx.Run("game-mode+hags", GraphicsSettings);
         inv.NetworkAdapters = ctx.RunList("network", Network);
         inv.AudioDevices = ctx.RunList("audio", Audio);

@@ -12,7 +12,7 @@ public class InventoryViewTests
         var tiles = InventoryView.Tiles(inv);
         var sections = InventoryView.Sections(inv);
 
-        Assert.Equal(6, tiles.Count);
+        Assert.Equal(7, tiles.Count);
         Assert.All(tiles, t => Assert.False(string.IsNullOrWhiteSpace(t.Value)));
         Assert.Contains(tiles, t => t.Value == Fmt.Unknown);
         Assert.Contains(sections, s => s.Title == "Processor");

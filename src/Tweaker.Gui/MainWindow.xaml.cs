@@ -20,7 +20,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        _vm.ShowIntro = !_settings.SkipIntro;
+        _vm.ShowIntro = false; // the launch animation replaces the old intro card; the scan starts straight away
         Icon = Logo.CreateWindowIcon();
         DataContext = _vm;
         SourceInitialized += (_, _) => UseDarkTitleBar();
@@ -31,8 +31,35 @@ public partial class MainWindow : Window
         ThemeManager.Changed += () => UseDarkTitleBar();
         Loaded += async (_, _) =>
         {
-            if (!_vm.ShowIntro && _vm.OptScanOnLaunch) await _vm.ScanAsync();
+            PlaySplash();
+            // The scan runs on a background task while the animation plays, so the UI never waits on it.
+            if (_vm.OptScanOnLaunch) await _vm.ScanAsync();
         };
+    }
+
+    // ---------- Launch animation (~1.6 s, never blocks the scan) ----------
+
+    private void PlaySplash()
+    {
+        var ease = new System.Windows.Media.Animation.CubicEase { EasingMode = System.Windows.Media.Animation.EasingMode.EaseOut };
+        System.Windows.Media.Animation.DoubleAnimation Anim(double from, double to, double sec, double begin = 0, bool useEase = true) =>
+            new(from, to, TimeSpan.FromSeconds(sec)) { BeginTime = TimeSpan.FromSeconds(begin), EasingFunction = useEase ? ease : null };
+
+        // Waves drift sideways forever (they are wider than the scene and tile every 300 px); the boat sails in from the left.
+        var driftBack = new System.Windows.Media.Animation.DoubleAnimation(0, 300, TimeSpan.FromSeconds(2.2)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever };
+        var driftFront = new System.Windows.Media.Animation.DoubleAnimation(0, -300, TimeSpan.FromSeconds(1.6)) { RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever };
+        SplashWaveBackShift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, driftBack);
+        SplashWaveFrontShift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, driftFront);
+        SplashBoatShift.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty, Anim(-200, 245, 0.8));
+        var bob = new System.Windows.Media.Animation.DoubleAnimation(-4, 4, TimeSpan.FromSeconds(0.45)) { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever };
+        SplashBoatTilt.BeginAnimation(System.Windows.Media.RotateTransform.AngleProperty, bob);
+
+        // Scene blinks out at 0.95 s, the name fades in, then the whole layer fades away into the Dashboard.
+        SplashScene.BeginAnimation(OpacityProperty, Anim(1, 0, 0.22, 0.95, false));
+        SplashTitle.BeginAnimation(OpacityProperty, Anim(0, 1, 0.3, 1.1, false));
+        var done = Anim(1, 0, 0.28, 1.65, false);
+        done.Completed += (_, _) => Splash.Visibility = Visibility.Collapsed;
+        Splash.BeginAnimation(OpacityProperty, done);
     }
 
     // ---------- Intro ----------

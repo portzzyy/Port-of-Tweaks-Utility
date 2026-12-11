@@ -7,7 +7,7 @@ namespace Tweaker.Probes;
 public static class AppPaths
 {
     public static string LogFolder =>
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Product.FolderName, "logs");
+        Path.Combine(Product.DataFolder, "logs");
 
     /// <summary>Documents\Port of Tweaks Util, falling back to LocalAppData or Temp if Documents isn't writable.</summary>
     public static string ReportFolder()
