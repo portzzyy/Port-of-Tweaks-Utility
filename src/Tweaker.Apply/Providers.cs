@@ -285,6 +285,25 @@ public sealed class RegistryDwordProvider : ISettingProvider
             using var k = root.OpenSubKey(key, writable: true);
             k?.DeleteValue(name, throwOnMissingValue: false);
         }
+        // Explorer keeps its view options in memory; tell it they changed so File Explorer and Folder Options show the new value.
+        if (key.StartsWith(@"Software\Microsoft\Windows\CurrentVersion\Explorer", StringComparison.OrdinalIgnoreCase))
+            NotifyExplorer();
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, string lParam, uint flags, uint timeout, out IntPtr result);
+
+    [System.Runtime.InteropServices.DllImport("shell32.dll")]
+    private static extern void SHChangeNotify(int eventId, uint flags, IntPtr item1, IntPtr item2);
+
+    private static void NotifyExplorer()
+    {
+        try
+        {
+            SendMessageTimeout((IntPtr)0xFFFF, 0x001A, IntPtr.Zero, "ShellState", 2, 2000, out _);   // WM_SETTINGCHANGE
+            SHChangeNotify(0x08000000, 0, IntPtr.Zero, IntPtr.Zero);                                   // SHCNE_ASSOCCHANGED: refresh shell views
+        }
+        catch { /* the setting is saved either way; Explorer picks it up on the next window */ }
     }
 
     public string Describe(TweakDefinition t, SettingValue value) =>
