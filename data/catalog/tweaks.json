@@ -1432,7 +1432,8 @@
             "name": "FrameServer",
             "label": "Windows Camera Frame Server",
             "note": "Lets several apps share a webcam. Off may break webcam use in some apps."
-          }
+          },
+          {"name": "TabletInputService", "label": "Touch Keyboard and Handwriting Panel", "note": "Powers the on-screen keyboard, touch typing and pen handwriting. Leave it on if you use a touchscreen or pen."}
         ]
       },
       "read": "The service's Start and DelayedAutostart registry values",
