@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using Tweaker.Core.Health;
 using Tweaker.Core.Reporting;
 using Tweaker.Probes;
@@ -8,11 +8,11 @@ namespace Tweaker.Cli;
 internal static class Program
 {
     private const string Usage = """
-        potu — Port of Tweaks Util, command-line edition. Scans change nothing; tweaks are recorded and undoable.
+        potu â€” Port of Tweaks Util, command-line edition. Scans change nothing; tweaks are recorded and undoable.
         For the windowed app, run PortOfTweaksUtil.exe instead.
 
         Running potu.exe with no arguments creates an HTML report in
-        Documents\Port of Tweaks Util and opens it in your browser.
+        the Data\reports folder next to the program and opens it in your browser.
 
         Usage:
           potu inventory [--out FILE] [--psu TEXT]
@@ -22,7 +22,7 @@ internal static class Program
           potu report [--format md|html|json] [--out FILE] [--psu TEXT]
               Inventory + findings as Markdown (default), HTML or JSON.
 
-        Tweaks (each change: original saved → applied → read back → kept, or restored automatically):
+        Tweaks (each change: original saved â†’ applied â†’ read back â†’ kept, or restored automatically):
           potu tweaks                 List tweaks and their state on this PC.
           potu apply ID [--target T]  Apply one tweak (T = display device, e.g. \.\DISPLAY1).
           potu changes                Show the change log.

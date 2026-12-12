@@ -9,9 +9,16 @@ public static class AppPaths
     public static string LogFolder =>
         Path.Combine(Product.DataFolder, "logs");
 
-    /// <summary>Documents\Port of Tweaks Util, falling back to LocalAppData or Temp if Documents isn't writable.</summary>
+    /// <summary>Data\reports next to the exe (portable). Falls back to Documents, LocalAppData or Temp if that isn't writable.</summary>
     public static string ReportFolder()
     {
+        try
+        {
+            var portable = Path.Combine(Product.DataFolder, "reports");
+            Directory.CreateDirectory(portable);
+            return portable;
+        }
+        catch { /* fall through to the user folders */ }
         foreach (var root in new[]
                  {
                      Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
