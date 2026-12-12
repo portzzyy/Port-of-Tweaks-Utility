@@ -77,10 +77,16 @@ public sealed class TweakEngine(
     public IReadOnlyList<TweakRow> Evaluate(SystemInventory inv)
     {
         var active = Changes().Where(c => c.IsActive).ToList();
-        var rows = new List<TweakRow>();
+        // Each read can start PowerShell, netsh or sc (about a second apiece); read serially they took ~20 s
+        // before anything showed. Reads are independent, so run them side by side and keep the catalog order.
+        var work = new List<(TweakDefinition Def, TweakTarget Target)>();
         foreach (var def in catalog.Applicable)
-        {
             foreach (var target in Conditions.Targets(def, inv))
+                work.Add((def, target));
+        var results = new TweakRow?[work.Count];
+        Parallel.For(0, work.Count, new ParallelOptions { MaxDegreeOfParallelism = 8 }, i =>
+        {
+            var (def, target) = work[i];
             {
                 var change = active.LastOrDefault(c => c.TweakId == def.Id && c.TargetId == target.Id);
                 var (applies, reason) = Conditions.Check(def, inv, target);
@@ -89,8 +95,8 @@ public sealed class TweakEngine(
                     if (def.Kind == TweakKind.Action)
                     {
                         var a = ActionFor(def);
-                        rows.Add(new(def, target, applies ? RowState.Optional : RowState.NotApplicable, a.Describe(), applies ? null : reason, null));
-                        continue;
+                        results[i] = new(def, target, applies ? RowState.Optional : RowState.NotApplicable, a.Describe(), applies ? null : reason, null);
+                        return;
                     }
                     var p = ProviderFor(def);
                     var current = p.Read(def, target);
@@ -100,19 +106,19 @@ public sealed class TweakEngine(
                         : current == desired ? RowState.AlreadyGood
                         : def.Recommend ? RowState.Recommended
                         : RowState.Optional;
-                    rows.Add(new(def, target, state, p.Describe(def, current), state == RowState.NotApplicable ? reason : null, change, p.Describe(def, desired)));
+                    results[i] = new(def, target, state, p.Describe(def, current), state == RowState.NotApplicable ? reason : null, change, p.Describe(def, desired));
                 }
                 catch (NotSupportedException ex)
                 {
-                    rows.Add(new(def, target, RowState.NotApplicable, "not supported", ex.Message, change));
+                    results[i] = new(def, target, RowState.NotApplicable, "not supported", ex.Message, change);
                 }
                 catch (Exception ex)
                 {
-                    rows.Add(new(def, target, RowState.Unreadable, "unknown", $"Couldn't read this setting: {ex.Message}", change));
+                    results[i] = new(def, target, RowState.Unreadable, "unknown", $"Couldn't read this setting: {ex.Message}", change);
                 }
             }
-        }
-        return rows;
+        });
+        return results.Where(r => r is not null).Select(r => r!).ToList();
     }
 
     public IActionProvider ActionFor(TweakDefinition t) =>
