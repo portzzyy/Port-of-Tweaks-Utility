@@ -8314,6 +8314,186 @@
       "section": "power",
       "where": "Command prompt (administrator): powercfg /hibernate off",
       "open": ""
+    },
+    {
+      "id": "services.svchost-match-ram",
+      "section": "services",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Share service hosts (threshold = your installed RAM)",
+      "category": "Services",
+      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "match_ram": 1
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "apply": "Set SvcHostSplitThresholdInKB to your installed RAM in KB (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Restart, then compare the number of svchost.exe processes in Task Manager and your frame times before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "A crashing service can take others in the same shared host with it."
+      ],
+      "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
+    },
+    {
+      "id": "services.svchost-16gb",
+      "section": "services",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Share service hosts (threshold = 16 GB)",
+      "category": "Services",
+      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "value": 16777216
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "apply": "Set SvcHostSplitThresholdInKB to 16777216 (16 GB) (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Restart, then compare the number of svchost.exe processes in Task Manager and your frame times before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "A crashing service can take others in the same shared host with it."
+      ],
+      "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
+    },
+    {
+      "id": "services.svchost-32gb",
+      "section": "services",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Share service hosts (threshold = 32 GB)",
+      "category": "Services",
+      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "value": 33554432
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "apply": "Set SvcHostSplitThresholdInKB to 33554432 (32 GB) (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Restart, then compare the number of svchost.exe processes in Task Manager and your frame times before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "A crashing service can take others in the same shared host with it."
+      ],
+      "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
+    },
+    {
+      "id": "services.svchost-64gb",
+      "section": "services",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Share service hosts (threshold = 64 GB)",
+      "category": "Services",
+      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "value": 67108864
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "apply": "Set SvcHostSplitThresholdInKB to 67108864 (64 GB) (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Restart, then compare the number of svchost.exe processes in Task Manager and your frame times before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "A crashing service can take others in the same shared host with it."
+      ],
+      "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
+    },
+    {
+      "id": "services.svchost-128gb",
+      "section": "services",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Share service hosts (threshold = 128 GB)",
+      "category": "Services",
+      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control",
+        "name": "SvcHostSplitThresholdInKB",
+        "value": 134217728
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control > SvcHostSplitThresholdInKB",
+      "apply": "Set SvcHostSplitThresholdInKB to 134217728 (128 GB) (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Restart, then compare the number of svchost.exe processes in Task Manager and your frame times before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "A crashing service can take others in the same shared host with it."
+      ],
+      "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
     }
   ]
 }

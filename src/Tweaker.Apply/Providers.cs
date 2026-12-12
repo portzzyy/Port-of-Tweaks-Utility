@@ -263,7 +263,10 @@ public sealed class RegistryDwordProvider : ISettingProvider
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current)
     {
-        var want = t.ArgInt("value") ?? throw new InvalidDataException("Missing 'value'.");
+        // "match_ram": the value is this PC's installed RAM in KB, rounded up to a whole GB (for SvcHostSplitThresholdInKB).
+        var want = t.ArgInt("match_ram") == 1
+            ? (int)Math.Min(int.MaxValue, (GC.GetGCMemoryInfo().TotalAvailableMemoryBytes + (1L << 30) - 1) / (1L << 30) * 1024 * 1024)
+            : t.ArgInt("value") ?? throw new InvalidDataException("Missing 'value'.");
         // A missing value Windows already treats as the wanted one needs no change (e.g. Game Mode defaults to on).
         if (!current.Exists && t.ArgInt("absent_means") == want) return current;
         return SettingValue.Of(want.ToString(CultureInfo.InvariantCulture));
