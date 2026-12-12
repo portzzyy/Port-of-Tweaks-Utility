@@ -8005,7 +8005,7 @@
       "blocked_when": [],
       "steps": [
         "Read the live timer resolution on the Timers tab or the Dashboard before and after a Timers switch.",
-        "Download MouseTester from its GitHub releases page (microe1, MouseTester_v1.4, MIT licence). Move the mouse in circles for 10 seconds, then look at the interval and frequency plots. Steady lines mean steady polling.",
+        "Download MouseTester from its GitHub releases page (microe1, MouseTester_v1.4, MIT licence). Check the file first: in PowerShell run Get-FileHash .\\Release_v1.4.zip and compare it with b7b7a175a99f469e8cdc12a982c6b637e6f59d07a00630f9a055f50b2b63b018 (the 150,936 byte ZIP checked on 11 December 2026). The program is not code-signed, so Windows will say unknown publisher. Move the mouse in circles for 10 seconds, then look at the interval and frequency plots. Steady lines mean steady polling.",
         "Change one thing at a time (a Timers switch, a polling rate, a USB port) and repeat the test."
       ],
       "links": [
