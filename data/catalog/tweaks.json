@@ -7920,6 +7920,98 @@
         "Undocumented by Microsoft."
       ],
       "source": "github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
+    },
+    {
+      "id": "guide.latencymon",
+      "kind": "guide",
+      "title": "Find what causes DPC and ISR latency (LatencyMon)",
+      "category": "Measuring",
+      "description": "Shows which driver is delaying the CPU, so you fix the real cause instead of guessing. Measure before and after any change.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install LatencyMon from the Install apps page.",
+        "Close browsers and games, then press Play in LatencyMon and leave it running for 5 to 10 minutes while you use the PC normally (play audio, move windows, use the network).",
+        "Read the summary: it names the driver with the highest interrupt-to-process latency and the highest DPC routine execution time.",
+        "Open the Drivers tab and sort by \"Highest execution (ms)\" and \"DPC count\". The top .sys files are your suspects (for example nvlddmkm.sys is the NVIDIA driver, ndis.sys the network stack).",
+        "Update or reinstall the driver for that device, or turn off the device if you don't use it (Devices tab). Then run LatencyMon again for the same time and compare.",
+        "Only keep a change if the number went down."
+      ],
+      "links": [
+        "https://www.resplendence.com/latencymon"
+      ],
+      "source": "Resplendence LatencyMon documentation; Microsoft Learn: Windows Performance Toolkit (DPC/ISR analysis)"
+    },
+    {
+      "id": "guide.msi-affinity",
+      "kind": "guide",
+      "title": "MSI mode and interrupt affinity for GPU and USB (manual tools)",
+      "category": "Devices",
+      "description": "Message-signaled interrupts (MSI) can cut interrupt sharing on a device, and affinity pins its interrupts to chosen CPU cores. Both are changed with separate tools and each is a measured experiment, not a sure gain.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install LatencyMon first and note your DPC/ISR numbers (see the LatencyMon guide).",
+        "Create a System Restore point from Options.",
+        "Use an MSI mode utility to tick \"MSI\" for your GPU and your USB controller, apply, and restart. Leave devices that are already on MSI alone, and never change a storage controller you boot from.",
+        "Optionally, use Microsoft's Interrupt Affinity Policy Tool to set a device's interrupts to a core other than core 0. Change one device at a time.",
+        "Run LatencyMon again for the same time. If the numbers are worse, or you get a black screen or a crash, undo the change in the same tool and restart. Safe Mode lets you undo it if Windows won't start normally."
+      ],
+      "links": [],
+      "source": "Microsoft Learn: Introduction to message-signaled interrupts; Interrupt Affinity Policy Tool documentation"
+    },
+    {
+      "id": "guide.cru",
+      "kind": "guide",
+      "title": "Custom resolutions and refresh rates (CRU)",
+      "category": "Display",
+      "description": "Adds a resolution or refresh rate your monitor supports but Windows doesn't list, such as a higher refresh rate or a stretched resolution. Only use values your monitor can handle.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install Custom Resolution Utility (CRU) from the Install apps page and open it.",
+        "Pick your monitor at the top, then under \"Detailed resolutions\" press Add.",
+        "Enter the resolution and refresh rate, pick the \"LCD standard\" or \"Automatic\" timing, and press OK on both windows.",
+        "Run restart64.exe from the CRU folder so the driver reloads, then set the new mode in Windows display settings.",
+        "If the screen goes black, wait 15 seconds for Windows to revert. To remove everything, run reset-all.exe (from Safe Mode if needed) and restart."
+      ],
+      "links": [],
+      "source": "Custom Resolution Utility documentation (ToastyX)"
+    },
+    {
+      "id": "guide.timer-input-tools",
+      "kind": "guide",
+      "title": "Measure timer resolution and mouse input (MeasureSleep, MouseTester)",
+      "category": "Measuring",
+      "description": "Two small open-source tools for checking your own PC: MeasureSleep shows how accurate Windows sleep timing is, and MouseTester records mouse polling and movement so you can see jitter.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Download MeasureSleep from the TimerResolution project on GitHub (amitxv). Run it and read the \"Avg\" and \"Max\" sleep results. The Timers tab and Dashboard show the live timer resolution to compare.",
+        "Download MouseTester from GitHub (microe1). Move the mouse in circles for 10 seconds, then look at the interval and frequency plots. Steady lines mean steady polling.",
+        "Change one thing at a time (a Timers switch, a polling rate, a USB port) and repeat the test."
+      ],
+      "links": [
+        "https://github.com/amitxv/TimerResolution",
+        "https://github.com/microe1/MouseTester"
+      ],
+      "source": "Project pages for MeasureSleep and MouseTester; Microsoft Learn: timeBeginPeriod"
     }
   ]
 }
