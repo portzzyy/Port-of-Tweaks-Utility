@@ -80,19 +80,19 @@
     },
     {
       "title": "Ping boosters, 'network optimizers' and TCP tweaks (Nagle, TcpAckFrequency, NetworkThrottlingIndex)",
-      "verdict": "Placebo",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Almost all games send their traffic over UDP, which these TCP settings don't touch. Ping is set by distance, your ISP's route and congestion. Spikes when someone else uses the connection (bufferbloat) are fixed on the router with SQM (CAKE or FQ-CoDel), not in Windows. Check yours with the Waveform bufferbloat test.",
       "link": "https://www.waveform.com/tools/bufferbloat"
     },
     {
       "title": "Forcing timer resolution globally",
-      "verdict": "Placebo / harmful",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Since Windows 10 version 2004, timer resolution is per process: a tool forcing it no longer changes other programs' timing the way it used to. Forcing it mainly raises idle power use. Games that need a fine timer request it themselves.",
       "link": "https://github.com/AlchemyTweaks/timer-resolution"
     },
     {
       "title": "Disabling HPET or changing bcdedit timer settings (useplatformclock, disabledynamictick)",
-      "verdict": "Placebo on modern PCs",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Microsoft's own bcdedit documentation says disabledynamictick 'should only be used for debugging'. Modern Windows picks the best timer itself. These changes rarely help on current platforms, can hurt on some, and are easy to forget about later. Only worth investigating with a measured DPC-latency problem. disabledynamictick is offered on the Registry & Kernel tab as an optional switch, so you can test it yourself and undo it."
     },
     {
@@ -107,12 +107,12 @@
     },
     {
       "title": "Debloating Windows for FPS",
-      "verdict": "Placebo",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Installed apps that aren't running use no CPU or GPU time. Removing them doesn't raise FPS. What matters is what runs in the background while you play: see the Background apps and Startup apps pages. The Debloat section on the Tweaks page removes apps you don't want for a tidier, more private PC, and every removal can be undone."
     },
     {
       "title": "Disabling Windows services, Xbox services or Game Bar",
-      "verdict": "Placebo / harmful",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Idle services cost essentially nothing. Disabling them breaks things: Xbox services and Game Bar are needed for Game Pass games, and AMD dual-CCD core parking depends on Game Bar. If you want to anyway, the Windows tab (Services group) switches them off one at a time, and each can be undone."
     },
     {
@@ -142,13 +142,13 @@
     },
     {
       "title": "Win32PrioritySeparation, 'GPU priority' and SystemResponsiveness registry values",
-      "verdict": "Placebo",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Both are documented on Microsoft Learn, but only as what they do, never as a gaming gain. There is a switch for Win32PrioritySeparation on the Registry & Kernel tab if you want to measure it yourself. Win32PrioritySeparation sets how much extra time the foreground app gets, and Windows already gives it the maximum boost by default. For SystemResponsiveness, Microsoft says values below 10 are clamped to 20, so the popular '0' setting quietly does nothing, and 100 turns MMCSS off. No controlled frame-time test we know of shows a gain. Game Mode is the supported way to prioritise the game.",
       "link": "https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"
     },
     {
       "title": "Visual effects set to 'best performance'",
-      "verdict": "Placebo",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Animations and transparency are drawn by the GPU using a tiny fraction of its power. Turning them off doesn't raise in-game FPS on any modern graphics card; it only makes Windows look older. It can make the desktop feel snappier on old or weak PCs, so it's on the Windows tab as an optional switch, and you can undo it."
     },
     {
@@ -158,7 +158,7 @@
     },
     {
       "title": "Setting services to Manual, or turning off search indexing",
-      "verdict": "Placebo",
+      "verdict": "No proven gain (switch available to test)",
       "why": "Services set to Manual start again as soon as something needs them, and idle services cost almost nothing. Turning off indexing makes Start and File Explorer search slow without changing game FPS."
     },
     {
