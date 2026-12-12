@@ -7657,7 +7657,7 @@
       "recommend": false,
       "title": "Force the platform timer tick (bcdedit useplatformtick)",
       "category": "Timers",
-      "description": "Makes Windows drive its timer tick from the platform clock instead of the CPU timestamp counter. Microsoft's bcdedit documentation lists the option. Behavior depends on the board; measure with LatencyMon or a frame-time capture, and undo it if nothing improves.",
+      "description": "Makes Windows drive its timer tick from the platform clock instead of the CPU timestamp counter. Microsoft's bcdedit documentation lists the option. Behavior depends on the board; measure with LatencyMon or a frame-time capture, and undo it if nothing improves. Microsoft Learn notes this option 'should only be used for debugging', so treat it as an experiment you can undo.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -8141,7 +8141,7 @@
       "recommend": false,
       "title": "TSC sync policy: Enhanced (bcdedit tscsyncpolicy)",
       "category": "Timers",
-      "description": "Sets how Windows synchronises the CPU's timestamp counter (TSC) between cores. Microsoft's bcdedit documentation lists the values Default, Legacy and Enhanced. Enhanced is the one tuners pick for lower timing jitter, but Microsoft makes no latency claim and the effect varies by CPU, so measure before and after and undo it if nothing improves.",
+      "description": "Sets how Windows synchronises the CPU's timestamp counter (TSC) between cores. Microsoft's bcdedit documentation lists the values Default, Legacy and Enhanced. Enhanced is the one tuners pick for lower timing jitter, but Microsoft makes no latency claim and the effect varies by CPU, so measure before and after and undo it if nothing improves. Microsoft Learn notes this option 'should only be used for debugging', so treat it as an experiment you can undo.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
