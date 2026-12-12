@@ -347,6 +347,7 @@ public sealed partial class MainViewModel
             Raise(nameof(TweakTab));
             Raise(nameof(TweakTabIntro));
             Raise(nameof(IsDebloatTab));
+            Raise(nameof(IsToolsTab));
             Raise(nameof(HasTweakList));
             Raise(nameof(IsDevicesTab));
             Raise(nameof(IsNetworkTab));
@@ -399,6 +400,7 @@ public sealed partial class MainViewModel
     };
 
     public bool IsDebloatTab => TweakTab == "Debloat";
+    public bool IsToolsTab => TweakTab is "Debloat" or "Privacy";
 
     public bool IsDevicesTab => TweakTab == "Devices";
     public bool IsNetworkTab => TweakTab == "Network";

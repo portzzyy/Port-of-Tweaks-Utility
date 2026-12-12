@@ -467,6 +467,15 @@ public partial class MainWindow : Window
             MessageBox.Show(this, "Revo Uninstaller wasn't found. Install it first.", "Debloat", MessageBoxButton.OK, MessageBoxImage.Information);
     }
 
+    private async void OnInstallCompanion(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { Tag: string id } fe || !_vm.IsIdle) return;
+        var name = fe is Button { Content: string c } ? c.Replace("Install ", "") : id;
+        if (MessageBox.Show(this, $"Install {name} from its publisher with winget?", "Install",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.OK) == MessageBoxResult.OK)
+            await _vm.InstallToolAsync(id, name);
+    }
+
     private async void OnToggleMsi(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: DeviceRowVm row } || !_vm.IsIdle) return;

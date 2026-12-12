@@ -1165,6 +1165,22 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
+                            <!-- Privacy and Debloat: companion tools -->
+                            <Border Style="{StaticResource CardBorder}" Margin="0,12,0,0" Padding="18,14" Visibility="{Binding IsToolsTab, Converter={StaticResource BoolVis}}">
+                                <StackPanel>
+                                    <TextBlock Text="Other free tools for this tab" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Style="{StaticResource MutedText}" Margin="0,6,0,0"
+                                               Text="Each installs from its publisher with winget. Change one setting at a time and read what it says first." />
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="WPD.WPD" Click="OnInstallCompanion" Content="Install WPD"
+                                                ToolTip="Windows Privacy Dashboard: telemetry, services and firewall rules" />
+                                        <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="winaero.tweaker" Click="OnInstallCompanion" Content="Install Winaero Tweaker"
+                                                ToolTip="Hundreds of Windows settings in one place, with descriptions" />
+                                        <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,6" Tag="OO-Software.ShutUp10" Click="OnInstallCompanion" Content="Install O&amp;O ShutUp10++"
+                                                ToolTip="One switch per Windows telemetry and tracking setting" />
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
                             <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsPowerTab, Converter={StaticResource BoolVis}}">
                                 <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="OnImportPowerPlan" Content="Import a power plan (.pow)…"
                                         ToolTip="Adds a plan from a .pow file as a new plan with its own ID, so it can never collide with one you already have. It is not switched on until you choose it." />

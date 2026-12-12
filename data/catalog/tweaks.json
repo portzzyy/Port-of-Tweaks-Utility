@@ -8131,6 +8131,43 @@
         "https://winaerotweaker.com/"
       ],
       "source": "Winaero Tweaker documentation"
+    },
+    {
+      "id": "timers.tsc-sync-enhanced",
+      "section": "timers",
+      "where": "Command prompt (administrator): bcdedit /set {current} tscsyncpolicy enhanced",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "TSC sync policy: Enhanced (bcdedit tscsyncpolicy)",
+      "category": "Timers",
+      "description": "Sets how Windows synchronises the CPU's timestamp counter (TSC) between cores. Microsoft's bcdedit documentation lists the values Default, Legacy and Enhanced. Enhanced is the one tuners pick for lower timing jitter, but Microsoft makes no latency claim and the effect varies by CPU, so measure before and after and undo it if nothing improves.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [
+        "chassis.laptop"
+      ],
+      "target": "none",
+      "provider": "bcd.option",
+      "args": {
+        "option": "tscsyncpolicy",
+        "value": "enhanced"
+      },
+      "read": "bcdedit /enum {current}",
+      "apply": "bcdedit /set {current} tscsyncpolicy enhanced (administrator)",
+      "verify": "bcdedit /enum {current} shows tscsyncpolicy Enhanced",
+      "revert": "bcdedit /deletevalue {current} tscsyncpolicy, or set the recorded value back",
+      "test": "Restart, then compare LatencyMon and a frame-time capture with your earlier ones.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Changes how the OS keeps time. Can raise or lower latency depending on the platform.",
+        "If BitLocker is on, have your recovery key ready before changing boot settings."
+      ],
+      "source": "Microsoft Learn: BCDEdit /set (tscsyncpolicy)"
     }
   ]
 }

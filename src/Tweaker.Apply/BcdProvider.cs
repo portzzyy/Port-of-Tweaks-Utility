@@ -13,7 +13,7 @@ public sealed partial class BcdOptionProvider : ISettingProvider
 {
     public string Kind => "bcd.option";
 
-    private static readonly HashSet<string> Allowed = ["disabledynamictick", "useplatformtick"];
+    private static readonly HashSet<string> Allowed = ["disabledynamictick", "useplatformtick", "tscsyncpolicy"];
 
     [GeneratedRegex(@"^\s*(\S+)\s+(.+?)\s*$")]
     private static partial Regex Line();
@@ -60,7 +60,8 @@ public sealed partial class BcdOptionProvider : ISettingProvider
         if (!value.Exists) Run($"/deletevalue {{current}} {name}");
         else
         {
-            var v = value.Value is "yes" or "no" ? value.Value : throw new InvalidOperationException("Boot option values are yes or no.");
+            var words = name == "tscsyncpolicy" ? new[] { "default", "legacy", "enhanced" } : new[] { "yes", "no" };
+            var v = words.Contains(value.Value) ? value.Value : throw new InvalidOperationException($"Boot option values are {string.Join(", ", words)}.");
             Run($"/set {{current}} {name} {v}");
         }
     }
