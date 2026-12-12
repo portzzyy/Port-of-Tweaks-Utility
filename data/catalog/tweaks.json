@@ -8494,6 +8494,31 @@
         "A crashing service can take others in the same shared host with it."
       ],
       "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
+    },
+    {
+      "id": "guide.wpr-wpa",
+      "kind": "guide",
+      "title": "Record and read a trace (Windows Performance Recorder and Analyzer)",
+      "category": "Measuring",
+      "description": "The built-in way to see exactly what the CPU was doing during a stutter: which driver, which process, how long. It is heavier than LatencyMon but shows the cause with timestamps.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install the Windows ADK from the Install apps page and tick only 'Windows Performance Toolkit', or open 'Windows Performance Recorder' if it is already on this PC.",
+        "In Windows Performance Recorder pick 'CPU usage' and 'Power usage' profiles, set Detail level to Light, and press Start.",
+        "Reproduce the stutter or the input lag, then press Save. Keep traces short (under a minute) so the file stays small.",
+        "Open the saved .etl file in Windows Performance Analyzer. In the Graph Explorer open CPU Usage (Precise) and sort by the longest DPC or ISR; open the 'DPC/ISR' tables for per-driver time.",
+        "Compare the top drivers with what LatencyMon showed. Fix the driver, repeat the trace, and keep a change only if the numbers got better."
+      ],
+      "links": [
+        "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder",
+        "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer"
+      ],
+      "source": "Microsoft Learn: Windows Performance Recorder; Windows Performance Analyzer"
     }
   ]
 }
