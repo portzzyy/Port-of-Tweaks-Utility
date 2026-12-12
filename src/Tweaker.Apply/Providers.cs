@@ -16,7 +16,7 @@ public static class ProviderRegistry
             new MouseAccelerationProvider(), new MouseSpeedProvider(), new DisplayRefreshProvider(),
             new PowerSchemeProvider(), new RegistryDwordProvider(), new StartupApprovedProvider(), new NetAdapterAdvancedProvider(),
             new RegistryMultiProvider(), new RegistryKvStringProvider(), new AppxPackageProvider(), new RegistryStringProvider(), new StartupEntryProvider(),
-            new HostsFileProvider(), new PowerSettingProvider(), new RegistryResetProvider(), new BcdOptionProvider(),
+            new HostsFileProvider(), new PowerSettingProvider(), new PowerPlanProvider(), new RegistryResetProvider(), new BcdOptionProvider(),
             new MsiModeProvider(), new InterruptPriorityProvider(), new InterruptAffinityProvider(), new DeviceEnabledProvider(),
             new ServiceStartProvider(), new DefenderRealtimeProvider(), new NvidiaDrsProvider(),
             new NetAdapterPropertyProvider(), new DnsServersProvider(), new StaticIpProvider(), new VisualEffectsProvider(), new TcpGlobalProvider(), new TcpNagleProvider(),

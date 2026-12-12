@@ -334,7 +334,7 @@ public sealed partial class MainViewModel
 
     // ---------- Tabs (organised like WinUtil / Hellzerg: by what the tweak is for) ----------
 
-    public static readonly string[] TweakTabs = ["Windows", "GPU", "Power", "Storage", "Network", "Devices", "Services", "Registry & Kernel", "Privacy", "Repair", "Debloat"];
+    public static readonly string[] TweakTabs = ["Windows", "GPU", "Power", "Storage", "Network", "Devices", "Timers", "Services", "Registry & Kernel", "Privacy", "Repair", "Debloat", "Browser"];
 
     private string _tweakTab = "Windows";
     public string TweakTab
@@ -353,6 +353,7 @@ public sealed partial class MainViewModel
             if (value == "Devices") { _ = LoadDevicesAsync(); _ = LoadOtherDevicesAsync(); }
             if (value == "Network") _ = LoadNetAdaptersAsync();
             Raise(nameof(IsGpuTab));
+            Raise(nameof(IsPowerTab));
             if (value == "GPU") RaiseTools();
             Raise(nameof(HasNvidia));
             Raise(nameof(HasAmd));
@@ -379,6 +380,8 @@ public sealed partial class MainViewModel
     public string StorageTabLabel => TabLabel("Storage");
     public string DevicesTabLabel => TabLabel("Devices");
     public string ServicesTabLabel => TabLabel("Services");
+    public string TimersTabLabel => TabLabel("Timers");
+    public string BrowserTabLabel => TabLabel("Browser");
     public string RegistryKernelTabLabel => TabLabel("Registry & Kernel");
     public string PrivacyTabLabel => TabLabel("Privacy");
     public string RepairTabLabel => TabLabel("Repair");
@@ -402,6 +405,7 @@ public sealed partial class MainViewModel
     /// <summary>Debloat has no switches (it hands off to Revo Uninstaller), so it has no search or filter.</summary>
     public bool HasTweakList => TweakTab is not ("Debloat" or "Devices");
     public bool IsGpuTab => TweakTab == "GPU";
+    public bool IsPowerTab => TweakTab == "Power";
     public bool HasNvidia => Inventory?.Gpus.Any(g => g.Vendor == "NVIDIA") == true;
     public bool HasAmd => Inventory?.Gpus.Any(g => g.Vendor == "AMD" && g.IsPhysical) == true;
 
@@ -413,6 +417,8 @@ public sealed partial class MainViewModel
         "Storage" => "SSD and hard drive settings: TRIM, file-system behaviour and drive care. Each tile shows whether it suits an SSD, a hard drive or both.",
         "Network" => "TCP/IP settings, network repair commands, and every option and DNS server for your Ethernet and Wi-Fi adapters.",
         "Devices" => "MSI mode, interrupt priority and CPU affinity, and devices you can turn off.",
+        "Timers" => "Windows timer settings (bcdedit tick options and the system-wide timer resolution request). The Dashboard shows the live timer resolution. Microsoft documents these options but not an FPS gain, so measure before and after.",
+        "Browser" => "Background processes, startup boost and usage reporting for Chrome, Edge, Brave and Firefox, set through each browser's own policy keys. Remove a switch to get the browser default back.",
         "Services" => "Windows services you can switch off, such as telemetry, remote access and Windows Update services. Each switch remembers the original startup type, so you can undo it. Anti-cheat and core services are never touched.",
         "Registry & Kernel" => "Registry and boot (bcdedit) values for the scheduler and timers. Microsoft documents what these do, not that they raise FPS, so each is an optional switch with Microsoft's own note. Values other tools changed can be put back to the Windows default.",
         "Privacy" => "Telemetry, ads, tracking and AI features. For privacy, not FPS.",
@@ -440,6 +446,8 @@ public sealed partial class MainViewModel
         "storage" => "Storage",
         "devices" => "Devices",
         "services" => "Services",
+        "timers" => "Timers",
+        "browser" => "Browser",
         "registry_kernel" => "Registry & Kernel",
         "privacy" => "Privacy",
         "repair" => "Repair",
@@ -581,7 +589,7 @@ public sealed partial class MainViewModel
                        (Count(RowState.AlreadyGood) > 0 ? $" · {Count(RowState.AlreadyGood)} already set" : "") +
                        (all.Count != inTab.Count ? $" · showing {all.Count}" : "");
         if (pending) TweakSummary = "Checking your current settings…";
-        foreach (var n in new[] { nameof(WindowsTabLabel), nameof(GpuTabLabel), nameof(PowerTabLabel), nameof(StorageTabLabel), nameof(NetworkTabLabel), nameof(DevicesTabLabel), nameof(ServicesTabLabel), nameof(RegistryKernelTabLabel), nameof(PrivacyTabLabel), nameof(RepairTabLabel), nameof(DebloatTabLabel) }) Raise(n);
+        foreach (var n in new[] { nameof(WindowsTabLabel), nameof(GpuTabLabel), nameof(PowerTabLabel), nameof(StorageTabLabel), nameof(NetworkTabLabel), nameof(DevicesTabLabel), nameof(ServicesTabLabel), nameof(TimersTabLabel), nameof(BrowserTabLabel), nameof(RegistryKernelTabLabel), nameof(PrivacyTabLabel), nameof(RepairTabLabel), nameof(DebloatTabLabel) }) Raise(n);
         foreach (var g in all
                      .GroupBy(r => r.Row.Definition.Target == "appx" ? "Preinstalled apps" : r.Row.Definition.Category)
                      .OrderBy(g => CategoryOrder(g.Key)).ThenBy(g => g.Min(r => Rank(r.Row.State))).ThenBy(g => g.Key))
@@ -667,6 +675,22 @@ public sealed partial class MainViewModel
         RunAsync("Restoring unfinished changes", report =>
             _engine!.Changes().Where(c => c.IsIncomplete || (c.State == ChangeState.Failed && c.CanUndo))
                 .Select(c => _engine.Undo(c, report)).ToList().All(r => r.Success));
+
+    /// <summary>Creates a System Restore point on request (Dashboard / Options button).</summary>
+    public Task CreateRestorePointAsync() =>
+        RunAsync("Creating a System Restore point", report =>
+        {
+            report(new EngineStep(StepKind.Working, "Asking Windows for a restore point (it will ask for admin permission)", DateTimeOffset.Now));
+            var rp = _elevator.CreateRestorePoint("Port of Tweaks Util: manual restore point");
+            report(new EngineStep(rp == ProcessElevator.RestorePointResult.Created ? StepKind.Done : StepKind.Warning, rp switch
+            {
+                ProcessElevator.RestorePointResult.Created => "Restore point created.",
+                ProcessElevator.RestorePointResult.Skipped => "Windows skipped it because a restore point was made in the last 24 hours.",
+                ProcessElevator.RestorePointResult.Declined => "You declined the admin prompt, so no restore point was made.",
+                _ => "System Restore isn't available. It may be turned off in System Protection settings.",
+            }, DateTimeOffset.Now));
+            return rp is ProcessElevator.RestorePointResult.Created or ProcessElevator.RestorePointResult.Skipped;
+        });
 
     /// <summary>Applies the previewed recommended tweaks one at a time, optionally after a System Restore point.</summary>
     public Task ApplyAllAsync(IReadOnlyList<TweakRowVm> rows, bool restorePoint) =>

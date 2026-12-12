@@ -7,7 +7,7 @@ namespace Tweaker.Tests;
 public class TweakSectionTests
 {
     private static readonly TweakCatalog Catalog = TweakCatalog.LoadEmbedded();
-    private static readonly string[] Sections = ["windows", "gpu", "power", "storage", "network", "devices", "services", "registry_kernel", "privacy", "repair", "debloat"];
+    private static readonly string[] Sections = ["windows", "gpu", "power", "storage", "network", "devices", "services", "timers", "browser", "registry_kernel", "privacy", "repair", "debloat"];
 
     [Fact]
     public void Every_tweak_on_the_tweaks_page_has_a_tab_and_says_where_it_lives_in_windows()

@@ -1057,6 +1057,8 @@
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Network}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Devices" Checked="OnTweakTab" Content="{Binding DevicesTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Devices}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Timers" Checked="OnTweakTab" Content="{Binding TimersTabLabel}" Margin="0,0,0,6"
+                                                 IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Timers}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Services" Checked="OnTweakTab" Content="{Binding ServicesTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Services}" />
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Registry &amp; Kernel" Checked="OnTweakTab" Content="{Binding RegistryKernelTabLabel}" Margin="0,0,0,6"
@@ -1066,6 +1068,8 @@
                                     
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Debloat" Checked="OnTweakTab" Content="{Binding DebloatTabLabel}" Margin="0,0,0,6"
                                                  IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Debloat}" />
+                                    <RadioButton Style="{StaticResource Segment}" GroupName="TwTab" Tag="Browser" Checked="OnTweakTab" Content="{Binding BrowserTabLabel}" Margin="0,0,0,6"
+                                                 IsChecked="{Binding TweakTab, Mode=OneWay, Converter={StaticResource EqualsConv}, ConverterParameter=Browser}" />
                                 </WrapPanel>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" ToolTip="{Binding ThisDeviceLabel, StringFormat=This machine is a {0}}">
                                     <RadioButton Style="{StaticResource Segment}" GroupName="TwDev" Tag="PC" Checked="OnDeviceTab"
@@ -1159,6 +1163,12 @@
                                     </StackPanel>
                                 </StackPanel>
                             </Border>
+                            <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsPowerTab, Converter={StaticResource BoolVis}}">
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="OnImportPowerPlan" Content="Import a power plan (.pow)…"
+                                        ToolTip="Adds a plan from a .pow file as a new plan with its own ID, so it can never collide with one you already have. It is not switched on until you choose it." />
+                                <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Click="OnBackToBalanced" Content="Switch back to Balanced"
+                                        ToolTip="Makes Windows' Balanced plan the active plan again." />
+                            </WrapPanel>
                             <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsGpuTab, Converter={StaticResource BoolVis}}">
                                 <Button Style="{StaticResource SecondaryButton}" Margin="0,0,8,0" Tag="nvidia" Click="OnOpenGpuPanel" Content="Open NVIDIA Control Panel"
                                         Visibility="{Binding HasNvidia, Converter={StaticResource BoolVis}}" />
@@ -1750,6 +1760,8 @@
                                     <WrapPanel>
                                         <Button Style="{StaticResource SecondaryButton}" Content="Open logs folder" Margin="0,0,8,6" Padding="12,6" Click="OnOpenLogs" />
                                         <Button Style="{StaticResource SecondaryButton}" Content="Open change log folder" Margin="0,0,8,6" Padding="12,6" Click="OnOpenChangeLog" />
+                                        <Button Style="{StaticResource SecondaryButton}" Content="Create a restore point" Margin="0,0,8,6" Padding="12,6" Click="OnCreateRestorePoint" IsEnabled="{Binding IsIdle}"
+                                                ToolTip="Makes a Windows System Restore point now. Windows allows one every 24 hours." />
                                         <Button Style="{StaticResource SecondaryButton}" Content="Reset options" Margin="0,0,8,6" Padding="12,6" Click="OnResetOptions"
                                                 ToolTip="Resets these app options only. Changes made to Windows are undone from the Changes page." />
                                     </WrapPanel>

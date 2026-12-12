@@ -44,6 +44,26 @@ public sealed class ServiceStartProvider : ISettingProvider
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         p.WaitForExit(15_000);
         if (p.ExitCode != 0) throw new InvalidOperationException($"sc.exe couldn't change it: {output.Trim()}");
+
+        // Disabling stops the service now; putting an automatic type back starts it now, so the user doesn't have to reboot
+        // (for example after turning Print Spooler back on to print). Best effort: the startup type is what the journal verifies.
+        if (value.Value == "4") RunSc("stop", s.Name);
+        else if (value.Value is "2" or "2d") RunSc("start", s.Name);
+    }
+
+    private static void RunSc(string verb, string service)
+    {
+        try
+        {
+            using var p = Process.Start(new ProcessStartInfo("sc.exe")
+            {
+                ArgumentList = { verb, service },
+                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+            });
+            p?.StandardOutput.ReadToEnd();
+            p?.WaitForExit(20_000);
+        }
+        catch { /* already stopped/running, or protected: not an error */ }
     }
 
     public string Describe(TweakDefinition t, SettingValue value) => value.Value switch

@@ -858,7 +858,7 @@
     },
     {
       "id": "kernel.disable-dynamic-tick",
-      "section": "registry_kernel",
+      "section": "timers",
       "where": "Command prompt (administrator): bcdedit /set {current} disabledynamictick yes",
       "open": "",
       "kind": "setting",
@@ -4894,7 +4894,7 @@
     },
     {
       "id": "privacy.edge-telemetry-off",
-      "section": "privacy",
+      "section": "browser",
       "where": "edge://policy",
       "open": "",
       "kind": "setting",
@@ -4933,7 +4933,7 @@
     },
     {
       "id": "privacy.chrome-telemetry-off",
-      "section": "privacy",
+      "section": "browser",
       "where": "chrome://policy",
       "open": "",
       "kind": "setting",
@@ -5606,7 +5606,7 @@
     },
     {
       "id": "debloat.edge-startup-boost-off",
-      "section": "debloat",
+      "section": "browser",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > StartupBoostEnabled",
       "open": "",
       "kind": "setting",
@@ -5645,7 +5645,7 @@
     },
     {
       "id": "debloat.edge-background-off",
-      "section": "debloat",
+      "section": "browser",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > BackgroundModeEnabled",
       "open": "",
       "kind": "setting",
@@ -5684,7 +5684,7 @@
     },
     {
       "id": "debloat.edge-sidebar-off",
-      "section": "debloat",
+      "section": "browser",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > HubsSidebarEnabled",
       "open": "",
       "kind": "setting",
@@ -5723,7 +5723,7 @@
     },
     {
       "id": "debloat.chrome-background-off",
-      "section": "debloat",
+      "section": "browser",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
       "open": "",
       "kind": "setting",
@@ -7483,6 +7483,443 @@
         "Windows Security may show a warning that UAC is off."
       ],
       "source": "Microsoft Learn: User Account Control settings and configuration (ConsentPromptBehaviorAdmin, PromptOnSecureDesktop)"
+    },
+    {
+      "id": "browser.chrome-startup-boost-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > StartupBoostEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Chrome starting with Windows (Startup boost)",
+      "category": "Chrome",
+      "description": "Chrome Startup boost keeps browser processes loaded after sign-in so it opens faster. Turning it off frees that memory and background CPU at the cost of a slower first launch.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "StartupBoostEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > StartupBoostEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Chrome Enterprise policy list: StartupBoostEnabled"
+    },
+    {
+      "id": "browser.brave-background-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BackgroundModeEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Brave running in the background after you close it",
+      "category": "Brave",
+      "description": "Brave is Chromium-based and honours the Chromium policy BackgroundModeEnabled. Off means closing the last window exits the browser.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BackgroundModeEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BackgroundModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Chromium policy list: BackgroundModeEnabled (applies to Brave)"
+    },
+    {
+      "id": "browser.brave-metrics-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > MetricsReportingEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Brave usage reporting",
+      "category": "Brave",
+      "description": "Sets the Chromium policy MetricsReportingEnabled to off for Brave.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "MetricsReportingEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > MetricsReportingEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Chromium policy list: MetricsReportingEnabled (applies to Brave)"
+    },
+    {
+      "id": "browser.firefox-telemetry-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox > DisableTelemetry",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Firefox telemetry",
+      "category": "Firefox",
+      "description": "Mozilla policy DisableTelemetry stops Firefox sending technical and usage data. Set through the Windows registry policy path Firefox reads at start.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Mozilla\\Firefox",
+        "name": "DisableTelemetry",
+        "value": 1,
+        "labels": {
+          "1": "Telemetry off",
+          "0": "Telemetry on"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox > DisableTelemetry",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Mozilla policy templates: DisableTelemetry"
+    },
+    {
+      "id": "timers.use-platform-tick",
+      "section": "timers",
+      "where": "Command prompt (administrator): bcdedit /set {current} useplatformtick yes",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Force the platform timer tick (bcdedit useplatformtick)",
+      "category": "Timers",
+      "description": "Makes Windows drive its timer tick from the platform clock instead of the CPU timestamp counter. Microsoft's bcdedit documentation lists the option. Behavior depends on the board; measure with LatencyMon or a frame-time capture, and undo it if nothing improves.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [
+        "chassis.laptop"
+      ],
+      "target": "none",
+      "provider": "bcd.option",
+      "args": {
+        "option": "useplatformtick",
+        "value": "yes"
+      },
+      "read": "bcdedit /enum {current}",
+      "apply": "bcdedit /set {current} useplatformtick yes (administrator)",
+      "verify": "bcdedit /enum {current} shows useplatformtick Yes",
+      "revert": "bcdedit /deletevalue {current} useplatformtick, or set the recorded value back",
+      "test": "Restart, then compare LatencyMon and a frame-time capture with your earlier ones.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Changes how the OS keeps time. Can raise or lower latency depending on the platform.",
+        "If BitLocker is on, have your recovery key ready before changing boot settings."
+      ],
+      "source": "Microsoft Learn: BCDEdit /set (useplatformtick)"
+    },
+    {
+      "id": "timers.global-timer-resolution",
+      "section": "timers",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > GlobalTimerResolutionRequests",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Restore system-wide timer resolution requests (Windows 11)",
+      "category": "Timers",
+      "description": "Since Windows 11 a program that asks for a finer timer only affects itself. This value brings back the old behaviour where one request applies to the whole system, which some games and tools rely on. Costs some power.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "GlobalTimerResolutionRequests",
+        "value": 1,
+        "labels": {
+          "1": "On",
+          "0": "Off"
+        },
+        "absent_label": "Not set (Windows 11 default: per-process)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > GlobalTimerResolutionRequests",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Microsoft Learn: timeBeginPeriod (Windows 11 behaviour change)"
+    },
+    {
+      "id": "power.port-plan-pc",
+      "section": "power",
+      "where": "Control Panel > Power Options (a new plan called \"Port of Tweaks\")",
+      "open": "powercfg.cpl",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Port of Tweaks power plan (desktop)",
+      "category": "Power",
+      "description": "A new plan built from Balanced with the CPU held at 100% minimum and maximum, core parking off, aggressive boost, PCIe link power saving off and the disk never powered down. Removes the ramp-up delay that adds frame-time jitter. Uses more power and runs warmer at idle.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [
+        "chassis.laptop"
+      ],
+      "target": "none",
+      "provider": "power.plan",
+      "args": {
+        "profile": "pc"
+      },
+      "read": "powercfg /getactivescheme",
+      "apply": "powercfg /duplicatescheme (Balanced) then /setacvalueindex for each setting, then /setactive (administrator)",
+      "verify": "powercfg /getactivescheme shows \"Port of Tweaks\"",
+      "revert": "powercfg /setactive with the plan that was active before. The Port of Tweaks plan stays in the list.",
+      "test": "Check the plan name in Power Options. Compare DPC latency in LatencyMon and 1% lows before and after.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "More idle power and heat.",
+        "Your current plan is remembered; undo switches back to it."
+      ],
+      "source": "Microsoft Learn: Powercfg command-line options; Processor power management settings"
+    },
+    {
+      "id": "power.port-plan-laptop",
+      "section": "power",
+      "where": "Control Panel > Power Options (a new plan called \"Port of Tweaks\")",
+      "open": "powercfg.cpl",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Port of Tweaks power plan (laptop, plugged in)",
+      "category": "Power",
+      "description": "A new plan built from Balanced where only the plugged-in values change: CPU held at 100%, core parking off, aggressive boost. Battery settings and PCIe/disk power saving are left alone so battery life and Modern Standby are protected.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [
+        "chassis.desktop"
+      ],
+      "target": "none",
+      "provider": "power.plan",
+      "args": {
+        "profile": "laptop"
+      },
+      "read": "powercfg /getactivescheme",
+      "apply": "powercfg /duplicatescheme (Balanced) then /setacvalueindex for each setting, then /setactive (administrator)",
+      "verify": "powercfg /getactivescheme shows \"Port of Tweaks\"",
+      "revert": "powercfg /setactive with the plan that was active before. The Port of Tweaks plan stays in the list.",
+      "test": "Check the plan name in Power Options. Compare DPC latency in LatencyMon and 1% lows before and after.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Runs warmer and louder while plugged in.",
+        "Battery behaviour is unchanged."
+      ],
+      "source": "Microsoft Learn: Powercfg command-line options; Processor power management settings"
+    },
+    {
+      "id": "alchemy.thread-dpc-off",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > ThreadDpcEnable",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Run DPCs without threading (ThreadDpcEnable off)",
+      "category": "Alchemy-tested",
+      "description": "Turns off threaded DPC handling in the kernel. Listed as tested in Alchemy's Verified-Tweaks collection; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "ThreadDpcEnable",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > ThreadDpcEnable",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
+    },
+    {
+      "id": "alchemy.split-large-caches",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > SplitLargeCaches",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Split large caches (SplitLargeCaches)",
+      "category": "Alchemy-tested",
+      "description": "Spreads the file-system cache across more memory regions. Listed as tested in Alchemy's Verified-Tweaks collection; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "SplitLargeCaches",
+        "value": 1,
+        "labels": {
+          "1": "On",
+          "0": "Off"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > SplitLargeCaches",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
+    },
+    {
+      "id": "alchemy.interrupt-steering-off",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > InterruptSteeringDisabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Disable interrupt steering",
+      "category": "Alchemy-tested",
+      "description": "Stops Windows steering interrupts to a different core than the one handling them. Listed as tested in Alchemy's Verified-Tweaks collection; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "InterruptSteeringDisabled",
+        "value": 1,
+        "labels": {
+          "1": "Disabled",
+          "0": "Enabled"
+        },
+        "absent_label": "Not set (Windows default: enabled)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > InterruptSteeringDisabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
     }
   ]
 }

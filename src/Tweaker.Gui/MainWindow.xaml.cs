@@ -375,6 +375,13 @@ public partial class MainWindow : Window
 
     private void OnOpenChangeLog(object sender, RoutedEventArgs e) => _vm.OpenFolder(_vm.ChangeLogPath);
 
+    private async void OnCreateRestorePoint(object sender, RoutedEventArgs e)
+    {
+        if (MessageBox.Show(this, "Create a System Restore point now?\n\nWindows will ask for administrator permission. If System Protection is off, Windows can't make one.",
+                "Restore point", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        await _vm.CreateRestorePointAsync();
+    }
+
     private void OnResetOptions(object sender, RoutedEventArgs e)
     {
         if (MessageBox.Show(this, "Reset the app's options (theme, accent, intro, scan on launch)? Changes made to Windows aren't affected.",
@@ -472,6 +479,45 @@ public partial class MainWindow : Window
                 "Devices", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel) == MessageBoxResult.OK)
             await _vm.ToggleDeviceEnabledAsync(row);
         else _ = _vm.LoadDevicesAsync();
+    }
+
+    private static (int Code, string Output) PowerCfgRun(params string[] args)
+    {
+        var psi = new System.Diagnostics.ProcessStartInfo("powercfg.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        foreach (var a in args) psi.ArgumentList.Add(a);
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        var o = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        p.WaitForExit(20_000);
+        return (p.ExitCode, o.Trim());
+    }
+
+    private void OnImportPowerPlan(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Power plan (*.pow)|*.pow", Title = "Choose a power plan to add" };
+        if (dlg.ShowDialog(this) != true) return;
+        if (MessageBox.Show(this, $"Add this power plan to Windows?\n\n{dlg.FileName}\n\nIt is added as a new plan with its own ID, so it can't overwrite any plan you have. It is not switched on until you pick it.",
+                "Import power plan", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        var (code, output) = PowerCfgRun("/import", dlg.FileName);
+        var m = System.Text.RegularExpressions.Regex.Match(output, @"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+        if (code != 0 || !m.Success)
+        {
+            MessageBox.Show(this, "Windows couldn't import that file:\n\n" + output + "\n\nNothing was changed.", "Import power plan", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        if (MessageBox.Show(this, $"Added as plan {m.Value}.\n\nSwitch to it now? You can switch back to Balanced with the button next to Import.",
+                "Import power plan", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+        {
+            var (c2, o2) = PowerCfgRun("/setactive", m.Value);
+            MessageBox.Show(this, c2 == 0 ? "The plan is active." : "Windows couldn't activate it:\n\n" + o2, "Import power plan", MessageBoxButton.OK, c2 == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        _vm.RefreshTweaks();
+    }
+
+    private void OnBackToBalanced(object sender, RoutedEventArgs e)
+    {
+        var (code, output) = PowerCfgRun("/setactive", "381b4222-f694-41f0-9685-ff5bb260df2e");
+        MessageBox.Show(this, code == 0 ? "Balanced is the active plan again." : "Windows couldn't switch plans:\n\n" + output, "Power plan", MessageBoxButton.OK, code == 0 ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        _vm.RefreshTweaks();
     }
 
     private void OnSaveNip(object sender, RoutedEventArgs e)

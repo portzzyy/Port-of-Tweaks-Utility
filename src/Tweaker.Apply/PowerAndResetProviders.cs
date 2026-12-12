@@ -127,3 +127,105 @@ public sealed class RegistryResetProvider : ISettingProvider
         return value.Value!;
     }
 }
+
+/// <summary>
+/// The "Port of Tweaks" power plan. Made as a copy of the built-in Balanced plan (so it also exists on PCs that hide
+/// High performance), then low-latency settings are written with the documented powercfg /setacvalueindex.
+/// The tweak's state is "which plan is active": the journal records the plan that was active before, and undo
+/// re-activates it. The plan itself is left in the plan list, so turning the tweak on again reuses it.
+/// </summary>
+public sealed class PowerPlanProvider : ISettingProvider
+{
+    public const string PlanName = "Port of Tweaks";
+    public const string Token = "port-of-tweaks";
+    private const string Balanced = "381b4222-f694-41f0-9685-ff5bb260df2e";
+
+    public string Kind => "power.plan";
+    public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
+
+    private static string PowerCfg(string args)
+    {
+        using var p = Process.Start(new ProcessStartInfo("powercfg.exe", args)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        }) ?? throw new InvalidOperationException("Couldn't start powercfg.");
+        var output = p.StandardOutput.ReadToEnd();
+        var error = p.StandardError.ReadToEnd();
+        p.WaitForExit(20_000);
+        if (p.ExitCode != 0) throw new InvalidOperationException($"powercfg failed: {(error + output).Trim()}");
+        return output;
+    }
+
+    private static readonly System.Text.RegularExpressions.Regex GuidRx = new(@"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
+
+    private static (string Guid, string Name)? Active()
+    {
+        var o = PowerCfg("/getactivescheme");
+        var m = GuidRx.Match(o);
+        if (!m.Success) return null;
+        var open = o.IndexOf('(');
+        var close = o.LastIndexOf(')');
+        return (m.Value, open >= 0 && close > open ? o[(open + 1)..close] : "");
+    }
+
+    private static string? FindPlan()
+    {
+        foreach (var line in PowerCfg("/list").Split('\n'))
+            if (line.Contains($"({PlanName})", StringComparison.OrdinalIgnoreCase) && GuidRx.Match(line) is { Success: true } m)
+                return m.Value;
+        return null;
+    }
+
+    public SettingValue Read(TweakDefinition t, TweakTarget target) =>
+        Active() is { } a ? SettingValue.Of(a.Name.Equals(PlanName, StringComparison.OrdinalIgnoreCase) ? Token : a.Guid)
+                          : throw new NotSupportedException("Windows didn't report the active power plan.");
+
+    public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) => SettingValue.Of(Token);
+
+    // (subgroup, setting, plugged-in value, battery value or null = leave alone, optional: skip silently if this PC lacks it)
+    private static readonly (string Sub, string Setting, int Ac, int? Dc, bool Optional, bool PcOnly)[] Settings =
+    [
+        ("SUB_PROCESSOR", "PROCTHROTTLEMIN", 100, null, false, false),
+        ("SUB_PROCESSOR", "PROCTHROTTLEMAX", 100, null, false, false),
+        ("SUB_PROCESSOR", "0cc5b647-c1df-4637-891a-dec35c318583", 100, null, true, false),      // core parking: minimum unparked cores
+        ("SUB_PROCESSOR", "be337238-0d82-4146-a960-4f3749d470c7", 2, null, true, false),       // processor performance boost mode: aggressive
+        ("SUB_PCIEXPRESS", "ASPM", 0, 0, true, true),                                           // PCIe link state power management: off (desktops only)
+        ("SUB_DISK", "DISKIDLE", 0, 0, true, true),                                             // never spin down / power off the disk (desktops only)
+    ];
+
+    public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
+    {
+        var laptop = (t.ArgString("profile") ?? "pc").Equals("laptop", StringComparison.OrdinalIgnoreCase);
+        string guid;
+        if (value.Value == Token)
+        {
+            guid = FindPlan() ?? NewPlan();
+            foreach (var s in Settings)
+            {
+                if (laptop && s.PcOnly) continue;
+                try
+                {
+                    PowerCfg($"/setacvalueindex {guid} {s.Sub} {s.Setting} {s.Ac}");
+                    if (s.Dc is int dc && !laptop) PowerCfg($"/setdcvalueindex {guid} {s.Sub} {s.Setting} {dc}");
+                }
+                catch when (s.Optional) { /* this Windows build or CPU doesn't have the setting */ }
+            }
+        }
+        else guid = value.Value ?? Balanced;
+        PowerCfg($"/setactive {guid}");
+    }
+
+    private static string NewPlan()
+    {
+        var o = PowerCfg($"/duplicatescheme {Balanced}");
+        var m = GuidRx.Match(o);
+        if (!m.Success) throw new InvalidOperationException("Windows didn't create the power plan.");
+        PowerCfg($"/changename {m.Value} \"{PlanName}\" \"Low-latency plan from Port of Tweaks Util\"");
+        return m.Value;
+    }
+
+    public string Describe(TweakDefinition t, SettingValue value) =>
+        value.Value == Token ? $"{PlanName} plan active"
+        : value.Value == Balanced ? "Balanced plan active"
+        : value.Value is null ? "unknown" : $"Another plan active ({value.Value})";
+}
