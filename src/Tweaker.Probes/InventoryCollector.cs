@@ -27,10 +27,13 @@ public static class InventoryCollector
             PsuUserEntered = string.IsNullOrWhiteSpace(psu) ? null : psu.Trim(),
         };
 
+        // The two slowest probes (GPU and the Store-app list start their own processes) run alongside the rest.
+        var gpuTask = Task.Run(() => ctx.RunList("gpu", Gpus));
+        var appsTask = Task.Run(() => ctx.RunList("installed Store apps", InstalledApps));
+
         inv.Os = ctx.Run("os", Os);
         inv.Chassis = ctx.Run("chassis", Chassis);
         inv.Cpu = ctx.Run("cpu", Cpu);
-        inv.Gpus = ctx.RunList("gpu", Gpus);
         inv.Board = ctx.Run("board+bios", Board);
         inv.Memory = ctx.Run("memory", Memory);
         inv.Disks = ctx.RunList("physical-disks", Disks);
@@ -42,11 +45,12 @@ public static class InventoryCollector
         inv.GraphicsSettings = ctx.Run("game-mode+hags", GraphicsSettings);
         inv.NetworkAdapters = ctx.RunList("network", Network);
         inv.AudioDevices = ctx.RunList("audio", Audio);
+        inv.Gpus = gpuTask.GetAwaiter().GetResult();
         inv.Firmware = ctx.Run("firmware (boot mode, Secure Boot, TPM, Resizable BAR)", () => Firmware.Read(inv.Gpus));
         inv.StartupEntries = ctx.RunList("startup", Startup);
         inv.BackgroundSoftware = ctx.RunList("background-software", BackgroundSoftware);
         inv.Interrupts = ctx.RunList("interrupt modes (MSI)", () => Interrupts(inv));
-        inv.InstalledApps = ctx.RunList("installed Store apps", InstalledApps);
+        inv.InstalledApps = appsTask.GetAwaiter().GetResult();
         inv.Events = ctx.Run("event-log", Events);
         inv.Probes = ctx.Results;
         return inv;

@@ -34,7 +34,7 @@ public sealed class ProbeContext(Action<string> log)
     private void Record(string name, ProbeStatus status, string? message, Stopwatch sw)
     {
         var r = new ProbeResult(name, status, message, sw.ElapsedMilliseconds);
-        Results.Add(r);
+        lock (Results) Results.Add(r);
         log($"READ {name}: {status}{(message is null ? "" : " — " + message)} ({r.DurationMs} ms)");
     }
 
