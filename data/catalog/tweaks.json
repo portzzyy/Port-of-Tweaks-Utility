@@ -8604,46 +8604,6 @@
         "Audio can crackle during heavy network use on weak hardware."
       ],
       "source": "Microsoft Learn: Multimedia Class Scheduler Service (NetworkThrottlingIndex)"
-    },
-    {
-      "id": "storage.ntfs-tunnelling-off",
-      "section": "storage",
-      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem > MaximumTunnelEntries",
-      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
-      "kind": "setting",
-      "recommend": false,
-      "title": "NTFS tunnelling: off",
-      "category": "Storage",
-      "description": "Tunnelling makes Windows remember the old name and timestamps of a file for 15 seconds so a delete-and-recreate looks like the same file. Setting MaximumTunnelEntries to 0 turns that cache off, which saves a little work in folders with heavy file churn. It is documented by Microsoft in a support article and rarely matters for games. Undo removes the value.",
-      "evidence": "anecdotal",
-      "risk": 0,
-      "applies_when": [
-        "always"
-      ],
-      "blocked_when": [],
-      "target": "none",
-      "provider": "registry.dword",
-      "args": {
-        "hive": "HKLM",
-        "key": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
-        "name": "MaximumTunnelEntries",
-        "value": 0,
-        "labels": {
-          "0": "Off (0)"
-        },
-        "absent_label": "Not set (Windows default: on)"
-      },
-      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem > MaximumTunnelEntries",
-      "apply": "Set MaximumTunnelEntries to 0 (administrator)",
-      "verify": "Read the value back",
-      "revert": "Restore the value that was there before",
-      "test": "Only useful if you see file-system overhead in folders with constant file creation; measure with Process Monitor first.",
-      "requires_reboot": false,
-      "requires_admin": true,
-      "side_effects": [
-        "Some older programs that save by delete-and-rename may lose a file's original creation time."
-      ],
-      "source": "Microsoft Support: Windows NT/2000/XP file system tunnelling (KB172190)"
     }
   ]
 }
