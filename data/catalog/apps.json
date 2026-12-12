@@ -29,6 +29,7 @@
     {"id": "CPUID.CPU-Z", "name": "CPU-Z", "category": "Benchmark & monitoring", "description": "CPU, memory and motherboard details (incl. RAM timings)."},
     {"id": "TechPowerUp.GPU-Z", "name": "GPU-Z", "category": "Benchmark & monitoring", "description": "GPU details, Resizable BAR status and sensors."},
     {"id": "Resplendence.LatencyMon", "name": "LatencyMon", "category": "Benchmark & monitoring", "description": "Finds drivers causing DPC/ISR latency (audio crackle, stutter)."},
+    {"id": "ToastyX.CustomResolutionUtility", "name": "Custom Resolution Utility (CRU)", "category": "Benchmark & monitoring", "description": "Adds custom resolutions and refresh rates to your display's EDID. Reboot or restart the driver afterwards."},
     {"id": "CrystalDewWorld.CrystalDiskInfo", "name": "CrystalDiskInfo", "category": "Benchmark & monitoring", "description": "Drive health (SMART) and temperature."},
     {"id": "CrystalDewWorld.CrystalDiskMark", "name": "CrystalDiskMark", "category": "Benchmark & monitoring", "description": "Drive speed test."},
     {"id": "Logitech.GHUB", "name": "Logitech G HUB", "category": "Peripherals", "description": "Settings for Logitech G mice, keyboards and headsets."},
