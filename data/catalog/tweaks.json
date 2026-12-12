@@ -7966,7 +7966,10 @@
         "Optionally, use Microsoft's Interrupt Affinity Policy Tool to set a device's interrupts to a core other than core 0. Change one device at a time.",
         "Run LatencyMon again for the same time. If the numbers are worse, or you get a black screen or a crash, undo the change in the same tool and restart. Safe Mode lets you undo it if Windows won't start normally."
       ],
-      "links": [],
+      "links": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/interrupt-affinity-and-priority",
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/enabling-message-signaled-interrupts-in-the-registry"
+      ],
       "source": "Microsoft Learn: Introduction to message-signaled interrupts; Interrupt Affinity Policy Tool documentation"
     },
     {
