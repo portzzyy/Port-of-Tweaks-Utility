@@ -17,10 +17,8 @@ public sealed class NetAdapterPropertyProvider : ISettingProvider
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
         var (alias, keyword) = NetIds.ParsePropertyTarget(target.Id);
-        var v = NetAdapterAdvancedProvider.RunPowerShell(
-            $"$p = Get-NetAdapterAdvancedProperty -Name {Quote(alias)} -RegistryKeyword {Quote(keyword)} -ErrorAction SilentlyContinue; " +
-            "if ($null -eq $p) { 'UNSUPPORTED' } else { [string](@($p.RegistryValue)[0]) }");
-        if (v == "UNSUPPORTED") throw new NotSupportedException("This adapter's driver doesn't offer the option.");
+        var v = NetAdapterAdvancedProvider.Options.Get($"{alias}|{keyword}");
+        if (v is null) throw new NotSupportedException("This adapter's driver doesn't offer the option.");
         return SettingValue.Of(v);
     }
 
@@ -30,6 +28,7 @@ public sealed class NetAdapterPropertyProvider : ISettingProvider
     {
         var (alias, keyword) = NetIds.ParsePropertyTarget(target.Id);
         var v = value.Value ?? throw new InvalidOperationException("A value is required.");
+        NetAdapterAdvancedProvider.Options.Clear();
         NetAdapterAdvancedProvider.RunPowerShell(
             $"$p = Get-NetAdapterAdvancedProperty -Name {Quote(alias)} -RegistryKeyword {Quote(keyword)} -ErrorAction Stop; " +
             $"$valid = @($p.ValidRegistryValues | ForEach-Object {{ [string]$_ }}); " +

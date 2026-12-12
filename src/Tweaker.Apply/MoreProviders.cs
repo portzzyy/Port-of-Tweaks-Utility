@@ -94,6 +94,10 @@ public sealed class NetAdapterAdvancedProvider : ISettingProvider
         return k;
     }
 
+    // One listing of every adapter option answers all network rows (instead of one PowerShell per row).
+    internal static readonly ReadCache Options = new(() => ReadCache.Parse(
+        RunPowerShell("Get-NetAdapterAdvancedProperty -ErrorAction SilentlyContinue | ForEach-Object { $_.Name + \"`t\" + $_.RegistryKeyword + \"`t\" + [string]@($_.RegistryValue)[0] }"), 2));
+
     internal static string RunPowerShell(string script)
     {
         var psi = new ProcessStartInfo("powershell.exe")
@@ -114,10 +118,8 @@ public sealed class NetAdapterAdvancedProvider : ISettingProvider
 
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
-        var script = $"$p = Get-NetAdapterAdvancedProperty -Name {Quote(target.Id)} -RegistryKeyword {Quote(Keyword(t))} -ErrorAction SilentlyContinue; " +
-                     "if ($null -eq $p) { 'UNSUPPORTED' } else { @($p.RegistryValue)[0] }";
-        var v = RunPowerShell(script);
-        if (v == "UNSUPPORTED") throw new NotSupportedException("This adapter's driver doesn't offer the setting.");
+        var v = Options.Get($"{target.Id}|{Keyword(t)}");
+        if (v is null) throw new NotSupportedException("This adapter's driver doesn't offer the setting.");
         return SettingValue.Of(v);
     }
 
@@ -128,6 +130,7 @@ public sealed class NetAdapterAdvancedProvider : ISettingProvider
     {
         var v = value.Value ?? throw new InvalidDataException("A value is required.");
         if (!int.TryParse(v, CultureInfo.InvariantCulture, out _)) throw new InvalidDataException($"Bad value '{v}'.");
+        Options.Clear();
         RunPowerShell($"Set-NetAdapterAdvancedProperty -Name {Quote(target.Id)} -RegistryKeyword {Quote(Keyword(t))} -RegistryValue {v} -ErrorAction Stop");
     }
 

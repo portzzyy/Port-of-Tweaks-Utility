@@ -241,10 +241,13 @@ public sealed partial class AppxPackageProvider : ISettingProvider
 
     private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
 
+    // One listing of installed apps answers every debloat row (instead of one PowerShell per app).
+    private static readonly ReadCache Installed = new(() => ReadCache.Parse(
+        NetAdapterAdvancedProvider.RunPowerShell("Get-AppxPackage | ForEach-Object { $_.Name + \"`t\" + $_.InstallLocation }"), 1));
+
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
-        var loc = NetAdapterAdvancedProvider.RunPowerShell(
-            $"$p = Get-AppxPackage -Name {Quote(Package(target))} | Select-Object -First 1; if ($p) {{ $p.InstallLocation }}");
+        var loc = Installed.Get(Package(target));
         return string.IsNullOrWhiteSpace(loc) ? SettingValue.Absent : SettingValue.Of(loc);
     }
 
@@ -252,6 +255,7 @@ public sealed partial class AppxPackageProvider : ISettingProvider
 
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {
+        Installed.Clear();
         var name = Package(target);
         if (!value.Exists)
         {

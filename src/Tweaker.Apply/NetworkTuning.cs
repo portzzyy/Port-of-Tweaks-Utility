@@ -25,17 +25,17 @@ public sealed class TcpGlobalProvider : ISettingProvider
     private static string Param(TweakDefinition t) =>
         t.ArgString("param") is { } p && Allowed.ContainsKey(p) ? p : throw new InvalidDataException("Unknown TCP setting.");
 
+    // All five settings come from one PowerShell start-up instead of one each.
+    private static readonly ReadCache Settings = new(() => ReadCache.Parse(
+        NetAdapterAdvancedProvider.RunPowerShell(
+            "$t = Get-NetTCPSetting -SettingName Internet; $o = Get-NetOffloadGlobalSetting; " +
+            "\"autotuning`t$($t.AutoTuningLevelLocal)\"; \"ecn`t$($t.EcnCapability)\"; \"congestion`t$($t.CongestionProvider)\"; " +
+            "\"rss`t$($o.ReceiveSideScaling)\"; \"rsc`t$($o.ReceiveSegmentCoalescing)\""), 1));
+
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
-        var script = Param(t) switch
-        {
-            "autotuning" => "[string](Get-NetTCPSetting -SettingName Internet).AutoTuningLevelLocal",
-            "rss" => "[string](Get-NetOffloadGlobalSetting).ReceiveSideScaling",
-            "rsc" => "[string](Get-NetOffloadGlobalSetting).ReceiveSegmentCoalescing",
-            "ecn" => "[string](Get-NetTCPSetting -SettingName Internet).EcnCapability",
-            _ => "[string](Get-NetTCPSetting -SettingName Internet).CongestionProvider",
-        };
-        return SettingValue.Of(NetAdapterAdvancedProvider.RunPowerShell(script).Trim().ToLowerInvariant());
+        var v = Settings.Get(Param(t)) ?? throw new InvalidOperationException("Windows didn't report this setting.");
+        return SettingValue.Of(v.Trim().ToLowerInvariant());
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>
@@ -43,6 +43,7 @@ public sealed class TcpGlobalProvider : ISettingProvider
 
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {
+        Settings.Clear();
         var p = Param(t);
         var v = (value.Value ?? "").ToLowerInvariant();
         if (!Allowed[p].Contains(v)) throw new InvalidOperationException($"'{value.Value}' isn't a valid value.");
