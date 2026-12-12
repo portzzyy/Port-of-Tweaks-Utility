@@ -8604,6 +8604,47 @@
         "Audio can crackle during heavy network use on weak hardware."
       ],
       "source": "Microsoft Learn: Multimedia Class Scheduler Service (NetworkThrottlingIndex)"
+    },
+    {
+      "id": "power.power-throttling-off",
+      "section": "power",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling > PowerThrottlingOff",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Power Throttling",
+      "category": "Power",
+      "description": "Power Throttling lets Windows slow background apps to save battery. Turning it off keeps every app at full speed, which can help if a game's helper or capture process gets slowed. Microsoft describes Power Throttling but I found no page documenting this exact registry value (PowerThrottlingOff), so treat it as anecdotal. Desktops lose nothing; laptops use more battery. Undo removes the value.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+        "name": "PowerThrottlingOff",
+        "value": 1,
+        "labels": {
+          "1": "Off",
+          "0": "On (Windows default)"
+        },
+        "absent_label": "Not set (Windows default: on)"
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling > PowerThrottlingOff",
+      "apply": "Set PowerThrottlingOff to 1 (administrator)",
+      "verify": "Read the value back",
+      "revert": "Remove the value (or restore the one that was there)",
+      "test": "Restart the apps you test with. Compare frame times or capture-tool smoothness before and after; keep it only if it improves.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Laptops on battery use more power and run warmer."
+      ],
+      "source": "Not documented on Microsoft Learn; value is community-reported."
     }
   ]
 }
