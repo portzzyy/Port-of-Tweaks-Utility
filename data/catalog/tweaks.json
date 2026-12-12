@@ -7996,7 +7996,7 @@
       "kind": "guide",
       "title": "Measure timer resolution and mouse input (MeasureSleep, MouseTester)",
       "category": "Measuring",
-      "description": "Two small open-source tools for checking your own PC: MeasureSleep shows how accurate Windows sleep timing is, and MouseTester records mouse polling and movement so you can see jitter.",
+      "description": "MouseTester (open source, MIT) records mouse polling and movement so you can see jitter. MeasureSleep, which measured Windows sleep accuracy, no longer has a working official download page, so it is not linked here; the Timers tab and Dashboard already show the live timer resolution.",
       "evidence": "measurable",
       "risk": 0,
       "applies_when": [
@@ -8004,15 +8004,14 @@
       ],
       "blocked_when": [],
       "steps": [
-        "Download MeasureSleep from the TimerResolution project on GitHub (amitxv). Run it and read the \"Avg\" and \"Max\" sleep results. The Timers tab and Dashboard show the live timer resolution to compare.",
-        "Download MouseTester from GitHub (microe1). Move the mouse in circles for 10 seconds, then look at the interval and frequency plots. Steady lines mean steady polling.",
+        "Read the live timer resolution on the Timers tab or the Dashboard before and after a Timers switch.",
+        "Download MouseTester from its GitHub releases page (microe1, MouseTester_v1.4, MIT licence). Move the mouse in circles for 10 seconds, then look at the interval and frequency plots. Steady lines mean steady polling.",
         "Change one thing at a time (a Timers switch, a polling rate, a USB port) and repeat the test."
       ],
       "links": [
-        "https://github.com/amitxv/TimerResolution",
         "https://github.com/microe1/MouseTester"
       ],
-      "source": "Project pages for MeasureSleep and MouseTester; Microsoft Learn: timeBeginPeriod"
+      "source": "MouseTester project page (github.com/microe1/MouseTester); Microsoft Learn: timeBeginPeriod"
     },
     {
       "id": "kernel.mmcss-games-priority",
