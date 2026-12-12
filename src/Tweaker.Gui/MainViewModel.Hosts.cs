@@ -85,6 +85,12 @@ public sealed partial class MainViewModel
         NewHost = "";
     }
 
+    public int TelemetryPresetMissing =>
+        HostsPresets.Apply(_hostsContent, HostsPresets.WindowsTelemetry).Added;
+
+    public Task AddTelemetryPresetAsync() =>
+        EditHostsAsync("Blocking Windows telemetry servers", c => HostsPresets.Apply(c, HostsPresets.WindowsTelemetry).Content);
+
     public Task SetHostEnabledAsync(HostsRowVm row, bool enabled) =>
         EditHostsAsync($"{(enabled ? "Turning on" : "Turning off")} {row.Host}", c => HostsFile.SetEnabled(c, row.Entry.LineIndex, enabled));
 

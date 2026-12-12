@@ -228,6 +228,18 @@ public partial class MainWindow : Window
         MessageBox.Show(this, warning + "\n\nChange it anyway? You can undo it from the Changes page.", "Hosts file",
             MessageBoxButton.OKCancel, MessageBoxImage.Warning, MessageBoxResult.Cancel) == MessageBoxResult.OK;
 
+    private async void OnAddTelemetryPreset(object sender, RoutedEventArgs e)
+    {
+        var n = _vm.TelemetryPresetMissing;
+        if (n == 0) { _vm.RefreshHosts(); MessageBox.Show(this, "All of the telemetry servers in this list are already blocked.", "Hosts file"); return; }
+        var ok = MessageBox.Show(this,
+            $"Block {n} Windows diagnostic-data and error-reporting servers (vortex.data.microsoft.com, watson.telemetry.microsoft.com and similar)?\n\n" +
+            "This is a community list, not a Microsoft setting. It doesn't touch Windows Update, Defender, SmartScreen or the Store. " +
+            "It's one change, so you can undo it from the Changes page.",
+            "Block telemetry servers", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+        if (ok == MessageBoxResult.OK) await _vm.AddTelemetryPresetAsync();
+    }
+
     private void OnRefreshHosts(object sender, RoutedEventArgs e) => _vm.RefreshHosts();
 
     private void OnOpenHostsFolder(object sender, RoutedEventArgs e) => MainViewModel.OpenFileLocation(Tweaker.Core.Hosts.HostsFile.DefaultPath);

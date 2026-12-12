@@ -989,6 +989,8 @@
                                     </Grid>
                                 </Border>
                                 <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                    <Button Style="{StaticResource SecondaryButton}" Content="Block Windows telemetry" Margin="0,0,8,0" Click="OnAddTelemetryPreset" IsEnabled="{Binding IsIdle}"
+                                            ToolTip="Adds a community list of Windows diagnostic-data servers in one undoable change. Leaves Update, Defender and the Store alone." />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Refresh" Margin="0,0,8,0" Click="OnRefreshHosts" IsEnabled="{Binding IsIdle}" />
                                     <Button Style="{StaticResource SecondaryButton}" Content="Open folder" Click="OnOpenHostsFolder" ToolTip="Show the hosts file in File Explorer" />
                                 </StackPanel>
