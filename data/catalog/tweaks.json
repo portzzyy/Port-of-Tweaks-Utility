@@ -8238,6 +8238,47 @@
       "section": "network",
       "where": "Device Manager > Network adapters > your Ethernet adapter > Properties > Advanced > Large Send Offload v2 (IPv6)",
       "open": "devmgmt.msc"
+    },
+    {
+      "id": "power.processor-idle-disable",
+      "section": "power",
+      "where": "powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR IDLEDISABLE 1",
+      "open": "powercfg.cpl",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Processor idle states: Disabled (keep cores out of deep sleep)",
+      "category": "Power",
+      "description": "Microsoft documents the 'Processor idle disable' power setting: when on, cores never enter idle (C-) states, so they wake instantly instead of leaving deep sleep. The cost is constant heat, power draw and no boost headroom from idle cores. Microsoft makes no gaming claim, so test with LatencyMon and a frame-time capture and undo it if the numbers don't improve. Desktop only.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [
+        "chassis.laptop"
+      ],
+      "target": "none",
+      "provider": "power.setting",
+      "args": {
+        "subgroup": "54533251-82be-4824-96c1-47b60b740d00",
+        "setting": "5d76a2ca-e8c0-402f-a133-2158492d58ad",
+        "value": 1,
+        "labels": {
+          "0": "Idle states on (Windows default)",
+          "1": "Idle states disabled"
+        }
+      },
+      "read": "Control Panel > Power Options > Change plan settings > Change advanced power settings > Processor power management > Minimum processor state",
+      "apply": "powercfg: Processor idle disable = 1 on the active plan (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Task Manager > Performance > CPU speed stays at its maximum at idle.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [
+        "Higher idle power and heat. Cores stay awake, so it can lower boost clocks on some CPUs."
+      ],
+      "source": "Microsoft Learn: Processor idle states; powercfg command-line options (IDLEDISABLE)"
     }
   ]
 }
