@@ -156,7 +156,7 @@ public static class InventoryCollector
                 var pnp = r.Str("PNPDeviceID");
                 return new GpuInfo(r.Str("Name"), Parse.GpuVendor(pnp, r.Str("Name")), r.Str("DriverVersion"),
                     Parse.CimDate(r.Str("DriverDate")), pnp, pnp?.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) ?? false,
-                    Vram(r.Str("Name")));
+                    Vram(r.Str("Name")), pnp is not null && (pnp.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase)) ? PcieLink.Read(pnp) : null);
             }).ToList();
 
     private static BoardInfo Board()

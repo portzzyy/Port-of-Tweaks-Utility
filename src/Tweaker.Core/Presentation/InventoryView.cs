@@ -148,6 +148,7 @@ public static class InventoryView
             : inv.Gpus.Select(g => new InfoCard(Fmt.Text(g.Name), g.IsPhysical ? g.Vendor : "Virtual adapter",
             [
                 new("Video memory", Fmt.Gb(g.VramBytes), g.VramBytes is null ? "The driver doesn't report it to Windows." : null),
+                new("PCIe link", Fmt.Text(g.PcieLink), "Current link versus the most this card and slot support. A card running below its maximum may be in a power-saving state, or sit in a slower slot."),
                 new("Driver version", Fmt.Text(g.DriverVersion)),
                 new("Driver date", Fmt.Date(g.DriverDate)),
             ])).ToList()));
