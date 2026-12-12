@@ -8012,6 +8012,125 @@
         "https://github.com/microe1/MouseTester"
       ],
       "source": "Project pages for MeasureSleep and MouseTester; Microsoft Learn: timeBeginPeriod"
+    },
+    {
+      "id": "kernel.mmcss-games-priority",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games > Priority",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MMCSS Games task: Priority 6",
+      "category": "Scheduler",
+      "description": "Microsoft documents the MMCSS 'Priority' value for a task (1 lowest to 8 highest; the Games task ships at 2). Raising it asks the scheduler to favour threads that register as 'Games'. Microsoft makes no FPS claim and only games that register with MMCSS are affected, so measure before and after.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "name": "Priority",
+        "value": 6,
+        "labels": {
+          "2": "Priority 2 (Windows default)",
+          "6": "Priority 6"
+        }
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games > Priority",
+      "apply": "Set Priority to 6 (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Compare a CapFrameX or PresentMon capture before and after; keep it only if the 1% lows improve.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Multimedia Class Scheduler Service (the Games task and its Priority and Scheduling Category values)"
+    },
+    {
+      "id": "kernel.mmcss-games-category",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games > Scheduling Category",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MMCSS Games task: Scheduling Category High",
+      "category": "Scheduler",
+      "description": "Microsoft documents 'Scheduling Category' (Low, Medium, High) for MMCSS tasks. The Games task ships at Medium. High lets its threads run ahead of Medium ones during the multimedia boost. Only games that register with MMCSS are affected; keep it only if your 1% lows improve.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.string",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+        "name": "Scheduling Category",
+        "value": "High"
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games > Scheduling Category",
+      "apply": "Set Scheduling Category to High (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Compare a CapFrameX or PresentMon capture before and after; keep it only if the 1% lows improve.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Multimedia Class Scheduler Service (the Games task and its Priority and Scheduling Category values)"
+    },
+    {
+      "id": "guide.group-policy-privacy",
+      "kind": "guide",
+      "title": "Lock down privacy with Group Policy (Windows Pro)",
+      "category": "Privacy",
+      "description": "Group Policy sets the same documented privacy policies the Privacy tab switches use, and Windows Home has no editor for it. Use it to review or change a policy by hand.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Press Win+R, type gpedit.msc and press Enter. (Not available on Windows Home.)",
+        "Open Computer Configuration > Administrative Templates > Windows Components > Data Collection and Preview Builds.",
+        "Open \"Allow Diagnostic Data\" and set it to Enabled with \"Diagnostic data off\" or the lowest level your edition allows.",
+        "Open Windows Components > Search and review \"Allow Cortana\", \"Allow search and Cortana to use location\" and web search settings.",
+        "Run gpupdate /force in a terminal, or restart. To undo a policy, set it back to Not Configured."
+      ],
+      "links": [
+        "https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ],
+      "source": "Microsoft Learn: Configure Windows diagnostic data in your organization"
+    },
+    {
+      "id": "guide.winaero-privacy",
+      "kind": "guide",
+      "title": "Review privacy settings with Winaero Tweaker",
+      "category": "Privacy",
+      "description": "Winaero Tweaker gathers many Windows privacy and behaviour settings in one window. Use it to double-check what this app changed or to find a setting this app doesn't offer.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install Winaero Tweaker from the Install apps page.",
+        "Open it and browse Privacy and Behavior in the left tree.",
+        "Change one setting at a time, and read its description before you apply it.",
+        "To undo, use the \"Reset this page to defaults\" link on the same page."
+      ],
+      "links": [
+        "https://winaerotweaker.com/"
+      ],
+      "source": "Winaero Tweaker documentation"
     }
   ]
 }
