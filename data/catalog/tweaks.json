@@ -8168,6 +8168,76 @@
         "If BitLocker is on, have your recovery key ready before changing boot settings."
       ],
       "source": "Microsoft Learn: BCDEdit /set (tscsyncpolicy)"
+    },
+    {
+      "id": "network.lso-ipv4-off",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Large Send Offload (IPv4)",
+      "category": "Network",
+      "description": "Large Send Offload lets the network card cut big sends into packets itself to save CPU. Off = Windows does it, so each packet goes out sooner at the cost of a little CPU. Microsoft documents the setting; it makes no latency claim and most PCs see no difference, so test with a ping and a frame-time capture and undo it if nothing improves.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "adapter",
+      "provider": "net.advanced",
+      "args": {
+        "keyword": "*LsoV2IPv4",
+        "label": "Large Send Offload v2 (IPv4)",
+        "value": "0"
+      },
+      "read": "Get-NetAdapterAdvancedProperty -RegistryKeyword *LsoV2IPv4",
+      "apply": "Set-NetAdapterAdvancedProperty *LsoV2IPv4 = 0 (administrator; the adapter reconnects for a second)",
+      "verify": "Read the property again",
+      "revert": "Set the recorded value back",
+      "test": "Run 'ping -n 100' to your router before and after and compare the average and max.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "More CPU interrupts under heavy downloads."
+      ],
+      "source": "Microsoft Learn: Standardized INF keywords for network adapters (*LsoV2IPv4, *LsoV2IPv6); Performance in network adapters",
+      "section": "network",
+      "where": "Device Manager > Network adapters > your Ethernet adapter > Properties > Advanced > Large Send Offload v2 (IPv4)",
+      "open": "devmgmt.msc"
+    },
+    {
+      "id": "network.lso-ipv6-off",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Large Send Offload (IPv6)",
+      "category": "Network",
+      "description": "Large Send Offload lets the network card cut big sends into packets itself to save CPU. Off = Windows does it, so each packet goes out sooner at the cost of a little CPU. Microsoft documents the setting; it makes no latency claim and most PCs see no difference, so test with a ping and a frame-time capture and undo it if nothing improves.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "adapter",
+      "provider": "net.advanced",
+      "args": {
+        "keyword": "*LsoV2IPv6",
+        "label": "Large Send Offload v2 (IPv6)",
+        "value": "0"
+      },
+      "read": "Get-NetAdapterAdvancedProperty -RegistryKeyword *LsoV2IPv6",
+      "apply": "Set-NetAdapterAdvancedProperty *LsoV2IPv6 = 0 (administrator; the adapter reconnects for a second)",
+      "verify": "Read the property again",
+      "revert": "Set the recorded value back",
+      "test": "Run 'ping -n 100' to your router before and after and compare the average and max.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "More CPU interrupts under heavy downloads."
+      ],
+      "source": "Microsoft Learn: Standardized INF keywords for network adapters (*LsoV2IPv4, *LsoV2IPv6); Performance in network adapters",
+      "section": "network",
+      "where": "Device Manager > Network adapters > your Ethernet adapter > Properties > Advanced > Large Send Offload v2 (IPv6)",
+      "open": "devmgmt.msc"
     }
   ]
 }
