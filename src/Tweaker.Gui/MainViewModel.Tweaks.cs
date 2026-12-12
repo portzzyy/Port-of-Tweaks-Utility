@@ -489,14 +489,31 @@ public sealed partial class MainViewModel
         _evaluating = true;
         TweakSummary = "Checking your current settings…";
         var engine = _engine!;
-        _ = Task.Run(() => engine.Evaluate(view)).ContinueWith(t => Application.Current.Dispatcher.Invoke(() =>
+        _ = Task.Run(() => engine.Evaluate(view)).ContinueWith(t => Application.Current.Dispatcher.BeginInvoke(() =>
         {
             _evaluating = false;
             _evalCache = t.IsCompletedSuccessfully ? t.Result : [];
             _evalKey = key;
-            RefreshTweaks();
+            if (!t.IsCompletedSuccessfully) LogUiError("Evaluating tweaks failed", t.Exception?.GetBaseException());
+            try { RefreshTweaks(); }
+            catch (Exception ex)
+            {
+                LogUiError("Showing tweaks failed", ex);
+                TweakSummary = $"Couldn't show the tweaks: {ex.Message}";
+            }
         }));
         return null;
+    }
+
+    private static void LogUiError(string what, Exception? ex)
+    {
+        try
+        {
+            var dir = Tweaker.Probes.AppPaths.LogFolder;
+            System.IO.Directory.CreateDirectory(dir);
+            System.IO.File.AppendAllText(System.IO.Path.Combine(dir, "ui-errors.log"), $"{DateTime.Now:s} {what}: {ex}\r\n");
+        }
+        catch { /* logging must never stop the app */ }
     }
 
     public void RefreshTweaks()
