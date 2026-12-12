@@ -7806,8 +7806,8 @@
       "kind": "setting",
       "recommend": false,
       "title": "Run DPCs without threading (ThreadDpcEnable off)",
-      "category": "Alchemy-tested",
-      "description": "Turns off threaded DPC handling in the kernel. Listed as tested in Alchemy's Verified-Tweaks collection; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "category": "Kernel",
+      "description": "Turns off threaded DPC handling in the kernel. Reported as tested by a community tuner; Microsoft does not document it, so measure with LatencyMon before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -7847,8 +7847,8 @@
       "kind": "setting",
       "recommend": false,
       "title": "Split large caches (SplitLargeCaches)",
-      "category": "Alchemy-tested",
-      "description": "Spreads the file-system cache across more memory regions. Listed as tested in Alchemy's Verified-Tweaks collection; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "category": "Kernel",
+      "description": "Spreads the file-system cache across more memory regions. Reported as tested by a community tuner; Microsoft does not document it, so measure with LatencyMon before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -7888,8 +7888,8 @@
       "kind": "setting",
       "recommend": false,
       "title": "Disable interrupt steering",
-      "category": "Alchemy-tested",
-      "description": "Stops Windows steering interrupts to a different core than the one handling them. Listed as tested in Alchemy's Verified-Tweaks collection; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "category": "Kernel",
+      "description": "Stops Windows steering interrupts to a different core than the one handling them. Reported as tested by a community tuner; Microsoft does not document it, so measure with LatencyMon before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
