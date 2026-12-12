@@ -8519,6 +8519,48 @@
         "https://learn.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-analyzer"
       ],
       "source": "Microsoft Learn: Windows Performance Recorder; Windows Performance Analyzer"
+    },
+    {
+      "id": "kernel.processor-scheduling-programs",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl > Win32PrioritySeparation",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Processor scheduling: Programs (Win32PrioritySeparation = 38)",
+      "category": "Scheduler",
+      "description": "Same as Performance Options > Advanced > Processor scheduling > 'Adjust for best performance of: Programs'. It gives the app you're using longer, fixed time slices and the larger foreground boost. Microsoft documents the setting in that dialog but not the numbers behind it; 38 is the value commonly reported for 'Programs', and no controlled frame-time test shows a gain on a client PC. Try it, measure, and undo it if nothing improves.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+        "name": "Win32PrioritySeparation",
+        "value": 38,
+        "labels": {
+          "38": "Programs (38)",
+          "2": "Windows default (2)",
+          "24": "Background services (24)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl > Win32PrioritySeparation",
+      "apply": "Set Win32PrioritySeparation to 38 (administrator)",
+      "verify": "Read the value back",
+      "revert": "Restore the value that was there before (Windows default is 2)",
+      "test": "Restart is not needed. Compare 1% low frame times and input latency in the same game scene before and after; keep it only if they improve.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Background programs get less CPU time while a game or app is in front."
+      ],
+      "source": "Microsoft Learn: Performance Options > Processor scheduling (dialog). The value 38 is community-reported, not Microsoft-documented."
     }
   ]
 }

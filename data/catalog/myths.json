@@ -143,7 +143,7 @@
     {
       "title": "Win32PrioritySeparation, 'GPU priority' and SystemResponsiveness registry values",
       "verdict": "Placebo",
-      "why": "Both are documented on Microsoft Learn, but only as what they do, never as a gaming gain. Win32PrioritySeparation sets how much extra time the foreground app gets, and Windows already gives it the maximum boost by default. For SystemResponsiveness, Microsoft says values below 10 are clamped to 20, so the popular '0' setting quietly does nothing, and 100 turns MMCSS off. No controlled frame-time test we know of shows a gain. Game Mode is the supported way to prioritise the game.",
+      "why": "Both are documented on Microsoft Learn, but only as what they do, never as a gaming gain. There is a switch for Win32PrioritySeparation on the Registry & Kernel tab if you want to measure it yourself. Win32PrioritySeparation sets how much extra time the foreground app gets, and Windows already gives it the maximum boost by default. For SystemResponsiveness, Microsoft says values below 10 are clamped to 20, so the popular '0' setting quietly does nothing, and 100 turns MMCSS off. No controlled frame-time test we know of shows a gain. Game Mode is the supported way to prioritise the game.",
       "link": "https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"
     },
     {
