@@ -129,6 +129,39 @@ public sealed class RegistryResetProvider : ISettingProvider
 }
 
 /// <summary>
+/// Hibernation on or off, with the documented "powercfg /hibernate" command. Turning it off removes hiberfil.sys
+/// (and Fast Startup, which needs it). State is read from the HibernateEnabled value Windows keeps for it.
+/// </summary>
+public sealed class HibernateProvider : ISettingProvider
+{
+    public string Kind => "power.hibernate";
+    public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
+
+    public SettingValue Read(TweakDefinition t, TweakTarget target)
+    {
+        using var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Power");
+        var v = k?.GetValue("HibernateEnabled");
+        return SettingValue.Of(v is int i && i == 0 ? "off" : "on");
+    }
+
+    public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) => SettingValue.Of(t.ArgString("value") ?? "off");
+
+    public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
+    {
+        var arg = value.Value == "off" ? "/hibernate off" : value.Value == "on" ? "/hibernate on" : throw new InvalidOperationException("Hibernation is on or off.");
+        using var p = Process.Start(new ProcessStartInfo("powercfg.exe", arg)
+        {
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
+        }) ?? throw new InvalidOperationException("Couldn't start powercfg.");
+        var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
+        p.WaitForExit(20_000);
+        if (p.ExitCode != 0) throw new InvalidOperationException($"powercfg failed: {output.Trim()}");
+    }
+
+    public string Describe(TweakDefinition t, SettingValue value) => value.Value == "off" ? "Hibernation: off" : "Hibernation: on";
+}
+
+/// <summary>
 /// The "Port of Tweaks" power plan. Made as a copy of the built-in Balanced plan (so it also exists on PCs that hide
 /// High performance), then low-latency settings are written with the documented powercfg /setacvalueindex.
 /// The tweak's state is "which plan is active": the journal records the plan that was active before, and undo

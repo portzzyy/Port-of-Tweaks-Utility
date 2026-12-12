@@ -8280,6 +8280,40 @@
         "Higher idle power and heat. Cores stay awake, so it can lower boost clocks on some CPUs."
       ],
       "source": "Microsoft Learn: Processor idle states; powercfg command-line options (IDLEDISABLE)"
+    },
+    {
+      "id": "power.hibernate-off",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off hibernation",
+      "category": "Power",
+      "description": "Removes the hibernation file (hiberfil.sys, usually several GB) and the Hibernate and Fast Startup options. Microsoft documents 'powercfg /hibernate off'. It frees disk space and ends any hibernate-on-resume surprises; it does not make games faster. You lose Hibernate and Fast Startup until you turn it back on.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "power.hibernate",
+      "args": {
+        "value": "off"
+      },
+      "read": "HibernateEnabled under HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power",
+      "apply": "powercfg /hibernate off (administrator)",
+      "verify": "Read HibernateEnabled back",
+      "revert": "powercfg /hibernate on",
+      "test": "Check that hiberfil.sys is gone from the system drive and that Hibernate no longer appears in the Start power menu.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Fast Startup stops working while hibernation is off.",
+        "Laptops lose hibernate on low battery."
+      ],
+      "source": "Microsoft Learn: Disable and re-enable hibernation; powercfg command-line options (/hibernate)",
+      "section": "power",
+      "where": "Command prompt (administrator): powercfg /hibernate off",
+      "open": ""
     }
   ]
 }
