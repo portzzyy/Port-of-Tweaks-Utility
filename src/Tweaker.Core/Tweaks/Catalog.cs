@@ -49,6 +49,9 @@ public sealed class TweakDefinition
     public string? ArgString(string name) =>
         Args.ValueKind == JsonValueKind.Object && Args.TryGetProperty(name, out var v) ? v.ToString() : null;
 
+    /// <summary>Set for a two-way switch (arg "off"): flipping it off writes this value, not just an undo.</summary>
+    public string? OffValue => ArgString("off");
+
     public int? ArgInt(string name) =>
         Args.ValueKind == JsonValueKind.Object && Args.TryGetProperty(name, out var v) && v.TryGetInt32(out var i) ? i : null;
 }

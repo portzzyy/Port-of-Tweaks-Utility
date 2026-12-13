@@ -1953,6 +1953,36 @@
       "source": "NVIDIA NVAPI (github.com/NVIDIA/nvapi): NvApiDriverSettings.h; NVIDIA Control Panel help"
     },
     {
+      "id": "guide.measure-performance",
+      "kind": "guide",
+      "title": "Measure performance: did a change really help?",
+      "category": "Measuring",
+      "description": "Test a switch properly before you keep it. Compare frame rate and driver delay before and after, and ignore changes no bigger than the difference between two identical runs.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install CapFrameX (frame rate) from Install apps. For driver delay, also install xperf (Windows Performance Toolkit).",
+        "Get the PC the same for every run: same game settings and resolution, other programs closed, and a few minutes of play first so it's warmed up.",
+        "Pick one scene you can repeat exactly, such as a built-in benchmark, a replay or the same route in a practice range.",
+        "Before changing anything: in CapFrameX press the capture hotkey (F11 by default) at the start of the scene. Do one practice run and throw it away, then keep at least 5 runs.",
+        "Note the average, 1% low and 0.1% low FPS, and how far the 5 runs differ from each other. That spread is your normal variation.",
+        "Turn on ONE switch, restart if it asks, and do the same runs again.",
+        "Keep the switch only if the gain is clearly bigger than the normal variation and the 1% and 0.1% lows didn't get worse. Otherwise press Undo.",
+        "Driver delay (optional): open Windows Performance Recorder, tick 'CPU usage', press Start, play the scene, then Save and open the file in Windows Performance Analyzer.",
+        "In the Analyzer open Computation > DPC/ISR and compare each driver's average and maximum duration. Shorter is better. Use the same tool and recording length before and after.",
+        "Smaller driver times don't always mean more FPS, so let the game's frame rate have the last word."
+      ],
+      "links": [
+        "https://learn.microsoft.com/windows-hardware/test/wpt/",
+        "https://github.com/CXWorld/CapFrameX"
+      ],
+      "source": "Microsoft Learn: Windows Performance Toolkit; CapFrameX documentation; method tips from Alchemy: youtube.com/watch?v=GIuHZarx9SQ"
+    },
+    {
       "id": "guide.gpu-clean-install",
       "kind": "guide",
       "title": "Clean-install your GPU driver (DDU)",
@@ -2197,9 +2227,9 @@
       "open": "",
       "kind": "setting",
       "recommend": false,
-      "title": "ECN (Explicit Congestion Notification): Enabled",
+      "title": "ECN (Explicit Congestion Notification)",
       "category": "TCP/IP",
-      "description": "Lets routers that support it signal congestion before dropping packets, so TCP slows down without a loss. Off by default in Windows; helps on networks with ECN-aware routers, does nothing elsewhere. TCP only.",
+      "description": "Switch on to turn ECN on, switch off to turn it off. ECN lets routers that support it signal congestion before dropping packets. Windows usually has it off; it helps only with ECN-aware routers, and some routers, VPNs or games have trouble with it. TCP only.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2210,10 +2240,11 @@
       "provider": "tcp.global",
       "args": {
         "param": "ecn",
-        "value": "enabled"
+        "value": "enabled",
+        "off": "disabled"
       },
       "read": "Get-NetTCPSetting / Get-NetOffloadGlobalSetting",
-      "apply": "netsh interface tcp set (ecn) = enabled (administrator)",
+      "apply": "netsh interface tcp set global ecncapability=enabled or disabled (administrator)",
       "verify": "Read the setting again",
       "revert": "Set the recorded value back with netsh",
       "test": "Compare a speed test and 'ping -n 50' under load before and after.",
@@ -3956,6 +3987,34 @@
         "https://www.amd.com/support"
       ],
       "source": "AMD Software installer options"
+    },
+    {
+      "id": "guide.amd-slim-driver",
+      "kind": "guide",
+      "title": "AMD: trim the driver installer (Radeon Software Slimmer)",
+      "category": "AMD",
+      "description": "Removes parts of AMD's driver package you don't use before it installs. This uses a free third-party tool, not an AMD one, and no FPS or latency gain has been shown for it. Removing the wrong part can break a feature, so untick only what you know you don't need.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "gpu.amd"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Create a System Restore point from Options, and download your driver from amd.com/support. Keep that untouched installer so you can put everything back.",
+        "Optional, for a clean start: remove the old driver with DDU first (see the clean-install guide).",
+        "Download Radeon Software Slimmer from its GitHub releases page and run it as administrator.",
+        "Open the Pre Install tab, pick the AMD installer you downloaded and wait for it to unpack.",
+        "Untick only what you don't use, such as the AMD updater scheduled task, or HDMI/DisplayPort audio if no sound goes through your monitor or TV. Leave the display driver. If you're not sure about an item, leave it ticked.",
+        "Press Modify Installer, then Run Installer. Choose Full Install to keep the tuning controls in AMD Software, then restart.",
+        "In AMD Software, set up FreeSync and your frame cap (see the AMD sync guide). If you removed the updater, check amd.com/support for new drivers yourself.",
+        "Something missing or broken? Run the untouched installer again."
+      ],
+      "links": [
+        "https://github.com/GSDragoon/RadeonSoftwareSlimmer/releases",
+        "https://www.amd.com/en/support"
+      ],
+      "source": "Radeon Software Slimmer (github.com/GSDragoon/RadeonSoftwareSlimmer); steps follow Alchemy: youtube.com/watch?v=aybUagPwWNw"
     },
     {
       "id": "guide.nvidia-gsync",
@@ -8154,6 +8213,1450 @@
         "Undocumented by Microsoft."
       ],
       "source": "Alchemy: youtube.com/watch?v=S2Q_OtkiD-Q; github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-max-dynamic-tick-duration",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MaxDynamicTickDuration",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MaxDynamicTickDuration = 10",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MaxDynamicTickDuration",
+        "value": 10,
+        "labels": {
+          "10": "Test value (10)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MaxDynamicTickDuration",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-maximum-shared-ready-queue-size",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MaximumSharedReadyQueueSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MaximumSharedReadyQueueSize = 128",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MaximumSharedReadyQueueSize",
+        "value": 128,
+        "labels": {
+          "128": "Test value (128)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MaximumSharedReadyQueueSize",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-buffer-size",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > BufferSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "BufferSize = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "BufferSize",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > BufferSize",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-io-queue-work-item",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueWorkItem",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "IoQueueWorkItem = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "IoQueueWorkItem",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueWorkItem",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-io-queue-work-item-to-node",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueWorkItemToNode",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "IoQueueWorkItemToNode = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "IoQueueWorkItemToNode",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueWorkItemToNode",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-io-queue-work-item-ex",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueWorkItemEx",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "IoQueueWorkItemEx = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "IoQueueWorkItemEx",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueWorkItemEx",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-io-queue-thread-irp",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueThreadIrp",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "IoQueueThreadIrp = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "IoQueueThreadIrp",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoQueueThreadIrp",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-ex-try-queue-work-item",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > ExTryQueueWorkItem",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "ExTryQueueWorkItem = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "ExTryQueueWorkItem",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > ExTryQueueWorkItem",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-ex-queue-work-item",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > ExQueueWorkItem",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "ExQueueWorkItem = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "ExQueueWorkItem",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > ExQueueWorkItem",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-io-enqueue-irp",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoEnqueueIrp",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "IoEnqueueIrp = 32",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "IoEnqueueIrp",
+        "value": 32,
+        "labels": {
+          "32": "Test value (32)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IoEnqueueIrp",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-disable-low-qos-timer-resolution",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DisableLowQosTimerResolution",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "DisableLowQosTimerResolution = 1",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "DisableLowQosTimerResolution",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DisableLowQosTimerResolution",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-xmmi-zeroing-enable",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > XMMIZeroingEnable",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "XMMIZeroingEnable = 0",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "XMMIZeroingEnable",
+        "value": 0,
+        "labels": {
+          "0": "Test value (0)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > XMMIZeroingEnable",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-use-normal-stack",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > UseNormalStack",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "UseNormalStack = 1",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "UseNormalStack",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > UseNormalStack",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-use-new-ea-buffering",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > UseNewEaBuffering",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "UseNewEaBuffering = 1",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "UseNewEaBuffering",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > UseNewEaBuffering",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-stack-sub-system-stack-size",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > StackSubSystemStackSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "StackSubSystemStackSize = 65536",
+      "category": "Kernel queue and stack values",
+      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "StackSubSystemStackSize",
+        "value": 65536,
+        "labels": {
+          "65536": "Test value (65536)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > StackSubSystemStackSize",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon DPC/ISR numbers and a frame-time capture with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=YaIVoqRo5-g; not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-enable-unsafe-command-buffer-reuse",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure. The name says \"unsafe\": undo it if a game shows glitches or crashes.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft.",
+        "If Direct3D does read it, games could show glitches or crash."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-enable-runtime-driver-optimizations",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-resource-alignment",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_RESOURCE_ALIGNMENT",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_RESOURCE_ALIGNMENT = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_RESOURCE_ALIGNMENT",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_RESOURCE_ALIGNMENT",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d11-multithreaded",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_MULTITHREADED",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D11_MULTITHREADED = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D11_MULTITHREADED",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_MULTITHREADED",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-multithreaded",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_MULTITHREADED",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_MULTITHREADED = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_MULTITHREADED",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_MULTITHREADED",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d11-deferred-contexts",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_DEFERRED_CONTEXTS",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D11_DEFERRED_CONTEXTS = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D11_DEFERRED_CONTEXTS",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_DEFERRED_CONTEXTS",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-deferred-contexts",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_DEFERRED_CONTEXTS",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_DEFERRED_CONTEXTS = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_DEFERRED_CONTEXTS",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_DEFERRED_CONTEXTS",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d11-allow-tiling",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_ALLOW_TILING",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D11_ALLOW_TILING = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D11_ALLOW_TILING",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_ALLOW_TILING",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d11-enable-dynamic-codegen",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_ENABLE_DYNAMIC_CODEGEN",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D11_ENABLE_DYNAMIC_CODEGEN = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D11_ENABLE_DYNAMIC_CODEGEN",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D11_ENABLE_DYNAMIC_CODEGEN",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-allow-tiling",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_ALLOW_TILING",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_ALLOW_TILING = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_ALLOW_TILING",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_ALLOW_TILING",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-cpu-page-table-enabled",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_CPU_PAGE_TABLE_ENABLED",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_CPU_PAGE_TABLE_ENABLED = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_CPU_PAGE_TABLE_ENABLED",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_CPU_PAGE_TABLE_ENABLED",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-heap-serialization-enabled",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_HEAP_SERIALIZATION_ENABLED",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_HEAP_SERIALIZATION_ENABLED = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_HEAP_SERIALIZATION_ENABLED",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_HEAP_SERIALIZATION_ENABLED",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-map-heap-allocations",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_MAP_HEAP_ALLOCATIONS",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_MAP_HEAP_ALLOCATIONS = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_MAP_HEAP_ALLOCATIONS",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_MAP_HEAP_ALLOCATIONS",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "directx.value-d3d12-residency-management-enabled",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_RESIDENCY_MANAGEMENT_ENABLED",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\DirectX",
+      "kind": "setting",
+      "recommend": false,
+      "title": "D3D12_RESIDENCY_MANAGEMENT_ENABLED = 1",
+      "category": "DirectX registry values",
+      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\DirectX",
+        "name": "D3D12_RESIDENCY_MANAGEMENT_ENABLED",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\DirectX > D3D12_RESIDENCY_MANAGEMENT_ENABLED",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then capture frame times in the same game scene several times with and without it.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=itTcqcJxtbo; github.com/AlchemyTweaks/Verified-Tweaks (DirectX folder); not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-dpcwatchdogprofileoffset",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DpcWatchdogProfileOffset",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "DpcWatchdogProfileOffset = 0",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after. Going by its name it affects Windows' check for a stuck driver: if it works, a hung driver could freeze the PC instead of showing an error screen.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "DpcWatchdogProfileOffset",
+        "value": 0,
+        "labels": {
+          "0": "Test value (0)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DpcWatchdogProfileOffset",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft.",
+        "May weaken Windows' detection of a hung driver."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-dpctimeout",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DpcTimeout",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "DpcTimeout = 0",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after. Going by its name it affects Windows' check for a stuck driver: if it works, a hung driver could freeze the PC instead of showing an error screen.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "DpcTimeout",
+        "value": 0,
+        "labels": {
+          "0": "Test value (0)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DpcTimeout",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft.",
+        "May weaken Windows' detection of a hung driver."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-idealdpcrate",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IdealDpcRate",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "IdealDpcRate = 1",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "IdealDpcRate",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > IdealDpcRate",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-maximumdpcqueuedepth",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MaximumDpcQueueDepth",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MaximumDpcQueueDepth = 1",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MaximumDpcQueueDepth",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MaximumDpcQueueDepth",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-minimumdpcrate",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MinimumDpcRate",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MinimumDpcRate = 1",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "MinimumDpcRate",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > MinimumDpcRate",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-dpcwatchdogperiod",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DpcWatchdogPeriod",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "DpcWatchdogPeriod = 0",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after. Going by its name it affects Windows' check for a stuck driver: if it works, a hung driver could freeze the PC instead of showing an error screen.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "DpcWatchdogPeriod",
+        "value": 0,
+        "labels": {
+          "0": "Test value (0)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DpcWatchdogPeriod",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft.",
+        "May weaken Windows' detection of a hung driver."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
+    },
+    {
+      "id": "kernel.value-unlimitdpcqueue",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > UnlimitDpcQueue",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "UnlimitDpcQueue = 1",
+      "category": "Kernel DPC values",
+      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "UnlimitDpcQueue",
+        "value": 1,
+        "labels": {
+          "1": "Test value (1)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > UnlimitDpcQueue",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then record DPC times with Windows Performance Recorder several times with and without it (see Guides).",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Undocumented by Microsoft."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=4OrEytGFdK4; not documented by Microsoft"
     },
     {
       "id": "kernel.serialize-timer-expiration-1",

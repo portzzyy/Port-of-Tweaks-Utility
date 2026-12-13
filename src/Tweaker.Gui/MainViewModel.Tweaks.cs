@@ -65,8 +65,11 @@ public sealed class TweakRowVm
     public bool IsAction => Def.Kind == TweakKind.Action;
     public bool IsSwitch => !IsAction;
     public bool IsOptional => !Def.Recommend;
-    public bool IsOn => Row.State == RowState.Applied;
-    public bool CanToggle => Row.State is RowState.Recommended or RowState.Optional or RowState.Applied;
+    /// <summary>One switch for both directions: its position is what the PC is set to now.</summary>
+    public bool TwoWay => Def.OffValue is not null;
+    public bool IsOn => TwoWay ? Row.Current == Row.Desired : Row.State == RowState.Applied;
+    public bool CanToggle => Row.State is RowState.Recommended or RowState.Optional or RowState.Applied
+        || (TwoWay && Row.State == RowState.AlreadyGood);
     /// <summary>Boot settings can only be read by an administrator, so the switch offers an elevated restart.</summary>
     public bool NeedsRestartAsAdmin => !ReadOnly && Row.State == RowState.Unreadable && Row.Definition.Provider == "bcd.option"
         && !Tweaker.Apply.ProcessElevator.IsProcessElevated();
@@ -80,6 +83,8 @@ public sealed class TweakRowVm
 
     public string StateText => Row.State switch
     {
+        RowState.Applied when TwoWay => "Changed by this app · undo it on the Changes page",
+        RowState.Optional or RowState.AlreadyGood when TwoWay => IsOn ? "On" : "Off",
         RowState.Recommended => "Recommended for this PC",
         RowState.Optional when IsAction => "Run only if you need it",
         RowState.Optional => "Optional: try it with a before/after test",
@@ -102,6 +107,7 @@ public sealed class TweakRowVm
     /// <summary>What the switch will actually do on this PC, e.g. "Now: 60 Hz  →  Will set: 165 Hz".</summary>
     public string ChangeLine => Row.State switch
     {
+        not (RowState.NotApplicable or RowState.Unreadable) when TwoWay => $"Now: {Row.Current}",
         RowState.NotApplicable or RowState.Unreadable => Row.Reason ?? "Doesn't apply to this PC.",
         RowState.AlreadyGood => $"Already set: {Row.Current}",
         RowState.Applied => $"Applied: {Row.Current}  ·  switch off to restore your original",
@@ -113,6 +119,7 @@ public sealed class TweakRowVm
     /// <summary>Left column label for the value line: "Now", "Applied" or "Already".</summary>
     public string NowLabel => Row.State switch
     {
+        not (RowState.NotApplicable or RowState.Unreadable) when TwoWay => "Now",
         RowState.Applied => "Applied",
         RowState.AlreadyGood when Def.Target == "regvalues" => "Now",
         RowState.AlreadyGood => "Already",
@@ -127,9 +134,10 @@ public sealed class TweakRowVm
     };
 
     /// <summary>What the switch sets, when it differs from now. Empty for applied, already-set and one-off jobs.</summary>
-    public string AfterValue => Row.State is RowState.Recommended or RowState.Optional && !IsAction && Row.Desired is { } d && d != Row.Current ? d : "";
+    public string AfterValue => !TwoWay && Row.State is RowState.Recommended or RowState.Optional && !IsAction && Row.Desired is { } d && d != Row.Current ? d : "";
     public bool HasAfter => AfterValue.Length > 0;
-    public string Hint => Row.State == RowState.Applied ? "Switch off to put your original back." : "";
+    public string Hint => TwoWay ? (CanToggle ? (IsOn ? "Switch off to turn it off." : "Switch on to turn it on.") : "")
+        : Row.State == RowState.Applied ? "Switch off to put your original back." : "";
     public bool HasHint => Hint.Length > 0;
 
     /// <summary>Text the search box matches against.</summary>
@@ -139,6 +147,7 @@ public sealed class TweakRowVm
 
     public string Chip => Row.State switch
     {
+        not (RowState.NotApplicable or RowState.Unreadable) when TwoWay => IsOn ? "ON" : "OFF",
         RowState.Recommended => "RECOMMENDED",
         RowState.Optional when IsAction => "RUN WHEN NEEDED",
         RowState.Optional => "OPTIONAL",
@@ -687,6 +696,9 @@ public sealed partial class MainViewModel
     public Task ApplyAsync(TweakRowVm row) =>
         RunAsync($"{(row.IsAction ? "Running" : "Applying")}: {row.Title}{(row.TargetLabel.Length > 0 ? $" ({row.TargetLabel})" : "")}", report =>
             _engine!.Apply(row.Row.Definition, row.Row.Target, Inventory!, report).Success);
+
+    public Task SetAsync(TweakRowVm row, bool on) =>
+        RunAsync($"Turning {(on ? "on" : "off")}: {row.Title}", report => _engine!.Set(row.Row, on, Inventory!, report).Success);
 
     public Task UndoAsync(ChangeRecord change) =>
         RunAsync($"Undoing: {change.First.Title}", report => _engine!.Undo(change, report).Success);

@@ -1,0 +1,59 @@
+using System.Text.Json;
+using Tweaker.Core.Model;
+using Tweaker.Core.Tweaks;
+
+namespace Tweaker.Tests;
+
+public class TwoWaySwitchTests
+{
+    [Fact]
+    public void Ecn_is_one_switch_with_both_values()
+    {
+        var all = TweakCatalog.LoadEmbedded().Tweaks.Where(t => t.ArgString("param") == "ecn").ToList();
+        var ecn = Assert.Single(all);
+        Assert.Equal("enabled", ecn.ArgString("value"));
+        Assert.Equal("disabled", ecn.OffValue);
+    }
+
+    [Theory]
+    [InlineData("1")] // starts off
+    [InlineData("0")] // already on before the app touched it
+    public void Switch_goes_both_ways_and_ends_where_it_started(string start)
+    {
+        var def = new TweakDefinition
+        {
+            Id = "test.two-way", Title = "Two way", Provider = "fake", AppliesWhen = ["always"],
+            Args = JsonDocument.Parse("""{"off":"1"}""").RootElement,
+        };
+        var p = new FakeProvider { Stored = SettingValue.Of(start) };
+        var engine = new TweakEngine(new TweakCatalog { Version = 1, Tweaks = [def] },
+            new Dictionary<string, ISettingProvider> { ["fake"] = p }, new MemoryJournalStore());
+        var inv = new SystemInventory();
+        var on = start == "0";
+
+        foreach (var want in new[] { !on, on })
+        {
+            var change = engine.Changes().LastOrDefault(c => c.IsActive);
+            var row = new TweakRow(def, TweakTarget.System, RowState.Optional, "", null, change);
+            Assert.True(engine.Set(row, want, inv, _ => { }).Success);
+            Assert.Equal(SettingValue.Of(want ? "0" : "1"), p.Stored);
+        }
+        Assert.DoesNotContain(engine.Changes(), c => c.IsActive);
+    }
+}
+
+public class TcpSwitchValueTests
+{
+    [Fact]
+    public void Every_tcp_switch_uses_values_the_provider_accepts()
+    {
+        var allowed = (Dictionary<string, string[]>)typeof(Tweaker.Apply.TcpGlobalProvider)
+            .GetField("Allowed", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.GetValue(null)!;
+        foreach (var t in TweakCatalog.LoadEmbedded().Tweaks.Where(t => t.Provider == "tcp.global"))
+        {
+            var accepted = allowed[t.ArgString("param")!];
+            Assert.Contains(t.ArgString("value"), accepted);
+            if (t.OffValue is { } off) Assert.Contains(off, accepted);
+        }
+    }
+}

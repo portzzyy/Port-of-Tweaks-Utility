@@ -75,7 +75,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         "Cleaner" => "Free up space from temp files, error reports and caches. Analyze first; nothing is deleted until you press Clean.",
         "Hosts" => "Block or redirect sites for every app on this PC. The file is saved before each change, so any edit can be undone.",
         "Changes" => "Everything the app has changed on this PC, with your original values. Undo any of it.",
-        "Guides" => "Step-by-step guides for GPU driver settings, BIOS and overclocking, for this PC.",
+        "Guides" => "Step-by-step guides for measuring performance, GPU driver settings, BIOS and overclocking, for this PC.",
         "Myths" => "Why we don't do these: popular tweaks that are placebo or harmful.",
         "Options" => "How the app looks and starts. These change the app only, not Windows.",
         "Apps" => "Game launchers, chat, monitoring tools and runtimes, installed from their publishers with winget.",

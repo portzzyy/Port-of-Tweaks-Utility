@@ -81,6 +81,15 @@ public partial class MainWindow : Window
     {
         if (sender is not FrameworkElement { DataContext: TweakRowVm row } || !_vm.IsIdle) return;
         if (row.NeedsRestartAsAdmin) RestartAsAdmin();
+        else if (row.TwoWay)
+        {
+            var on = !row.IsOn;
+            var ask = MessageBox.Show(this, $"Turn {(on ? "on" : "off")} {row.Title}?\n\n{row.Description}\n\n" +
+                "Your current value is saved first, and you can undo it on the Changes page.",
+                "Apply this change?", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+            if (ask != MessageBoxResult.OK) { _vm.RefreshTweaks(); return; }
+            await _vm.SetAsync(row, on);
+        }
         else if (row.IsOn && row.Row.Change is { } change) await _vm.UndoAsync(change);
         else
         {

@@ -245,6 +245,21 @@ public sealed class TweakEngine(
         }
     }
 
+    /// <summary>
+    /// Flips a two-way switch (one with an "off" value). Uses Undo when the recorded original is already the wanted
+    /// value, otherwise applies it, so the first value is always saved.
+    /// </summary>
+    public TweakResult Set(TweakRow row, bool on, SystemInventory inv, Action<EngineStep> report)
+    {
+        var t = row.Definition;
+        var wanted = on
+            ? ProviderFor(t).Desired(t, row.Target, SettingValue.Of(t.OffValue!))
+            : SettingValue.Of(t.OffValue ?? throw new InvalidOperationException("This switch has no off value."));
+        return row.Change is { } change && change.First.Original == wanted
+            ? Undo(change, report)
+            : Apply(t, row.Target, inv, report, wanted);
+    }
+
     public TweakResult Undo(ChangeRecord change, Action<EngineStep> report)
     {
         void Step(StepKind k, string text) => report(new EngineStep(k, text, DateTimeOffset.Now));

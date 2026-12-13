@@ -153,7 +153,7 @@
                         <Button Style="{StaticResource SwitchButton}" HorizontalAlignment="Right"
                                 Click="OnToggleTweak" IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                 Visibility="{Binding ShowSwitch, Converter={StaticResource BoolVis}}"
-                                ToolTip="On = applied. Off = your original value." />
+                                ToolTip="On = applied. Off = your original value (ECN: off turns it off)." />
                         <Button Style="{StaticResource SecondaryButton}" Content="Run" Padding="18,6"
                                 Click="OnToggleTweak" IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                 Visibility="{Binding ShowRun, Converter={StaticResource BoolVis}}"
@@ -1279,7 +1279,7 @@
                                                                         <Button Style="{StaticResource SwitchButton}" HorizontalAlignment="Right" Click="OnToggleTweak"
                                                                                 IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                 Visibility="{Binding ShowSwitch, Converter={StaticResource BoolVis}}"
-                                                                                ToolTip="On = applied. Off = your original value." />
+                                                                                ToolTip="On = applied. Off = your original value (ECN: off turns it off)." />
                                                                         <Button Style="{StaticResource SecondaryButton}" Content="Run" Padding="14,5" Click="OnToggleTweak"
                                                                                 IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                 Visibility="{Binding ShowRun, Converter={StaticResource BoolVis}}"
@@ -1795,7 +1795,7 @@
                         <StackPanel Visibility="{Binding Page, Converter={StaticResource PageVis}, ConverterParameter=Guides}">
                             <Border Style="{StaticResource CardBorder}" Background="{DynamicResource AccentSoft}" BorderThickness="0" Margin="0,0,0,16">
                                 <TextBlock Style="{StaticResource Body}"
-                                           Text="Things the app can't or won't change for you: GPU driver settings, BIOS options, overclocking and firmware. Follow the steps yourself. Only guides that fit this PC are shown." />
+                                           Text="How to measure performance, plus things the app can't or won't change for you: GPU driver settings, BIOS options, overclocking and firmware. Follow the steps yourself. Only guides that fit this PC are shown." />
                             </Border>
                             <ItemsControl ItemsSource="{Binding Guides}" ItemTemplate="{StaticResource GuideTemplate}" />
                         </StackPanel>
