@@ -5648,6 +5648,45 @@
       "source": "Windows registry value, described in Microsoft's older memory management documentation; no published benchmark"
     },
     {
+      "id": "debloat.edge-no-auto-install",
+      "section": "browser",
+      "where": "HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Windows Update putting Edge back",
+      "category": "Browsers",
+      "description": "After you remove Edge, this stops Windows Update from automatically delivering it again, using the value from Microsoft's Edge Blocker Toolkit. It does not stop you or another installer from adding Edge, and a future Windows update or upgrade may still bring it back.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\EdgeUpdate",
+        "name": "DoNotUpdateToEdgeWithChromium",
+        "value": 1,
+        "labels": {
+          "1": "Automatic Edge delivery blocked",
+          "0": "Automatic Edge delivery allowed"
+        },
+        "absent_label": "Automatic Edge delivery allowed (Windows default)"
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate > DoNotUpdateToEdgeWithChromium",
+      "apply": "Set the value to 1 (administrator)",
+      "verify": "Read the value again",
+      "revert": "Delete the value or write the recorded one back",
+      "test": "Edge stays removed after the next Windows updates.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [],
+      "source": "Microsoft Learn: Blocker Toolkit to disable automatic delivery of Microsoft Edge (Chromium-based)"
+    },
+    {
       "id": "debloat.edge-startup-boost-off",
       "section": "browser",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > StartupBoostEnabled",
@@ -8173,7 +8212,7 @@
         "To undo it, run the tool again and press Unblock."
       ],
       "links": [
-        "https://www.sordum.org/9312/edge-blocker-v2-0/"
+        "https://www.sordum.org/9312/edge-blocker-v2-1/"
       ],
       "source": "Sordum: Edge Blocker v2.1 page"
     },
