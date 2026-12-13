@@ -7692,43 +7692,6 @@
       "source": "Mozilla policy templates: DisableTelemetry"
     },
     {
-      "id": "timers.use-platform-tick",
-      "section": "timers",
-      "where": "Command prompt (administrator): bcdedit /set {current} useplatformtick yes",
-      "open": "",
-      "kind": "setting",
-      "recommend": false,
-      "title": "Force the platform timer tick (bcdedit useplatformtick)",
-      "category": "Timers",
-      "description": "Makes Windows drive its timer tick from the platform clock instead of the CPU timestamp counter. Microsoft's bcdedit documentation lists the option. Behavior depends on the board; measure with LatencyMon or a frame-time capture, and undo it if nothing improves. Microsoft Learn notes this option 'should only be used for debugging', so treat it as an experiment you can undo.",
-      "evidence": "documented",
-      "risk": 0,
-      "applies_when": [
-        "always"
-      ],
-      "blocked_when": [
-        "chassis.laptop"
-      ],
-      "target": "none",
-      "provider": "bcd.option",
-      "args": {
-        "option": "useplatformtick",
-        "value": "yes"
-      },
-      "read": "bcdedit /enum {current}",
-      "apply": "bcdedit /set {current} useplatformtick yes (administrator)",
-      "verify": "bcdedit /enum {current} shows useplatformtick Yes",
-      "revert": "bcdedit /deletevalue {current} useplatformtick, or set the recorded value back",
-      "test": "Restart, then compare LatencyMon and a frame-time capture with your earlier ones.",
-      "requires_reboot": true,
-      "requires_admin": true,
-      "side_effects": [
-        "Changes how the OS keeps time. Can raise or lower latency depending on the platform.",
-        "If BitLocker is on, have your recovery key ready before changing boot settings."
-      ],
-      "source": "Microsoft Learn: BCDEdit /set (useplatformtick)"
-    },
-    {
       "id": "timers.global-timer-resolution",
       "section": "timers",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > GlobalTimerResolutionRequests",
