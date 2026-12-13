@@ -46,9 +46,20 @@ public sealed class Winget
         }
     }
 
-    public int Install(string id, Action<string> output) =>
-        Run(ExePath()!, ["install", "--id", Check(id), "-e", "--source", "winget", "--silent",
-            "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"], output, TimeSpan.FromMinutes(30));
+    /// <summary>Installer switches that replace the package's defaults. The Windows ADK would otherwise install every
+    /// default tool; only the Performance Toolkit (xperf, WPR, WPA) is wanted.</summary>
+    public static string? InstallerOverride(string id) =>
+        id.Equals("Microsoft.WindowsADK", StringComparison.OrdinalIgnoreCase)
+            ? "/quiet /norestart /features OptionId.WindowsPerformanceToolkit"
+            : null;
+
+    public int Install(string id, Action<string> output)
+    {
+        List<string> args = ["install", "--id", Check(id), "-e", "--source", "winget", "--silent",
+            "--accept-package-agreements", "--accept-source-agreements", "--disable-interactivity"];
+        if (InstallerOverride(id) is { } custom) args.AddRange(["--override", custom]);
+        return Run(ExePath()!, [.. args], output, TimeSpan.FromMinutes(30));
+    }
 
     public int Uninstall(string id, Action<string> output) =>
         Run(ExePath()!, ["uninstall", "--id", Check(id), "-e", "--silent", "--accept-source-agreements", "--disable-interactivity"],
