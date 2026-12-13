@@ -17,8 +17,18 @@ public sealed partial class PowerSettingProvider : ISettingProvider
     [GeneratedRegex(@"^[0-9a-fA-F\-]{36}$")]
     private static partial Regex Guid();
 
-    [GeneratedRegex(@"Current AC Power Setting Index:\s*0x([0-9a-fA-F]+)")]
-    private static partial Regex AcIndex();
+    [GeneratedRegex(@"0x([0-9a-fA-F]+)")]
+    private static partial Regex Hex();
+
+    /// <summary>
+    /// The plugged-in value from "powercfg /qh" for one setting. Windows translates the labels, so go by position:
+    /// the last two hex numbers are the current plugged-in (AC) and battery (DC) values.
+    /// </summary>
+    public static int? ParseAcValue(string output)
+    {
+        var m = Hex().Matches(output);
+        return m.Count < 2 ? null : int.Parse(m[^2].Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+    }
 
     private static (string Sub, string Setting) Ids(TweakDefinition t)
     {
@@ -44,9 +54,9 @@ public sealed partial class PowerSettingProvider : ISettingProvider
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
         var (sub, setting) = Ids(t);
-        var m = AcIndex().Match(PowerCfg($"/qh SCHEME_CURRENT {sub} {setting}"));
-        return m.Success ? SettingValue.Of(int.Parse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture))
-                         : throw new NotSupportedException("This power plan doesn't expose that setting.");
+        return ParseAcValue(PowerCfg($"/qh SCHEME_CURRENT {sub} {setting}")) is int v
+            ? SettingValue.Of(v.ToString(CultureInfo.InvariantCulture))
+            : throw new NotSupportedException("This power plan doesn't expose that setting.");
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>

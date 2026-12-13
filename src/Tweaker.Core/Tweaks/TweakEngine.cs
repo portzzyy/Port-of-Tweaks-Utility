@@ -213,6 +213,8 @@ public sealed class TweakEngine(
             Step(StepKind.Done, $"Verified: {p.Describe(t, now)}");
             Step(StepKind.Done, "Recorded in your change log. You can undo it any time from Changes.");
             if (t.RequiresReboot) Step(StepKind.Warning, "Restart Windows for this to take full effect.");
+            else if (t.Provider.StartsWith("registry.", StringComparison.Ordinal) || t.Provider == "visual.effects")
+                Step(StepKind.Warning, "If nothing looks different yet, sign out and back in.");
             return new(true, true, $"Applied: {t.Title}");
         }
         catch (Exception ex)

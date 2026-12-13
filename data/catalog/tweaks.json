@@ -2787,7 +2787,7 @@
       "verify": "Read it back",
       "revert": "Write the recorded value back, or delete it if it didn't exist",
       "test": "Apps that support long paths stop showing 'path too long' errors.",
-      "requires_reboot": false,
+      "requires_reboot": true,
       "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Maximum Path Length Limitation (Enable long paths)"
@@ -9928,7 +9928,7 @@
       "verify": "Read the value back",
       "revert": "Restore the value that was there before (Windows default is 2)",
       "test": "Restart is not needed. Compare 1% low frame times and input latency in the same game scene before and after; keep it only if they improve.",
-      "requires_reboot": false,
+      "requires_reboot": true,
       "requires_admin": true,
       "side_effects": [
         "Background programs get less CPU time while a game or app is in front."
@@ -9969,7 +9969,7 @@
       "verify": "Read the value back",
       "revert": "Restore the value that was there before",
       "test": "Run a ping or in-game latency test during a download before and after; keep it only if latency or stutter improves.",
-      "requires_reboot": false,
+      "requires_reboot": true,
       "requires_admin": true,
       "side_effects": [
         "Audio can crackle during heavy network use on weak hardware."
@@ -10058,7 +10058,7 @@
       "verify": "Read the value back",
       "revert": "Remove the value (or restore the one that was there)",
       "test": "Restart the apps you test with. Compare frame times or capture-tool smoothness before and after; keep it only if it improves.",
-      "requires_reboot": false,
+      "requires_reboot": true,
       "requires_admin": true,
       "side_effects": [
         "Laptops on battery use more power and run warmer."

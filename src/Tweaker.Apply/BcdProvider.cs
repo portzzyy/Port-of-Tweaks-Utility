@@ -48,9 +48,19 @@ public sealed partial class BcdOptionProvider : ISettingProvider
         {
             var m = Line().Match(raw);
             if (m.Success && m.Groups[1].Value.Equals(name, StringComparison.OrdinalIgnoreCase))
-                return SettingValue.Of(m.Groups[2].Value.Trim().ToLowerInvariant());
+                return SettingValue.Of(Normalize(m.Groups[2].Value));
         }
         return SettingValue.Absent;
+    }
+
+    private static readonly HashSet<string> Yes = ["yes", "ja", "oui", "s\u00ed", "si", "s\u00ec", "sim", "tak", "ano", "evet", "\u0434\u0430", "\u306f\u3044", "\u662f", "\uc608"];
+    private static readonly HashSet<string> No = ["no", "nein", "non", "n\u00e3o", "nie", "ne", "hay\u0131r", "\u043d\u0435\u0442", "\u3044\u3044\u3048", "\u5426", "\uc544\ub2c8\uc694"];
+
+    /// <summary>bcdedit prints on/off options translated ("Ja", "Oui"), but the app writes and compares "yes"/"no".</summary>
+    public static string Normalize(string value)
+    {
+        var v = value.Trim().ToLowerInvariant();
+        return Yes.Contains(v) ? "yes" : No.Contains(v) ? "no" : v;
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) => SettingValue.Of(t.ArgString("value") ?? "yes");
