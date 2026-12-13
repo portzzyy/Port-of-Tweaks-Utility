@@ -8059,6 +8059,46 @@
       "source": "MouseTester project page (github.com/microe1/MouseTester); Microsoft Learn: timeBeginPeriod"
     },
     {
+      "id": "kernel.mmcss-lazy-mode-timeout",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > LazyModeTimeout",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MMCSS lazy mode timeout 25000",
+      "category": "Scheduler",
+      "description": "Changes a hidden timer in the Multimedia Class Scheduler. One published test (3 runs, NVIDIA driver) saw slightly shorter worst-case DPC times with 25000 than with the other settings, and the same average. The gap was smaller than the difference between runs, so it may be noise. Microsoft does not document this value.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "name": "LazyModeTimeout",
+        "value": 25000,
+        "labels": {
+          "25000": "Lazy mode timeout 25000"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > LazyModeTimeout",
+      "apply": "Set LazyModeTimeout to 25000 (administrator), then restart",
+      "verify": "Read the value again",
+      "revert": "Delete the value or write the recorded one back, then restart",
+      "test": "Record DPC times with Windows Performance Recorder or LatencyMon during the same game scene, several runs before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May make no difference."
+      ],
+      "source": "Alchemy Tweaks, 'Testing Latency in MMCSS with Lazy Mode & Timeout Analysis' (youtube.com/watch?v=FxpRL7wheGc) and published results"
+    },
+    {
       "id": "kernel.mmcss-games-priority",
       "section": "registry_kernel",
       "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games > Priority",
