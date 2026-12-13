@@ -81,7 +81,21 @@ public sealed class ProcessElevator(string exePath) : IElevator
         }
     }
 
-    private sealed record Request(string TweakId, string TargetId, bool Exists, string? Value);
+    private sealed record Request(string TweakId, string TargetId, bool Exists, string? Value, Guid ErrorId = default);
+
+    /// <summary>Where the helper leaves its error message. Only a GUID travels in the request, never a path.</summary>
+    private static string ErrorFile(Guid id) => Path.Combine(Path.GetTempPath(), $"potu-error-{id:N}.txt");
+
+    private static void ReportError(Guid id, string message)
+    {
+        if (id == Guid.Empty) return;
+        try
+        {
+            using var f = new FileStream(ErrorFile(id), FileMode.CreateNew, FileAccess.Write); // never overwrites anything
+            f.Write(Encoding.UTF8.GetBytes(message));
+        }
+        catch (IOException) { /* the exit code still reports the failure */ }
+    }
 
     public bool IsElevated => IsProcessElevated();
 
@@ -93,8 +107,9 @@ public sealed class ProcessElevator(string exePath) : IElevator
 
     public void WriteElevated(TweakDefinition t, TweakTarget target, SettingValue value)
     {
+        var errorId = Guid.NewGuid();
         var payload = Convert.ToBase64String(Encoding.UTF8.GetBytes(
-            JsonSerializer.Serialize(new Request(t.Id, target.Id, value.Exists, value.Value))));
+            JsonSerializer.Serialize(new Request(t.Id, target.Id, value.Exists, value.Value, errorId))));
         // Command lines max out near 32K characters; a big hosts file goes through a request file instead.
         if (payload.Length > 30_000)
         {
@@ -102,7 +117,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
             File.WriteAllText(file, payload);
             payload = "@" + file;
         }
-        try { StartHelper(payload); }
+        try { StartHelper(payload, errorId); }
         finally
         {
             ReadCache.ClearAll();
@@ -110,7 +125,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
         }
     }
 
-    private void StartHelper(string payload)
+    private void StartHelper(string payload, Guid errorId)
     {
         var psi = new ProcessStartInfo(exePath, $"{Argument} \"{payload}\"")
         {
@@ -131,7 +146,12 @@ public sealed class ProcessElevator(string exePath) : IElevator
         {
             if (p is null) throw new InvalidOperationException("Couldn't start the administrator helper.");
             p.WaitForExit();
-            if (p.ExitCode != 0) throw new InvalidOperationException($"The administrator helper couldn't make the change (code {p.ExitCode}).");
+            if (p.ExitCode == 0) return;
+            var file = ErrorFile(errorId);
+            if (!File.Exists(file)) throw new InvalidOperationException($"The administrator helper couldn't make the change (code {p.ExitCode}).");
+            var why = File.ReadAllText(file);
+            File.Delete(file);
+            throw new InvalidOperationException(why);
         }
     }
 
@@ -141,6 +161,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
     /// </summary>
     public static int RunElevatedWrite(string payload, Action<string> log)
     {
+        var errorId = Guid.Empty;
         try
         {
             if (payload.StartsWith('@'))
@@ -152,6 +173,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
             }
             var req = JsonSerializer.Deserialize<Request>(Encoding.UTF8.GetString(Convert.FromBase64String(payload)))
                       ?? throw new InvalidDataException("Empty request.");
+            errorId = req.ErrorId;
             var catalog = TweakCatalog.LoadEmbedded();
             var t = catalog.Find(req.TweakId);
             var target = new TweakTarget(req.TargetId, "");
@@ -159,6 +181,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
                 || !provider.RequiresAdmin(t, target))
             {
                 log($"ELEVATED refused: '{req.TweakId}' is not an admin setting in the built-in catalog");
+                ReportError(errorId, $"'{req.TweakId}' isn't an administrator setting in this version of the app.");
                 return 2;
             }
             var value = req.Exists ? SettingValue.Of(req.Value ?? "") : SettingValue.Absent;
@@ -169,6 +192,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
         catch (Exception ex)
         {
             log($"ELEVATED failed: {ex}");
+            ReportError(errorId, ex.Message);
             return 3;
         }
     }
