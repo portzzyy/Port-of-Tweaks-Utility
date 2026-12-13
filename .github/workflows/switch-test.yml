@@ -1,0 +1,26 @@
+name: Switch test
+on:
+  push:
+    branches: ['test/switches-*']
+permissions:
+  contents: read
+jobs:
+  flip:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-11-arm, rid: win-arm64 }
+          - { os: windows-latest, rid: win-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: dotnet publish src/Tweaker.Cli -c Release -r ${{ matrix.rid }} -o out
+      - shell: pwsh
+        run: ./.github/switch-test/run.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'results-${{ matrix.rid }}', path: results.csv }
