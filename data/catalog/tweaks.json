@@ -240,47 +240,6 @@
       "source": "Alchemy: youtube.com/watch?v=nuUV2RoPOWc (Pre Rendered Frames)"
     },
     {
-      "id": "gpu.dwm-flip-present",
-      "section": "gpu",
-      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm > FrameLatency, ForceDirectDrawSync, MaxQueuedPresentBuffers",
-      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\Dwm",
-      "kind": "setting",
-      "recommend": false,
-      "title": "Desktop Window Manager: shorter present queue (Flip Present, test only)",
-      "category": "Desktop Window Manager",
-      "description": "Sets the desktop compositor's frame latency to 2 and queued present buffers to 1. Microsoft does not document these values. One test on one PC (Alchemy, Fortnite and CS2 on an AMD RX 5700 XT) tested them among other desktop tweaks: latency at most slightly better, FPS mixed. A benefit is not proven.",
-      "evidence": "anecdotal",
-      "risk": 0,
-      "applies_when": [
-        "always"
-      ],
-      "blocked_when": [],
-      "target": "none",
-      "provider": "registry.multi",
-      "args": {
-        "hive": "HKLM",
-        "key": "SOFTWARE\\Microsoft\\Windows\\Dwm",
-        "values": {
-          "FrameLatency": 2,
-          "ForceDirectDrawSync": 0,
-          "MaxQueuedPresentBuffers": 1
-        },
-        "applied_label": "Applied",
-        "default_label": "Windows default"
-      },
-      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm > FrameLatency, ForceDirectDrawSync, MaxQueuedPresentBuffers",
-      "apply": "Write the values (administrator)",
-      "verify": "Read them back",
-      "revert": "Write each recorded value back, or delete it if it didn't exist",
-      "test": "Restart, then compare a frame-time capture and latency with the switch off and on.",
-      "requires_reboot": true,
-      "requires_admin": true,
-      "side_effects": [
-        "Possible visual glitches on the desktop."
-      ],
-      "source": "Alchemy: youtube.com/watch?v=sXmdkHAMtvw (DWMFlipPresent.reg)"
-    },
-    {
       "id": "gpu.preemption-off",
       "section": "gpu",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler > EnablePreemption",
