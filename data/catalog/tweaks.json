@@ -8498,6 +8498,27 @@
       "source": "Microsoft Learn: Changes to service host grouping in Windows 10"
     },
     {
+      "id": "guide.per-game-gpu",
+      "kind": "guide",
+      "title": "Make each game use the fast GPU",
+      "category": "Graphics",
+      "description": "On a PC or laptop with two GPUs, Windows can run a game on the slower built-in one. Setting the game to High performance tells Windows which GPU to use. With only one GPU it changes nothing.",
+      "evidence": "measurable",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Open Settings > System > Display > Graphics.",
+        "Pick the game in the list, or add its .exe file.",
+        "Open its Options (or GPU preference) and choose High performance, then Save.",
+        "Restart the game. In Task Manager > Processes, turn on the 'GPU engine' column to check which GPU it uses."
+      ],
+      "links": [],
+      "source": "Windows Settings: System > Display > Graphics"
+    },
+    {
       "id": "guide.wpr-wpa",
       "kind": "guide",
       "title": "Record and read a trace (Windows Performance Recorder and Analyzer)",
