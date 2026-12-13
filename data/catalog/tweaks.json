@@ -8089,13 +8089,13 @@
       "blocked_when": [],
       "steps": [
         "Install another browser and make it your default in Settings > Apps > Default apps. Also pick another app for PDF files.",
-        "Download Edge Blocker from Sordum's page below, unpack it and run EdgeBlock_x64.exe as administrator.",
+        "Click the link below to download Edge Blocker straight from Sordum (EdgeBlock.zip, about 1.2 MB). Unpack it and run EdgeBlock_x64.exe as administrator.",
         "Press Block. Edge closes if it is open.",
         "If Windows Search or another app stops working, untick Block WebView2 in the tool and try again, then sign out and back in.",
         "To undo it, run the tool again and press Unblock."
       ],
       "links": [
-        "https://www.sordum.org/9312/edge-blocker-v2-1/"
+        "https://www.sordum.org/files/download/edge-blocker/EdgeBlock.zip"
       ],
       "source": "Sordum: Edge Blocker v2.1 page"
     },
