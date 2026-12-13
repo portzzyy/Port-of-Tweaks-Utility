@@ -70,9 +70,9 @@ public class TweakSectionTests
 public class Rule6OverrideTests
 {
     [Fact]
-    public void Only_update_and_realtime_protection_are_exempt_from_rule_6()
+    public void Only_the_overrides_the_user_asked_for_are_exempt_from_rule_6()
     {
-        Assert.Equal(new HashSet<string> { "update.automatic-updates-off", "security.realtime-protection-off", "update.services-off", "update.exclude-drivers", "update.no-auto-reboot", "security.smartscreen-off", "security.cloud-protection-off", "security.uac-never-notify" }, TweakCatalog.UserOverrides);
+        Assert.Equal(new HashSet<string> { "update.automatic-updates-off", "security.realtime-protection-off", "update.services-off", "update.exclude-drivers", "update.no-auto-reboot", "security.smartscreen-off", "security.cloud-protection-off", "security.uac-never-notify", "security.memory-integrity-off" }, TweakCatalog.UserOverrides);
         var bad = new TweakCatalog { Tweaks = [new TweakDefinition { Id = "security.secureboot-off", Kind = TweakKind.Setting, Provider = "registry.dword", Title = "x", Source = "x" }] };
         Assert.Contains(TweakCatalog.Validate(bad), e => e.Contains("rule 6"));
     }

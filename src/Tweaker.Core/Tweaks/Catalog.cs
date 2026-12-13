@@ -177,6 +177,7 @@ public sealed class TweakCatalog
         "update.automatic-updates-off", "security.realtime-protection-off",
         "update.services-off", "update.exclude-drivers", "update.no-auto-reboot",
         "security.smartscreen-off", "security.cloud-protection-off", "security.uac-never-notify",
+        "security.memory-integrity-off",
     ];
 
     public static bool IsForbidden(string text)

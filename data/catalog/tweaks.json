@@ -4648,6 +4648,48 @@
       "source": "Microsoft Learn: Configure Automatic Updates, NoAutoRebootWithLoggedOnUsers"
     },
     {
+      "id": "security.memory-integrity-off",
+      "section": "windows",
+      "where": "Windows Security > Device security > Core isolation details > Memory integrity",
+      "open": "ms-settings:windowsdefender",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Memory Integrity (Core isolation)",
+      "category": "Windows Update & Security",
+      "description": "Turns off the protection that checks kernel code inside an isolated virtual environment. Some games get more FPS with it off, but the gain depends on the CPU and the game. It leaves your PC easier to attack, and some anti-cheat systems and work devices require it on.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity",
+        "name": "Enabled",
+        "value": 0,
+        "labels": {
+          "0": "Memory Integrity off",
+          "1": "Memory Integrity on"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity > Enabled",
+      "apply": "Set Enabled to 0 (administrator), then restart",
+      "verify": "Read the value again; after a restart, Windows Security shows Memory integrity off",
+      "revert": "Delete the value or write the recorded one back, then restart",
+      "test": "Compare average FPS and 1% lows in your game before and after. msinfo32 lists the virtualization-based security services that are running.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Less protection against malicious or vulnerable drivers.",
+        "If it was enabled with a UEFI lock or by your organization, this switch cannot turn it off."
+      ],
+      "source": "Microsoft Learn: Enable memory integrity (HypervisorEnforcedCodeIntegrity, Enabled)"
+    },
+    {
       "id": "security.smartscreen-off",
       "section": "windows",
       "where": "Windows Security > App & browser control > Reputation-based protection",

@@ -47,11 +47,11 @@ Each tweak has an evidence level:
 
 ### Read before switching these
 
-The app includes switches that **turn off Windows protections**: automatic updates and update services, Defender real-time and cloud protection, SmartScreen, and the UAC prompt. They leave your PC less safe. None of them is applied unless you choose it.
+The app includes switches that **turn off Windows protections**: automatic updates and update services, Defender real-time and cloud protection, SmartScreen, the UAC prompt, and Memory Integrity. They leave your PC less safe. None of them is applied unless you choose it.
 
 Other changes can cost battery life, raise temperatures or remove features you use, including disabling services. Each tweak lists its side effects.
 
-The app's switches do not touch Secure Boot, TPM, Memory Integrity, CPU security mitigations or anti-cheat.
+The app's switches do not touch Secure Boot, TPM, CPU security mitigations or anti-cheat.
 
 The app works offline for scanning. Features such as installing apps and the latency test use your internet connection.
 
