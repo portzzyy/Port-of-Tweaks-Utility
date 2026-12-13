@@ -74,7 +74,7 @@ public sealed record CpuInfo(
     bool? HypervisorRunning = null);
 
 public sealed record GpuInfo(string? Name, string? Vendor, string? DriverVersion, DateOnly? DriverDate, string? PnpDeviceId, bool IsPhysical,
-    long? VramBytes = null, string? PcieLink = null);
+    long? VramBytes = null, string? PcieLink = null, string? DriverKey = null);
 
 public sealed record AudioDeviceInfo(string? Name, string? Manufacturer, string? Status);
 

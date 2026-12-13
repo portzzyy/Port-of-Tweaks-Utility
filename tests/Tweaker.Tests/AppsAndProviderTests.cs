@@ -108,6 +108,38 @@ public class NewProviderTests
     }
 
     [Fact]
+    public void Multi_value_driver_key_round_trips_binary_and_other_types()
+    {
+        var p = new RegistryMultiProvider();
+        var t = Def("""{ "hive": "HKCU", "key": "Software\\PortOfTweaksTests\\{gpu}", "values": { "Queue": "hex:31,00", "Mode": 0 } }""");
+        var card = new TweakTarget("0001", "card");
+        try
+        {
+            using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\PortOfTweaksTests\0001"))
+                k.SetValue("Mode", "old text", Microsoft.Win32.RegistryValueKind.String);
+            var before = p.Read(t, card);
+            Assert.Equal("Queue=-;Mode=sz:old text", before.Value);
+            p.Write(t, card, p.Desired(t, card, before));
+            Assert.Equal(p.Desired(t, card, before), p.Read(t, card));
+            p.Write(t, card, before);
+            Assert.Equal(before, p.Read(t, card));
+            Assert.Throws<InvalidDataException>(() => p.Read(t, new TweakTarget("..\\x", "bad")));
+        }
+        finally
+        {
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\PortOfTweaksTests", throwOnMissingSubKey: false);
+        }
+    }
+
+    [Fact]
+    public void Protected_area_check_skips_only_the_amd_runtime_power_value()
+    {
+        Assert.False(TweakCatalog.IsForbidden("PP_RTPMComputeF1Latency"));
+        Assert.True(TweakCatalog.IsForbidden("TPM"));
+        Assert.True(TweakCatalog.IsForbidden("PP_RTPMComputeF1Latency TPM"));
+    }
+
+    [Fact]
     public void String_provider_uses_labels()
     {
         var p = new RegistryStringProvider();

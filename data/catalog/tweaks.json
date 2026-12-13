@@ -48,6 +48,239 @@
       "source": "Microsoft Learn: SystemParametersInfoW (SPI_GETMOUSESPEED / SPI_SETMOUSESPEED, range 1-20, default 10)"
     },
     {
+      "id": "gpu.amd-melody-tweak",
+      "section": "gpu",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\<your AMD card> > 30 driver values",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}",
+      "kind": "setting",
+      "recommend": false,
+      "title": "AMD: power saving off and low latency values (Melody)",
+      "category": "AMD driver (test only)",
+      "description": "A community set of 30 AMD driver values: turns off several GPU power-saving features and the driver overlay, and sets many internal latency values to 1. AMD does not document them. The card can run hotter and use more power when idle. One test on one PC (Alchemy, RX 5700 XT) saw mixed latency results.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "gpu.amd"
+      ],
+      "blocked_when": [],
+      "target": "amdgpu",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{gpu}",
+        "values": {
+          "AllowSnapshot": 0,
+          "AllowSubscription": 0,
+          "AllowRSOverlay": "false",
+          "AllowSkins": "false",
+          "AutoColorDepthReduction_NA": 0,
+          "DisableUVDPowerGatingDynamic": 1,
+          "DisableVCEPowerGating": 1,
+          "DisablePowerGating": 1,
+          "DisableDrmdmaPowerGating": 1,
+          "DisableDMACopy": 1,
+          "DisableBlockWrite": 0,
+          "StutterMode": 0,
+          "PP_GPUPowerDownEnabled": 0,
+          "LTRSnoopL1Latency": 1,
+          "LTRSnoopL0Latency": 1,
+          "LTRNoSnoopL1Latency": 1,
+          "LTRMaxNoSnoopLatency": 1,
+          "KMD_RpmComputeLatency": 1,
+          "DalUrgentLatencyNs": 1,
+          "memClockSwitchLatency": 1,
+          "PP_RTPMComputeF1Latency": 1,
+          "PP_DGBMMMaxTransitionLatencyUvd": 1,
+          "PP_DGBPMMaxTransitionLatencyGfx": 1,
+          "DalNBLatencyForUnderFlow": 1,
+          "BGM_LTRSnoopL1Latency": 1,
+          "BGM_LTRSnoopL0Latency": 1,
+          "BGM_LTRNoSnoopL1Latency": 1,
+          "BGM_LTRNoSnoopL0Latency": 1,
+          "BGM_LTRMaxSnoopLatencyValue": 1,
+          "BGM_LTRMaxNoSnoopLatencyValue": 1
+        },
+        "applied_label": "Applied",
+        "default_label": "Not applied"
+      },
+      "read": "The values above on the AMD card's driver key",
+      "apply": "Write the values (administrator)",
+      "verify": "Read them back",
+      "revert": "Write each recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare a frame-time capture and LatencyMon with the switch off and on, with games running on this card.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Higher idle power use and temperature.",
+        "The AMD overlay and skins are turned off."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=nuUV2RoPOWc (AMD Tweak Melody.reg)"
+    },
+    {
+      "id": "gpu.amd-prerendered-frames-0",
+      "section": "gpu",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\<your AMD card>\\UMD > Main3D_DEF, Main3D, FlipQueueSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}",
+      "kind": "setting",
+      "recommend": false,
+      "title": "AMD: pre-rendered frames 0",
+      "category": "AMD driver (test only)",
+      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 0. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "gpu.amd"
+      ],
+      "blocked_when": [],
+      "target": "amdgpu",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{gpu}",
+        "values": {
+          "UMD\\Main3D_DEF": "0",
+          "UMD\\Main3D": "hex:30,00",
+          "UMD\\FlipQueueSize": "hex:30,00"
+        },
+        "applied_label": "0 frame(s)",
+        "default_label": "Not applied"
+      },
+      "read": "The values above on the AMD card's driver key",
+      "apply": "Write the values (administrator)",
+      "verify": "Read them back",
+      "revert": "Write each recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare a frame-time capture and LatencyMon with the switch off and on, with games running on this card.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Some games may stutter with a low value."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=nuUV2RoPOWc (Pre Rendered Frames)"
+    },
+    {
+      "id": "gpu.amd-prerendered-frames-1",
+      "section": "gpu",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\<your AMD card>\\UMD > Main3D_DEF, Main3D, FlipQueueSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}",
+      "kind": "setting",
+      "recommend": false,
+      "title": "AMD: pre-rendered frames 1",
+      "category": "AMD driver (test only)",
+      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 1. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "gpu.amd"
+      ],
+      "blocked_when": [],
+      "target": "amdgpu",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{gpu}",
+        "values": {
+          "UMD\\Main3D_DEF": "1",
+          "UMD\\Main3D": "hex:31,00",
+          "UMD\\FlipQueueSize": "hex:31,00"
+        },
+        "applied_label": "1 frame(s)",
+        "default_label": "Not applied"
+      },
+      "read": "The values above on the AMD card's driver key",
+      "apply": "Write the values (administrator)",
+      "verify": "Read them back",
+      "revert": "Write each recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare a frame-time capture and LatencyMon with the switch off and on, with games running on this card.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Some games may stutter with a low value."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=nuUV2RoPOWc (Pre Rendered Frames)"
+    },
+    {
+      "id": "gpu.amd-prerendered-frames-2",
+      "section": "gpu",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\<your AMD card>\\UMD > Main3D_DEF, Main3D, FlipQueueSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}",
+      "kind": "setting",
+      "recommend": false,
+      "title": "AMD: pre-rendered frames 2",
+      "category": "AMD driver (test only)",
+      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 2. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "gpu.amd"
+      ],
+      "blocked_when": [],
+      "target": "amdgpu",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{gpu}",
+        "values": {
+          "UMD\\Main3D_DEF": "2",
+          "UMD\\Main3D": "hex:32,00",
+          "UMD\\FlipQueueSize": "hex:32,00"
+        },
+        "applied_label": "2 frame(s)",
+        "default_label": "Not applied"
+      },
+      "read": "The values above on the AMD card's driver key",
+      "apply": "Write the values (administrator)",
+      "verify": "Read them back",
+      "revert": "Write each recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare a frame-time capture and LatencyMon with the switch off and on, with games running on this card.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Some games may stutter with a low value."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=nuUV2RoPOWc (Pre Rendered Frames)"
+    },
+    {
+      "id": "gpu.amd-prerendered-frames-3",
+      "section": "gpu",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\<your AMD card>\\UMD > Main3D_DEF, Main3D, FlipQueueSize",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}",
+      "kind": "setting",
+      "recommend": false,
+      "title": "AMD: pre-rendered frames 3",
+      "category": "AMD driver (test only)",
+      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 3. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "gpu.amd"
+      ],
+      "blocked_when": [],
+      "target": "amdgpu",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\{gpu}",
+        "values": {
+          "UMD\\Main3D_DEF": "3",
+          "UMD\\Main3D": "hex:33,00",
+          "UMD\\FlipQueueSize": "hex:33,00"
+        },
+        "applied_label": "3 frame(s)",
+        "default_label": "Not applied"
+      },
+      "read": "The values above on the AMD card's driver key",
+      "apply": "Write the values (administrator)",
+      "verify": "Read them back",
+      "revert": "Write each recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare a frame-time capture and LatencyMon with the switch off and on, with games running on this card.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Some games may stutter with a low value."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=nuUV2RoPOWc (Pre Rendered Frames)"
+    },
+    {
       "id": "gpu.preemption-off",
       "section": "gpu",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler > EnablePreemption",

@@ -94,7 +94,7 @@ public sealed class TweakRowVm
     /// <summary>For per-item tweaks (apps, monitors, adapters) the item is the title; otherwise the tweak's own title.</summary>
     public string TileTitle => Def.Target is "appx" or "regvalues" or "service" ? Row.Target.Label : Def.Title;
 
-    public string TileSubtitle => Def.Target is "display" or "adapter" ? $"on {Row.Target.Label}" : "";
+    public string TileSubtitle => Def.Target is "display" or "adapter" or "amdgpu" ? $"on {Row.Target.Label}" : "";
 
     /// <summary>What the switch will actually do on this PC, e.g. "Now: 60 Hz  →  Will set: 165 Hz".</summary>
     public string ChangeLine => Row.State switch

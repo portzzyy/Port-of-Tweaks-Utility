@@ -30,7 +30,8 @@ public sealed class RegistryMultiProvider : ISettingProvider
 {
     public string Kind => "registry.multi";
 
-    /// <summary>A wanted value: a number (REG_DWORD) or text (REG_SZ). "{threads}" is this PC's logical processor count.</summary>
+    /// <summary>A wanted value: a number (REG_DWORD) or text (REG_SZ). "{threads}" is this PC's logical processor count; "hex:31,00" is REG_BINARY.
+    /// A value found with a different type is encoded with a "sz:", "dword:" or "hex:" prefix so undo can put that type back.</summary>
     private static List<(string Name, string? Want, bool IsText)> Values(TweakDefinition t)
     {
         if (t.Args.ValueKind != JsonValueKind.Object || !t.Args.TryGetProperty("values", out var v) || v.ValueKind != JsonValueKind.Object)
@@ -53,9 +54,17 @@ public sealed class RegistryMultiProvider : ISettingProvider
             .ToDictionary(x => x[0], x => x.Length > 1 && x[1] != "-" ? x[1] : null, StringComparer.OrdinalIgnoreCase);
 
     /// <summary>A value name may include sub-key parts ("Desktop\\Wallpaper"); the last part is the value, the rest extends the key.</summary>
-    private static (string SubKey, string Value) Split(TweakDefinition t, string name)
+    private static (string SubKey, string Value) Split(TweakDefinition t, TweakTarget target, string name)
     {
         var key = t.ArgString("key") ?? "";
+        if (key.Contains("{gpu}", StringComparison.Ordinal))
+        {
+            // The target id arrives from outside the elevated process: only a class subkey number is accepted.
+            if (target.Id.Length != 4 || !target.Id.All(char.IsAsciiDigit)) throw new InvalidDataException("Not a display driver key.");
+            key = key.Replace("{gpu}", target.Id, StringComparison.Ordinal);
+            using var driver = RegLocation.Root(t).OpenSubKey(key);
+            if (driver is null) throw new NotSupportedException("That graphics driver key no longer exists.");
+        }
         var full = key.Length > 0 ? key + "\\" + name : name;
         var i = full.LastIndexOf('\\');
         return i < 0 ? ("", full) : (full[..i], full[(i + 1)..]);
@@ -66,25 +75,28 @@ public sealed class RegistryMultiProvider : ISettingProvider
         var root = RegLocation.Root(t);
         return SettingValue.Of(Encode(Values(t).Select(v =>
         {
-            var (sub, name) = Split(t, v.Name);
+            var (sub, name) = Split(t, target, v.Name);
             using var k = root.OpenSubKey(sub);
-            return (v.Name, k?.GetValue(name) switch
+            var binary = v.Want?.StartsWith("hex:", StringComparison.Ordinal) == true;
+            return (v.Name, k?.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames) switch
             {
-                int i => i.ToString(CultureInfo.InvariantCulture),
-                string str when v.IsText => str,
-                _ => (string?)null,
+                null => (string?)null,
+                int i => (v.IsText ? "dword:" : "") + i.ToString(CultureInfo.InvariantCulture),
+                string str => v.IsText && !binary ? str : "sz:" + str,
+                byte[] bytes => "hex:" + string.Join(',', bytes.Select(b => b.ToString("x2", CultureInfo.InvariantCulture))),
+                _ => throw new NotSupportedException($"{name} has a registry type this switch can't put back."),
             });
         })));
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>
-        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, SkipsMissingKey(t, v.Name) ? null : v.Want))));
+        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, SkipsMissingKey(t, target, v.Name) ? null : v.Want))));
 
     /// <summary>With "existing_keys_only", a value whose key this Windows doesn't have is left alone, not created.</summary>
-    private static bool SkipsMissingKey(TweakDefinition t, string name)
+    private static bool SkipsMissingKey(TweakDefinition t, TweakTarget target, string name)
     {
         if (!(t.Args.TryGetProperty("existing_keys_only", out var only) && only.ValueKind == JsonValueKind.True)) return false;
-        using var k = RegLocation.Root(t).OpenSubKey(Split(t, name).SubKey);
+        using var k = RegLocation.Root(t).OpenSubKey(Split(t, target, name).SubKey);
         return k is null;
     }
 
@@ -94,11 +106,15 @@ public sealed class RegistryMultiProvider : ISettingProvider
         var root = RegLocation.Root(t);
         foreach (var (full, _, isText) in Values(t))
         {
-            var (sub, name) = Split(t, full);
+            var (sub, name) = Split(t, target, full);
             if (wanted.TryGetValue(full, out var v) && v is not null)
             {
                 using var k = root.CreateSubKey(sub, writable: true);
-                if (isText) k.SetValue(name, v, RegistryValueKind.String);
+                if (v.StartsWith("hex:", StringComparison.Ordinal))
+                    k.SetValue(name, v[4..].Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => byte.Parse(x, NumberStyles.HexNumber, CultureInfo.InvariantCulture)).ToArray(), RegistryValueKind.Binary);
+                else if (v.StartsWith("sz:", StringComparison.Ordinal)) k.SetValue(name, v[3..], RegistryValueKind.String);
+                else if (v.StartsWith("dword:", StringComparison.Ordinal)) k.SetValue(name, int.Parse(v[6..], CultureInfo.InvariantCulture), RegistryValueKind.DWord);
+                else if (isText) k.SetValue(name, v, RegistryValueKind.String);
                 else k.SetValue(name, int.Parse(v, CultureInfo.InvariantCulture), RegistryValueKind.DWord);
             }
             else

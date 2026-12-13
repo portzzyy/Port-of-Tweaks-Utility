@@ -183,6 +183,8 @@ public sealed class TweakCatalog
     public static bool IsForbidden(string text)
     {
         var t = text.Replace("\\", "").Replace(" ", "").ToLowerInvariant();
+        // An AMD driver value whose name happens to contain "tpm" (RTPM = runtime power management, not the TPM chip).
+        t = t.Replace("pp_rtpmcomputef1latency", "", StringComparison.Ordinal);
         return ForbiddenTerms.Any(t.Contains);
     }
 
@@ -208,7 +210,7 @@ public sealed class TweakCatalog
                 errors.Add($"{who}: the app only changes risk 0 settings; BIOS, overclocking and firmware are guides.");
             if (t.Source.Contains("needs_verification", StringComparison.OrdinalIgnoreCase))
                 errors.Add($"{who}: needs a real source; entries without one stay out of the catalog.");
-            if (t.Target is not ("none" or "display" or "adapter" or "startup" or "appx" or "hosts" or "regvalues" or "pcidevice" or "service" or "netprop" or "netdns" or "netip")) errors.Add($"{who}: unknown target '{t.Target}'.");
+            if (t.Target is not ("none" or "display" or "adapter" or "startup" or "appx" or "hosts" or "regvalues" or "pcidevice" or "service" or "netprop" or "netdns" or "netip" or "amdgpu")) errors.Add($"{who}: unknown target '{t.Target}'.");
             if (t.Evidence == Evidence.Anecdotal && t.Recommend)
                 errors.Add($"{who}: anecdotal entries must be optional (recommend: false) and labelled 'may do nothing'.");
 

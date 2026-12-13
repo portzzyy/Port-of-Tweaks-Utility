@@ -33,6 +33,9 @@ public static class Conditions
             .Where(a => Debloat.Value.ContainsKey(a.Name))
             .OrderBy(a => Debloat.Value[a.Name])
             .Select(a => new TweakTarget(a.Name, Debloat.Value[a.Name])).ToList(),
+        // One row per AMD card, targeting that card's driver settings. Target id = class subkey ("0000").
+        "amdgpu" => inv.Gpus.Where(g => g is { IsPhysical: true, Vendor: "AMD", DriverKey: not null })
+            .Select(g => new TweakTarget(g.DriverKey!, g.Name ?? "AMD graphics")).ToList(),
         "hosts" => [], // edited on the Hosts page, never offered as a tweak row
         "pcidevice" or "netprop" or "netdns" or "netip" => [], // set per device / adapter on the Devices tab
         "service" => ServiceList.For(t).Select(sv => new TweakTarget(sv.Name, sv.Label)).ToList(),

@@ -117,6 +117,23 @@ public static class InventoryCollector
         catch { return null; }
     }
 
+    /// <summary>The card's four-digit subkey under the display class key ("0000"), where its driver settings live.</summary>
+    private static string? DriverKey(string? name)
+    {
+        if (name is null) return null;
+        try
+        {
+            using var cls = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
+            foreach (var sub in cls?.GetSubKeyNames().Where(n => n.Length == 4 && n.All(char.IsDigit)) ?? [])
+            {
+                using var k = cls!.OpenSubKey(sub);
+                if (string.Equals(k?.GetValue("DriverDesc") as string, name, StringComparison.OrdinalIgnoreCase)) return sub;
+            }
+        }
+        catch { /* not readable: driver settings are not offered */ }
+        return null;
+    }
+
     /// <summary>
     /// Dedicated video memory from the display driver's class key. Win32_VideoController.AdapterRAM is a 32-bit
     /// value and caps at 4 GB, so it's not used.
@@ -160,7 +177,8 @@ public static class InventoryCollector
                 var pnp = r.Str("PNPDeviceID");
                 return new GpuInfo(r.Str("Name"), Parse.GpuVendor(pnp, r.Str("Name")), r.Str("DriverVersion"),
                     Parse.CimDate(r.Str("DriverDate")), pnp, pnp?.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase) ?? false,
-                    Vram(r.Str("Name")), pnp is not null && (pnp.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase)) ? PcieLink.Read(pnp) : null);
+                    Vram(r.Str("Name")), pnp is not null && (pnp.StartsWith(@"PCI\", StringComparison.OrdinalIgnoreCase)) ? PcieLink.Read(pnp) : null,
+                    DriverKey(r.Str("Name")));
             }).ToList();
 
     private static BoardInfo Board()
