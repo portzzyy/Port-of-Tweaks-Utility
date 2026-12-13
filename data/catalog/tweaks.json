@@ -8007,6 +8007,127 @@
       "source": "Windows Internals 7th edition, Part 2; Alchemy: youtube.com/watch?v=wil-09_5H0M"
     },
     {
+      "id": "kernel.ntfs-tunneling-off",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem > MaximumTunnelEntries",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off NTFS tunneling",
+      "category": "Under load (Windows Server settings)",
+      "description": "Stops NTFS briefly remembering the details of renamed or deleted files. The test saw up to about 10 FPS better lowest frame rates in some runs. One published test on one PC (Alchemy, Fortnite and CS2) found latency basically unchanged, and its author did not claim a real improvement overall.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+        "name": "MaximumTunnelEntries",
+        "value": 0,
+        "labels": {
+          "0": "Off"
+        },
+        "absent_label": "On (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem > MaximumTunnelEntries",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon or xperf and a frame-time capture with the switch off and on, while the PC is busy.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Some programs that save by replacing a file rely on tunneling and may lose the file's creation date or short name."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=8kanhFQ8Bzw"
+    },
+    {
+      "id": "kernel.extra-worker-threads",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Executive > AdditionalCriticalWorkerThreads, AdditionalDelayedWorkerThreads",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Executive",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Add extra system worker threads",
+      "category": "Under load (Windows Server settings)",
+      "description": "Asks Windows for more kernel worker threads, one extra of each kind per processor thread. One published test on one PC (Alchemy, Fortnite and CS2) found latency basically unchanged, and its author did not claim a real improvement overall.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Executive",
+        "values": {
+          "AdditionalCriticalWorkerThreads": "{threads}",
+          "AdditionalDelayedWorkerThreads": "{threads}"
+        },
+        "applied_label": "One per processor thread",
+        "default_label": "Windows default"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Executive > AdditionalCriticalWorkerThreads, AdditionalDelayedWorkerThreads",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon or xperf and a frame-time capture with the switch off and on, while the PC is busy.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Uses a little more memory."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=8kanhFQ8Bzw"
+    },
+    {
+      "id": "kernel.distribute-timers",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DistributeTimers",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Spread timers across processor cores (DistributeTimers)",
+      "category": "Under load (Windows Server settings)",
+      "description": "Asks the kernel to spread timer work over all processor cores instead of mostly the first one. Microsoft does not document this value. One published test on one PC (Alchemy, Fortnite and CS2) found latency basically unchanged, and its author did not claim a real improvement overall.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "DistributeTimers",
+        "value": 1,
+        "labels": {
+          "1": "On",
+          "0": "Off"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > DistributeTimers",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare LatencyMon or xperf and a frame-time capture with the switch off and on, while the PC is busy.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May change sleep and idle power behaviour."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=8kanhFQ8Bzw"
+    },
+    {
       "id": "alchemy.interrupt-steering-off",
       "section": "registry_kernel",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > InterruptSteeringDisabled",

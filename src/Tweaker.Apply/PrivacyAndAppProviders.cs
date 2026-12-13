@@ -30,7 +30,7 @@ public sealed class RegistryMultiProvider : ISettingProvider
 {
     public string Kind => "registry.multi";
 
-    /// <summary>A wanted value: a number (REG_DWORD) or text (REG_SZ).</summary>
+    /// <summary>A wanted value: a number (REG_DWORD) or text (REG_SZ). "{threads}" is this PC's logical processor count.</summary>
     private static List<(string Name, string? Want, bool IsText)> Values(TweakDefinition t)
     {
         if (t.Args.ValueKind != JsonValueKind.Object || !t.Args.TryGetProperty("values", out var v) || v.ValueKind != JsonValueKind.Object)
@@ -38,6 +38,7 @@ public sealed class RegistryMultiProvider : ISettingProvider
         return v.EnumerateObject().Select(p => p.Value.ValueKind switch
         {
             JsonValueKind.Null => (p.Name, (string?)null, false),
+            JsonValueKind.String when p.Value.GetString() == "{threads}" => (p.Name, Environment.ProcessorCount.ToString(CultureInfo.InvariantCulture), false),
             JsonValueKind.String => (p.Name, p.Value.GetString(), true),
             _ => (p.Name, p.Value.GetInt32().ToString(CultureInfo.InvariantCulture), false),
         }).ToList();

@@ -100,6 +100,14 @@ public class NewProviderTests
     }
 
     [Fact]
+    public void Multi_value_threads_means_the_logical_processor_count()
+    {
+        var p = new RegistryMultiProvider();
+        var t = Def("""{ "hive": "HKCU", "key": "Software\\PortOfTweaksTests", "values": { "Workers": "{threads}" } }""");
+        Assert.Equal($"Workers={Environment.ProcessorCount}", p.Desired(t, TweakTarget.System, SettingValue.Absent).Value);
+    }
+
+    [Fact]
     public void String_provider_uses_labels()
     {
         var p = new RegistryStringProvider();

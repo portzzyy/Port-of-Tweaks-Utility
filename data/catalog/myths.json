@@ -31,7 +31,7 @@
     {
       "title": "Kernel DPC and interrupt registry values (DpcTimeout, IdealDpcRate, ThreadDpcEnable, InterruptSteeringDisabled, DistributeTimers, DpcWatchdogPeriod)",
       "verdict": "Unverified / risky",
-      "why": "Packs like AlchemyTweaks' 'Verified Tweaks' set these under Session Manager\\kernel. Microsoft doesn't document them as tuning settings, and the packs publish a video, not before/after frame-time numbers. Zeroing the DPC watchdog removes the check that catches a stuck driver, so a driver bug can freeze the PC instead of being reported. If you have real DPC latency, find the driver causing it with LatencyMon and update or replace it.",
+      "why": "Packs like AlchemyTweaks' 'Verified Tweaks' set these under Session Manager\\kernel. Microsoft doesn't document them as tuning settings, and the packs publish a video, not before/after frame-time numbers. Zeroing the DPC watchdog removes the check that catches a stuck driver, so a driver bug can freeze the PC instead of being reported. If you have real DPC latency, find the driver causing it with LatencyMon and update or replace it. InterruptSteeringDisabled and DistributeTimers are offered on the Registry & Kernel tab as optional switches, so you can test them yourself and undo them.",
       "link": "https://learn.microsoft.com/windows-hardware/drivers/kernel/introduction-to-dpc-objects"
     },
     {
