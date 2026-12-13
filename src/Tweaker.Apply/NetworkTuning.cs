@@ -34,8 +34,20 @@ public sealed class TcpGlobalProvider : ISettingProvider
 
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
-        var v = Settings.Get(Param(t)) ?? throw new InvalidOperationException("Windows didn't report this setting.");
+        var p = Param(t);
+        var v = Settings.Get(p) ?? throw new InvalidOperationException("Windows didn't report this setting.");
+        // Get-NetTCPSetting may not name every congestion provider (BBR2 is newer than the cmdlet); netsh does.
+        if (p == "congestion" && !Allowed[p].Contains(v.Trim().ToLowerInvariant())) v = CongestionFromNetsh() ?? v;
         return SettingValue.Of(v.Trim().ToLowerInvariant());
+    }
+
+    private static string? CongestionFromNetsh()
+    {
+        // The label is translated by Windows, the provider name after the colon is not.
+        var m = System.Text.RegularExpressions.Regex.Match(
+            NetAdapterAdvancedProvider.RunPowerShell("netsh int tcp show supplemental template=internet"),
+            @":\s*(bbr2|cubic|newreno|ctcp|dctcp)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return m.Success ? m.Groups[1].Value : null;
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>

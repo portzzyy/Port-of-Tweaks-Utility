@@ -105,6 +105,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
         try { StartHelper(payload); }
         finally
         {
+            ReadCache.ClearAll();
             if (payload.StartsWith('@') && File.Exists(payload[1..])) File.Delete(payload[1..]);
         }
     }

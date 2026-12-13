@@ -12,7 +12,22 @@ internal sealed class ReadCache
     private Dictionary<string, string>? _data;
     private DateTime _at;
 
-    public ReadCache(Func<Dictionary<string, string>> load) => _load = load;
+    private static readonly List<ReadCache> All = [];
+
+    public ReadCache(Func<Dictionary<string, string>> load)
+    {
+        _load = load;
+        lock (All) All.Add(this);
+    }
+
+    /// <summary>
+    /// Forget every cached listing. A write done by the elevated helper runs in another process, so this
+    /// process would otherwise "verify" against the old value and roll the change back.
+    /// </summary>
+    public static void ClearAll()
+    {
+        lock (All) foreach (var c in All) c.Clear();
+    }
 
     public string? Get(string key)
     {
