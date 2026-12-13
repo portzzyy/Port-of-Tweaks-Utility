@@ -47,7 +47,7 @@ public sealed class TweakRowVm
     {
         Evidence.Documented => "DOCUMENTED",
         Evidence.Measurable => "MEASURABLE",
-        _ => "ANECDOTAL · MAY DO NOTHING",
+        _ => "NOT RECOMMENDED",
     };
     public string RiskText => $"RISK {Def.Risk}";
     public bool NeedsReboot => Def.RequiresReboot;

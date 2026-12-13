@@ -43,7 +43,7 @@ Each tweak has an evidence level:
 
 - **Documented:** described by the vendor, such as Microsoft.
 - **Measurable:** you can test the effect yourself, and each tweak says how.
-- **Anecdotal:** there is no solid proof that it helps. Test it before keeping it.
+- **Not recommended:** there is no solid proof that it helps. Test it before keeping it.
 
 ### Read before switching these
 

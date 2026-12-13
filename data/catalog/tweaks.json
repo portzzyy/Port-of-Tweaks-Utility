@@ -9944,7 +9944,7 @@
       "recommend": false,
       "title": "Network throttling index: off (ffffffff)",
       "category": "Network",
-      "description": "The multimedia scheduler limits network packet processing to 10 packets per millisecond while media or games run, to protect audio. Setting NetworkThrottlingIndex to ffffffff removes that cap. Microsoft documents the value on the Multimedia Class Scheduler page. A gain is anecdotal: it only matters if your network traffic is heavy while you play, and it can cause audio crackle on weak hardware. Undo restores the default (10).",
+      "description": "The multimedia scheduler limits network packet processing to 10 packets per millisecond while media or games run, to protect audio. Setting NetworkThrottlingIndex to ffffffff removes that cap. Microsoft documents the value on the Multimedia Class Scheduler page. A gain is not proven: it only matters if your network traffic is heavy while you play, and it can cause audio crackle on weak hardware. Undo restores the default (10).",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10033,7 +10033,7 @@
       "recommend": false,
       "title": "Turn off Power Throttling",
       "category": "Power",
-      "description": "Power Throttling lets Windows slow background apps to save battery. Turning it off keeps every app at full speed, which can help if a game's helper or capture process gets slowed. Microsoft describes Power Throttling but I found no page documenting this exact registry value (PowerThrottlingOff), so treat it as anecdotal. Desktops lose nothing; laptops use more battery. Undo removes the value.",
+      "description": "Power Throttling lets Windows slow background apps to save battery. Turning it off keeps every app at full speed, which can help if a game's helper or capture process gets slowed. Microsoft describes Power Throttling but I found no page documenting this exact registry value (PowerThrottlingOff), so it is not recommended. Desktops lose nothing; laptops use more battery. Undo removes the value.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
