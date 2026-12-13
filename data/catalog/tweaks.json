@@ -48,6 +48,47 @@
       "source": "Microsoft Learn: SystemParametersInfoW (SPI_GETMOUSESPEED / SPI_SETMOUSESPEED, range 1-20, default 10)"
     },
     {
+      "id": "gpu.preemption-off",
+      "section": "gpu",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler > EnablePreemption",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off GPU preemption (test only)",
+      "category": "Graphics scheduler",
+      "description": "Stops Windows interrupting a running graphics job to run a more urgent one. Warning: this is a driver debugging setting. It can cause stutter or glitches on the desktop, and a long graphics job can freeze the display until Windows resets the driver. One published test on one PC (Alchemy, Fortnite and CS2) saw a slight FPS gain in some measures, a loss in others, and latency no better.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler",
+        "name": "EnablePreemption",
+        "value": 0,
+        "labels": {
+          "0": "Preemption off",
+          "1": "Preemption on"
+        },
+        "absent_label": "On (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Scheduler > EnablePreemption",
+      "apply": "Write 0 (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare a frame-time capture and LatencyMon with the switch off and on. Turn it back off if the screen glitches or the driver resets.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Screen glitches, stutter or graphics driver resets are possible."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=B-3JgtuurhQ; learn.microsoft.com/windows-hardware/drivers/display/gpu-preemption"
+    },
+    {
       "id": "display.max-refresh",
       "section": "gpu", "where": "Settings > System > Display > Advanced display > Choose a refresh rate", "open": "ms-settings:display-advanced",
       "kind": "setting",

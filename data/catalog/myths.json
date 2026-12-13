@@ -15,7 +15,7 @@
     {
       "title": "Disabling GPU preemption (EnablePreemption = 0)",
       "verdict": "Debug-only / harmful",
-      "why": "The page these packs cite was a Microsoft debugging guide and no longer exists. Microsoft's GPU preemption documentation says that without preemption, high-priority GPU work such as the desktop compositor gets delayed, causing glitches. A long-running GPU job can also hang the display until Windows resets the driver.",
+      "why": "The page these packs cite was a Microsoft debugging guide and no longer exists. Microsoft's GPU preemption documentation says that without preemption, high-priority GPU work such as the desktop compositor gets delayed, causing glitches. A long-running GPU job can also hang the display until Windows resets the driver. It is offered on the GPU tab as an optional test switch, so you can try it yourself and undo it.",
       "link": "https://learn.microsoft.com/windows-hardware/drivers/display/gpu-preemption"
     },
     {
