@@ -8515,6 +8515,46 @@
       "open": "devmgmt.msc"
     },
     {
+      "id": "power.perf-check-interval-5000",
+      "section": "power",
+      "where": "powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PERFCHECK 5000",
+      "open": "powercfg.cpl",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Processor performance time check interval: 5000 ms",
+      "category": "Power",
+      "description": "Windows rechecks the processor's workload to adjust its speed every 15 ms on the High performance plan; this makes it wait 5000 ms. One published test on one PC (Alchemy) saw mixed results: some frame times a little better, worse 0.1% lows in CS2 and mixed latency traces. Here so you can test it yourself.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "power.setting",
+      "args": {
+        "subgroup": "54533251-82be-4824-96c1-47b60b740d00",
+        "setting": "4d2b0152-7d5c-498b-88e2-34345392a2c5",
+        "value": 5000,
+        "labels": {
+          "15": "15 ms",
+          "30": "30 ms",
+          "5000": "5000 ms"
+        }
+      },
+      "read": "powercfg /qh SCHEME_CURRENT SUB_PROCESSOR PERFCHECK",
+      "apply": "powercfg: time check interval = 5000 on the active plan",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back",
+      "test": "Compare FPS, 1% and 0.1% lows and latency with the switch off and on.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [
+        "The processor may react more slowly to changes in load. It applies to the active power plan only."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=PXiJD9-40V4"
+    },
+    {
       "id": "power.processor-idle-disable",
       "section": "power",
       "where": "powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR IDLEDISABLE 1",

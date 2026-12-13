@@ -44,7 +44,7 @@ public sealed partial class PowerSettingProvider : ISettingProvider
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
         var (sub, setting) = Ids(t);
-        var m = AcIndex().Match(PowerCfg($"/query SCHEME_CURRENT {sub} {setting}"));
+        var m = AcIndex().Match(PowerCfg($"/qh SCHEME_CURRENT {sub} {setting}"));
         return m.Success ? SettingValue.Of(int.Parse(m.Groups[1].Value, NumberStyles.HexNumber, CultureInfo.InvariantCulture).ToString(CultureInfo.InvariantCulture))
                          : throw new NotSupportedException("This power plan doesn't expose that setting.");
     }
