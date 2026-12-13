@@ -8154,6 +8154,30 @@
       "source": "Custom Resolution Utility documentation (ToastyX)"
     },
     {
+      "id": "guide.edge-blocker",
+      "kind": "guide",
+      "title": "Block Microsoft Edge (Sordum Edge Blocker)",
+      "category": "Browsers",
+      "description": "Edge Blocker is a free portable tool from Sordum that stops Microsoft Edge from opening, for all users of the PC, until you unblock it. It is a third-party program: you download and run it yourself.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Install another browser and make it your default in Settings > Apps > Default apps. Also pick another app for PDF files.",
+        "Download Edge Blocker from Sordum's page below, unpack it and run EdgeBlock_x64.exe as administrator.",
+        "Press Block. Edge closes if it is open.",
+        "If Windows Search or another app stops working, untick Block WebView2 in the tool and try again, then sign out and back in.",
+        "To undo it, run the tool again and press Unblock."
+      ],
+      "links": [
+        "https://www.sordum.org/9312/edge-blocker-v2-0/"
+      ],
+      "source": "Sordum: Edge Blocker v2.1 page"
+    },
+    {
       "id": "guide.timer-input-tools",
       "kind": "guide",
       "title": "Measure timer resolution and mouse input (MeasureSleep, MouseTester)",
