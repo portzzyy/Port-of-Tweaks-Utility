@@ -7930,7 +7930,7 @@
       "recommend": false,
       "title": "Split large caches (SplitLargeCaches)",
       "category": "Kernel",
-      "description": "Spreads the file-system cache across more memory regions. Reported as tested by a community tuner; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "description": "Makes the Windows kernel treat a large processor cache shared by many cores as several smaller ones when it groups cores. One published latency test on one PC (Alchemy, Fortnite and CS2) saw the graphics kernel driver clearly better with it on, other drivers the same or slightly worse, and no FPS gain expected. Microsoft does not document this value, so measure before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -7960,7 +7960,7 @@
       "side_effects": [
         "Undocumented by Microsoft."
       ],
-      "source": "github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
+      "source": "Alchemy: youtube.com/watch?v=S2Q_OtkiD-Q; github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
     },
     {
       "id": "kernel.serialize-timer-expiration-1",
