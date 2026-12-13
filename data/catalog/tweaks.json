@@ -7692,6 +7692,43 @@
       "source": "Mozilla policy templates: DisableTelemetry"
     },
     {
+      "id": "timers.use-platform-tick",
+      "section": "timers",
+      "where": "Command prompt (administrator): bcdedit /set {current} useplatformtick yes",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Force the platform timer tick (bcdedit useplatformtick)",
+      "category": "Timers",
+      "description": "Makes Windows drive its timer tick from the platform clock instead of the CPU timestamp counter. Microsoft's bcdedit documentation lists the option. Behavior depends on the board; measure with LatencyMon or a frame-time capture, and undo it if nothing improves. Microsoft Learn notes this option 'should only be used for debugging', so treat it as an experiment you can undo. One published test on one PC (Alchemy, CS2) lost about 5.3% average FPS with it on. It also saw the lowest click-to-screen latency, but did not trust that result. Test it on your own PC.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [
+        "chassis.laptop"
+      ],
+      "target": "none",
+      "provider": "bcd.option",
+      "args": {
+        "option": "useplatformtick",
+        "value": "yes"
+      },
+      "read": "bcdedit /enum {current}",
+      "apply": "bcdedit /set {current} useplatformtick yes (administrator)",
+      "verify": "bcdedit /enum {current} shows useplatformtick Yes",
+      "revert": "bcdedit /deletevalue {current} useplatformtick, or set the recorded value back",
+      "test": "Restart, then compare LatencyMon and a frame-time capture with your earlier ones.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Changes how the OS keeps time. Can raise or lower latency depending on the platform.",
+        "If BitLocker is on, have your recovery key ready before changing boot settings."
+      ],
+      "source": "Microsoft Learn: BCDEdit /set (useplatformtick)"
+    },
+    {
       "id": "timers.global-timer-resolution",
       "section": "timers",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > GlobalTimerResolutionRequests",
@@ -8797,6 +8834,54 @@
         "Audio can crackle during heavy network use on weak hardware."
       ],
       "source": "Microsoft Learn: Multimedia Class Scheduler Service (NetworkThrottlingIndex)"
+    },
+    {
+      "id": "power.profile-event-priorities",
+      "section": "power",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Remove processor power profile event priorities",
+      "category": "Power",
+      "description": "Deletes the priority (Pri) of nine processor power events, such as GameMode, LowLatency and Background, and shortens the LowLatency time limit to 1 second. One published test on one PC (Fortnite, Valorant, CS2) saw no meaningful difference in FPS or latency. Microsoft does not document these values. Here so you can test it yourself.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}",
+        "values": {
+          "{0AABB002-A307-447e-9B81-1D819DF6C6D0}\\Pri": null,
+          "{0c3d5326-944b-4aab-8ad8-fe422a0e50e0}\\Pri": null,
+          "{0DA965DC-8FCF-4c0b-8EFE-8DD5E7BC959A}\\Pri": null,
+          "{4569E601-272E-4869-BCAB-1C6C03D7966F}\\Pri": null,
+          "{8BC6262C-C026-411d-AE3B-7E2F70811A13}\\Pri": null,
+          "{a4a61b5f-f42c-4d23-b3ab-5c27df9f0f18}\\Pri": null,
+          "{c04a802d-2205-4910-ae98-3b51e3bb72f2}\\Pri": null,
+          "{D4140C81-EBBA-4e60-8561-6918290359CD}\\Pri": null,
+          "{EE1E4F72-E368-46b1-B3C6-5048B11C2DBD}\\Pri": null,
+          "{0DA965DC-8FCF-4c0b-8EFE-8DD5E7BC959A}\\{7E01ADEF-81E6-4e1b-8075-56F373584694}\\TimeLimitInSeconds": 1
+        },
+        "applied_label": "Event priorities: removed",
+        "default_label": "Event priorities: Windows default"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}",
+      "apply": "Delete the Pri values and set TimeLimitInSeconds to 1 (administrator)",
+      "verify": "Read them back",
+      "revert": "Write the recorded values back",
+      "test": "Restart, then compare FPS, 1% lows and latency with the switch off and on.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Windows may treat these power events differently, including in Game Mode and on idle."
+      ],
+      "source": "Alchemy: youtube.com/watch?v=1htx4ftrWEM and github.com/AlchemyTweaks/Verified-Tweaks (Power Profile Events Priorities Tweaks)"
     },
     {
       "id": "power.power-throttling-off",

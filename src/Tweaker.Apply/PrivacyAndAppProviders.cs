@@ -23,6 +23,7 @@ internal static class RegLocation
 /// <summary>
 /// Several REG_DWORD values under one key, changed together (e.g. the three activity-history policies).
 /// Stored as "Name=1;Other=-" where "-" means the value didn't exist, so undo deletes exactly what it added.
+/// A null value in the catalog means "delete this value"; undo writes the recorded number back.
 /// args: { hive, key, values: { Name: int, ... }, applied_label, default_label }
 /// </summary>
 public sealed class RegistryMultiProvider : ISettingProvider
@@ -30,13 +31,16 @@ public sealed class RegistryMultiProvider : ISettingProvider
     public string Kind => "registry.multi";
 
     /// <summary>A wanted value: a number (REG_DWORD) or text (REG_SZ).</summary>
-    private static List<(string Name, string Want, bool IsText)> Values(TweakDefinition t)
+    private static List<(string Name, string? Want, bool IsText)> Values(TweakDefinition t)
     {
         if (t.Args.ValueKind != JsonValueKind.Object || !t.Args.TryGetProperty("values", out var v) || v.ValueKind != JsonValueKind.Object)
             throw new InvalidDataException("Missing 'values'.");
-        return v.EnumerateObject().Select(p => p.Value.ValueKind == JsonValueKind.String
-            ? (p.Name, p.Value.GetString() ?? "", true)
-            : (p.Name, p.Value.GetInt32().ToString(CultureInfo.InvariantCulture), false)).ToList();
+        return v.EnumerateObject().Select(p => p.Value.ValueKind switch
+        {
+            JsonValueKind.Null => (p.Name, (string?)null, false),
+            JsonValueKind.String => (p.Name, p.Value.GetString(), true),
+            _ => (p.Name, p.Value.GetInt32().ToString(CultureInfo.InvariantCulture), false),
+        }).ToList();
     }
 
     private static string Encode(IEnumerable<(string Name, string? Value)> pairs) =>
@@ -73,7 +77,7 @@ public sealed class RegistryMultiProvider : ISettingProvider
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>
-        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, (string?)v.Want))));
+        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, v.Want))));
 
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {

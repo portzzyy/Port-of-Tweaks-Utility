@@ -70,6 +70,28 @@ public class NewProviderTests
     }
 
     [Fact]
+    public void Multi_value_null_deletes_the_value_and_undo_puts_it_back()
+    {
+        const string key = @"Software\PortOfTweaksTests\MultiDelete";
+        var p = new RegistryMultiProvider();
+        var t = Def("""{ "hive": "HKCU", "key": "Software\\PortOfTweaksTests\\MultiDelete", "values": { "Sub\\Pri": null } }""");
+        try
+        {
+            using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(key + @"\Sub")) k.SetValue("Pri", 35);
+            var before = p.Read(t, TweakTarget.System);
+            var desired = p.Desired(t, TweakTarget.System, before);
+            p.Write(t, TweakTarget.System, desired);
+            Assert.Equal(desired, p.Read(t, TweakTarget.System));
+            p.Write(t, TweakTarget.System, before);
+            Assert.Equal(before, p.Read(t, TweakTarget.System));
+        }
+        finally
+        {
+            Microsoft.Win32.Registry.CurrentUser.DeleteSubKeyTree(@"Software\PortOfTweaksTests", throwOnMissingSubKey: false);
+        }
+    }
+
+    [Fact]
     public void String_provider_uses_labels()
     {
         var p = new RegistryStringProvider();
