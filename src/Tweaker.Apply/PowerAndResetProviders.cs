@@ -226,6 +226,7 @@ public sealed class PowerPlanProvider : ISettingProvider
         ("SUB_PROCESSOR", "619b7505-003b-4e82-b7a6-4dd29c300971", 100, null, true, false),     // latency sensitivity hint: performance level 100% (LATENCYHINTPERF)
         ("SUB_PCIEXPRESS", "ASPM", 0, 0, true, true),                                           // PCIe link state power management: off (desktops only)
         ("SUB_DISK", "DISKIDLE", 0, 0, true, true),                                             // never spin down / power off the disk (desktops only)
+        ("SUB_DISK", "0b2d69d7-a2a1-449c-9680-f91c70521c60", 0, null, true, true),              // SATA (AHCI) link power management: Active (desktops only)
         ("2a737441-1930-4402-8d77-b2bebba308a3", "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", 0, null, true, true),  // USB selective suspend: off (desktops only)
         ("2a737441-1930-4402-8d77-b2bebba308a3", "d4e98f31-5ffe-4ce1-be31-1b38b384c009", 0, null, true, true),  // USB 3 link power management: off (desktops only)
         ("19cbb8fa-5279-450e-9fac-8a3d5fedd0c1", "12bbebe6-58d6-4636-95bb-3217ef867c1a", 0, null, true, false), // Wi-Fi adapter power saving: maximum performance (plugged in)

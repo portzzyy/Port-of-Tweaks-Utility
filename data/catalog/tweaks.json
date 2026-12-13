@@ -7736,7 +7736,7 @@
       "recommend": false,
       "title": "Port of Tweaks power plan (desktop)",
       "category": "Power",
-      "description": "A new plan built from Balanced with the CPU held at 100% minimum and maximum, core parking off, aggressive boost, the processor's energy preference set fully to performance (on CPUs that support it), PCIe link power saving off and the disk never powered down. Removes the ramp-up delay that adds frame-time jitter. Uses more power and runs warmer at idle.",
+      "description": "A new plan built from Balanced with the CPU held at 100% minimum and maximum, core parking off, aggressive boost, the processor's energy preference set fully to performance (on CPUs that support it), PCIe and SATA link power saving off and the disk never powered down. Removes the ramp-up delay that adds frame-time jitter. Uses more power and runs warmer at idle.",
       "evidence": "measurable",
       "risk": 0,
       "applies_when": [
