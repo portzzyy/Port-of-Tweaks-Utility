@@ -8066,7 +8066,7 @@
       "kind": "setting",
       "recommend": false,
       "title": "MMCSS lazy mode timeout 25000",
-      "category": "Scheduler",
+      "category": "MMCSS lazy mode",
       "description": "Changes a hidden timer in the Multimedia Class Scheduler. One published test (3 runs, NVIDIA driver) saw slightly shorter worst-case DPC times with 25000 than with the other settings, and the same average. The gap was smaller than the difference between runs, so it may be noise. Microsoft does not document this value.",
       "evidence": "anecdotal",
       "risk": 0,
@@ -8082,7 +8082,9 @@
         "name": "LazyModeTimeout",
         "value": 25000,
         "labels": {
-          "25000": "Lazy mode timeout 25000"
+          "25000": "Lazy mode timeout 25000",
+          "50000": "Lazy mode timeout 50000",
+          "100000": "Lazy mode timeout 100000"
         },
         "absent_label": "Not set (Windows default)"
       },
@@ -8097,6 +8099,131 @@
         "May make no difference."
       ],
       "source": "Alchemy Tweaks, 'Testing Latency in MMCSS with Lazy Mode & Timeout Analysis' (youtube.com/watch?v=FxpRL7wheGc) and published results"
+    },
+    {
+      "id": "kernel.mmcss-lazy-mode-timeout-50000",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > LazyModeTimeout",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MMCSS lazy mode timeout 50000",
+      "category": "MMCSS lazy mode",
+      "description": "Sets the hidden Multimedia Class Scheduler timer to 50000. In one published test (3 runs, NVIDIA driver) the worst-case DPC times added up to 433.1 microseconds, against 391.6 for 25000. The differences are smaller than the variation between runs. Only one timeout can be set at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "name": "LazyModeTimeout",
+        "value": 50000,
+        "labels": {
+          "25000": "Lazy mode timeout 25000",
+          "50000": "Lazy mode timeout 50000",
+          "100000": "Lazy mode timeout 100000"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > LazyModeTimeout",
+      "apply": "Set LazyModeTimeout to 50000 (administrator), then restart",
+      "verify": "Read the value again",
+      "revert": "Delete the value or write the recorded one back, then restart",
+      "test": "Record DPC times with Windows Performance Recorder or LatencyMon during the same game scene, several runs before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May make no difference."
+      ],
+      "source": "Alchemy Tweaks, 'Testing Latency in MMCSS with Lazy Mode & Timeout Analysis' (youtube.com/watch?v=FxpRL7wheGc) and published results"
+    },
+    {
+      "id": "kernel.mmcss-lazy-mode-timeout-100000",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > LazyModeTimeout",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+      "kind": "setting",
+      "recommend": false,
+      "title": "MMCSS lazy mode timeout 100000",
+      "category": "MMCSS lazy mode",
+      "description": "Sets the hidden Multimedia Class Scheduler timer to 100000. In one published test (3 runs, NVIDIA driver) the worst-case DPC times added up to 416.7 microseconds, against 391.6 for 25000. The differences are smaller than the variation between runs. Only one timeout can be set at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "name": "LazyModeTimeout",
+        "value": 100000,
+        "labels": {
+          "25000": "Lazy mode timeout 25000",
+          "50000": "Lazy mode timeout 50000",
+          "100000": "Lazy mode timeout 100000"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > LazyModeTimeout",
+      "apply": "Set LazyModeTimeout to 100000 (administrator), then restart",
+      "verify": "Read the value again",
+      "revert": "Delete the value or write the recorded one back, then restart",
+      "test": "Record DPC times with Windows Performance Recorder or LatencyMon during the same game scene, several runs before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May make no difference."
+      ],
+      "source": "Alchemy Tweaks, 'Testing Latency in MMCSS with Lazy Mode & Timeout Analysis' (youtube.com/watch?v=FxpRL7wheGc) and published results"
+    },
+    {
+      "id": "kernel.mmcss-no-lazy-mode",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > NoLazyMode",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off MMCSS lazy mode (NoLazyMode)",
+      "category": "MMCSS lazy mode",
+      "description": "Stops the Multimedia Class Scheduler using its lazy (less frequent wake-up) mode. The switch is off by default. Microsoft does not document this value, and the published test does not clearly show whether this helps, so measure it yourself.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+        "name": "NoLazyMode",
+        "value": 1,
+        "labels": {
+          "1": "Lazy mode off",
+          "0": "Lazy mode on"
+        },
+        "absent_label": "Lazy mode on (Windows default)"
+      },
+      "read": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > NoLazyMode",
+      "apply": "Set NoLazyMode to 1 (administrator), then restart",
+      "verify": "Read the value again",
+      "revert": "Delete the value or write the recorded one back, then restart",
+      "test": "Record DPC times with Windows Performance Recorder or LatencyMon during the same game scene, several runs before and after.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May make no difference."
+      ],
+      "source": "Value name read by mmcss.sys; tested in Alchemy Tweaks, youtube.com/watch?v=FxpRL7wheGc"
     },
     {
       "id": "kernel.mmcss-games-priority",
