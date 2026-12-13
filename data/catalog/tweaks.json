@@ -1612,11 +1612,6 @@
             "note": "Fax sending and receiving."
           },
           {
-            "name": "DoSvc",
-            "label": "Delivery Optimization",
-            "note": "Shares downloaded Windows and Store updates with other PCs. Off = updates only come from Microsoft."
-          },
-          {
             "name": "RemoteRegistry",
             "label": "Remote Registry",
             "note": "Lets other PCs edit this PC's registry over the network. Off on a home PC."

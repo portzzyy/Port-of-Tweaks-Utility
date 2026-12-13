@@ -40,19 +40,29 @@ function Add-Result($row, $result, $detail) {
     Write-Host "$result  $($row.Id) $($row.Target)  $d"
 }
 
+function Get-ChangeIds {
+    @((Invoke-Potu @('changes')).Text -split "`r?`n" | ForEach-Object { if ($_ -match '^([0-9a-f]{8})\s') { $Matches[1] } })
+}
+$seen = [Collections.Generic.HashSet[string]]::new()
+
 foreach ($row in $rows) {
     if ($row.State -notin 'Optional', 'Recommended') { Add-Result $row "not-flipped-$($row.State)" $row.Now; continue }
     $arguments = @('apply', $row.Id)
     if ($row.Target) { $arguments += '--target', $row.Target }
     $a = Invoke-Potu $arguments
     $problem = ($a.Text -split "`r?`n" | Where-Object { $_ -match '✗|Unhandled|Exception' }) -join ' '
-    if ($a.Code -ne 0) { Add-Result $row 'APPLY-FAILED' "$problem $($a.Text)"; $null = Invoke-Potu @('undo', 'all'); continue }
+    # Undo only what this switch recorded, so one switch that can't be undone doesn't fail all the ones after it.
+    $new = @(Get-ChangeIds | Where-Object { $seen.Add($_) })
+    if ($a.Code -ne 0) { Add-Result $row 'APPLY-FAILED' "$problem $($a.Text)"; foreach ($id in $new) { $null = Invoke-Potu @('undo', $id) }; continue }
     if ($a.Text -match 'already set') { Add-Result $row 'already-set' ''; continue }
-    $u = Invoke-Potu @('undo', 'all')
-    if ($u.Code -ne 0) { Add-Result $row 'UNDO-FAILED' (($u.Text -split "`r?`n" | Where-Object { $_ -match '✗' }) -join ' '); continue }
-    if ($u.Text -match 'one-off') { Add-Result $row 'ran' ''; continue }
-    if ($u.Text -match 'Nothing to undo') { Add-Result $row 'ran' 'nothing recorded to undo'; continue }
-    Add-Result $row 'ok' ''
+    if ($new.Count -eq 0) { Add-Result $row 'ran' 'nothing recorded to undo'; continue }
+    $result = 'ok'; $detail = ''
+    foreach ($id in $new) {
+        $u = Invoke-Potu @('undo', $id)
+        if ($u.Code -ne 0) { $result = 'UNDO-FAILED'; $detail = ($u.Text -split "`r?`n" | Where-Object { $_ -match '✗' }) -join ' ' }
+        elseif ($u.Text -match 'one-off') { $result = 'ran' }
+    }
+    Add-Result $row $result $detail
 }
 
 Write-Host "`n===== SUMMARY ====="

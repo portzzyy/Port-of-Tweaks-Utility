@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using Microsoft.Win32;
 using Tweaker.Core.Tweaks;
@@ -147,8 +148,21 @@ public sealed class HibernateProvider : ISettingProvider
     public string Kind => "power.hibernate";
     public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
 
+    [DllImport("powrprof.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.U1)]
+    private static extern bool GetPwrCapabilities([Out] byte[] capabilities);
+
+    /// <summary>SYSTEM_POWER_CAPABILITIES.SystemS4 (byte 6): the firmware offers the hibernate sleep state.</summary>
+    private static bool CanHibernate()
+    {
+        var capabilities = new byte[128];
+        return !GetPwrCapabilities(capabilities) || capabilities[6] != 0;
+    }
+
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
+        // Without it "powercfg /hibernate on" fails, so turning it off could not be undone.
+        if (!CanHibernate()) throw new NotSupportedException("This PC doesn't support hibernation.");
         using var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Power");
         var v = k?.GetValue("HibernateEnabled");
         return SettingValue.Of(v is int i && i == 0 ? "off" : "on");
