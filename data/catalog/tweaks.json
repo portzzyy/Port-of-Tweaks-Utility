@@ -7963,6 +7963,90 @@
       "source": "github.com/AlchemyTweaks/Verified-Tweaks (Kernel folder); not documented by Microsoft"
     },
     {
+      "id": "kernel.serialize-timer-expiration-1",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > SerializeTimerExpiration",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Serialize timer expiration: value 1",
+      "category": "Serialize timer expiration",
+      "description": "Changes how the Windows kernel hands out timer work across processor cores. Value 1 is what Windows Server uses, according to Windows Internals. One published latency test on one PC (Alchemy, Fortnite and CS2) saw mixed results, some drivers better and some worse than the default, with no FPS comparison. Turn on only one of the two values at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "SerializeTimerExpiration",
+        "value": 1,
+        "labels": {
+          "0": "Off (0)",
+          "1": "Value 1",
+          "2": "Value 2"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > SerializeTimerExpiration",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare DPC and ISR latency with LatencyMon or xperf, and FPS, with the switch off and on.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May change sleep and idle power behaviour."
+      ],
+      "source": "Windows Internals 7th edition, Part 2; Alchemy: youtube.com/watch?v=wil-09_5H0M"
+    },
+    {
+      "id": "kernel.serialize-timer-expiration-2",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > SerializeTimerExpiration",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Serialize timer expiration: value 2",
+      "category": "Serialize timer expiration",
+      "description": "Changes how the Windows kernel hands out timer work across processor cores. Value 2 is the other setting tried in the test. One published latency test on one PC (Alchemy, Fortnite and CS2) saw mixed results, some drivers better and some worse than the default, with no FPS comparison. Turn on only one of the two values at a time.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+        "name": "SerializeTimerExpiration",
+        "value": 2,
+        "labels": {
+          "0": "Off (0)",
+          "1": "Value 1",
+          "2": "Value 2"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > SerializeTimerExpiration",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Restart, then compare DPC and ISR latency with LatencyMon or xperf, and FPS, with the switch off and on.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "May change sleep and idle power behaviour."
+      ],
+      "source": "Windows Internals 7th edition, Part 2; Alchemy: youtube.com/watch?v=wil-09_5H0M"
+    },
+    {
       "id": "alchemy.interrupt-steering-off",
       "section": "registry_kernel",
       "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel > InterruptSteeringDisabled",
