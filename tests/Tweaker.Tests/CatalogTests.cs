@@ -8,6 +8,17 @@ public class CatalogTests
     private static readonly TweakCatalog Catalog = TweakCatalog.LoadEmbedded();
 
     [Fact]
+    public void Policy_keys_are_written_with_administrator_rights()
+    {
+        // A non-elevated process can only read HKCU\...\Policies, so without this the switch fails.
+        var wrong = Tweaker.Core.Tweaks.TweakCatalog.LoadEmbedded().Tweaks
+            .Where(t => t.Provider.StartsWith("registry.") && t.Provider != "registry.reset" && !t.RequiresAdmin
+                        && t.Args.GetRawText().Contains(@"\\Policies\\", StringComparison.OrdinalIgnoreCase))
+            .Select(t => t.Id);
+        Assert.Empty(wrong);
+    }
+
+    [Fact]
     public void Embedded_catalog_is_valid() => Assert.Empty(TweakCatalog.Validate(Catalog));
 
     [Fact]

@@ -34,7 +34,8 @@ public sealed partial class BcdOptionProvider : ISettingProvider
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
         p.WaitForExit(15_000);
         if (p.ExitCode != 0)
-            throw new InvalidOperationException(output.Contains("denied", StringComparison.OrdinalIgnoreCase)
+            // Without administrator rights bcdedit doesn't always say "denied", so check the token too.
+            throw new InvalidOperationException(!ProcessElevator.IsProcessElevated() || output.Contains("denied", StringComparison.OrdinalIgnoreCase)
                 ? "Windows only lets administrators read boot settings. Run Port of Tweaks Util as administrator to see and change this."
                 : $"bcdedit failed: {output.Trim()}");
         return output;

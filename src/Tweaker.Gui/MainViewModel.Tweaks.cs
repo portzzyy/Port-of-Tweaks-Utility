@@ -67,7 +67,10 @@ public sealed class TweakRowVm
     public bool IsOptional => !Def.Recommend;
     public bool IsOn => Row.State == RowState.Applied;
     public bool CanToggle => Row.State is RowState.Recommended or RowState.Optional or RowState.Applied;
-    public bool ShowSwitch => !ReadOnly && IsSwitch && CanToggle;
+    /// <summary>Boot settings can only be read by an administrator, so the switch offers an elevated restart.</summary>
+    public bool NeedsRestartAsAdmin => !ReadOnly && Row.State == RowState.Unreadable && Row.Definition.Provider == "bcd.option"
+        && !Tweaker.Apply.ProcessElevator.IsProcessElevated();
+    public bool ShowSwitch => !ReadOnly && IsSwitch && (CanToggle || NeedsRestartAsAdmin);
     public bool ShowRun => !ReadOnly && IsAction && Row.State == RowState.Optional;
     public string Current => $"Now: {Row.Current}";
     public string? Reason => Row.Reason;
@@ -574,7 +577,8 @@ public sealed partial class MainViewModel
                     }),
                 };
                 var unusable = row.State is RowState.NotApplicable or RowState.Unreadable;
-                var list = row.Definition.Target == "startup" ? (unusable ? NotApplicableRows : StartupRows)
+                var list = vm.NeedsRestartAsAdmin ? OptionalRows
+                    : row.Definition.Target == "startup" ? (unusable ? NotApplicableRows : StartupRows)
                     : row.Definition.Target == "appx" ? (unusable ? NotApplicableRows : DebloatRows)
                     : row.Definition.Category == "Privacy" && !unusable ? PrivacyRows
                     : row.State switch

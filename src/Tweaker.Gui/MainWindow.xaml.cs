@@ -80,7 +80,8 @@ public partial class MainWindow : Window
     private async void OnToggleTweak(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: TweakRowVm row } || !_vm.IsIdle) return;
-        if (row.IsOn && row.Row.Change is { } change) await _vm.UndoAsync(change);
+        if (row.NeedsRestartAsAdmin) RestartAsAdmin();
+        else if (row.IsOn && row.Row.Change is { } change) await _vm.UndoAsync(change);
         else
         {
             var d = row.Row.Definition;
@@ -91,6 +92,20 @@ public partial class MainWindow : Window
             if (ask != MessageBoxResult.OK) { _vm.RefreshTweaks(); return; }
             await _vm.ApplyAsync(row);
         }
+    }
+
+    private void RestartAsAdmin()
+    {
+        var ask = MessageBox.Show(this, "Windows only lets administrators read and change boot settings.\n\n" +
+            "Restart Port of Tweaks Util as administrator? Then click this switch again.",
+            "Administrator needed", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
+        if (ask != MessageBoxResult.OK) return;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" });
+        }
+        catch (System.ComponentModel.Win32Exception) { return; } // the administrator prompt was declined
+        Application.Current.Shutdown();
     }
 
     private async void OnUndoChange(object sender, RoutedEventArgs e)

@@ -770,7 +770,7 @@
       "revert": "Restore the recorded value, or delete it if it didn't exist",
       "test": "Check Group Policy: User Configuration > Windows Components > Windows Copilot.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Policy CSP WindowsAI/TurnOffWindowsCopilot"
     },
@@ -809,7 +809,7 @@
       "revert": "Restore the recorded value, or delete it if it didn't exist",
       "test": "Check Settings > Privacy & security > Recall & snapshots.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Policy CSP WindowsAI/DisableAIDataAnalysis"
     },
@@ -3810,7 +3810,7 @@
       "revert": "Write the recorded value back, or delete it if it didn't exist",
       "test": "The lock screen uses a picture or slideshow instead.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Policy CSP Experience/AllowWindowsSpotlight"
     },
@@ -5282,7 +5282,7 @@
       "revert": "Write the recorded value back",
       "test": "Task Manager opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, DisableTaskMgr policy"
     },
@@ -5321,7 +5321,7 @@
       "revert": "Write the recorded value back",
       "test": "Command Prompt opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, DisableCMD policy"
     },
@@ -5360,7 +5360,7 @@
       "revert": "Write the recorded value back",
       "test": "Registry Editor opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, DisableRegistryTools policy"
     },
@@ -5399,7 +5399,7 @@
       "revert": "Write the recorded value back",
       "test": "Control Panel and Settings opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, NoControlPanel policy"
     },
@@ -5438,7 +5438,7 @@
       "revert": "Write the recorded value back",
       "test": "Folder Options opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, NoFolderOptions policy"
     },
@@ -5477,7 +5477,7 @@
       "revert": "Write the recorded value back",
       "test": "The Run dialog (Win+R) opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, NoRun policy"
     },
@@ -5516,7 +5516,7 @@
       "revert": "Write the recorded value back",
       "test": "The right-click menu opens normally.",
       "requires_reboot": false,
-      "requires_admin": false,
+      "requires_admin": true,
       "side_effects": [],
       "source": "Microsoft Learn: Group Policy administrative templates, NoViewContextMenu policy"
     },
