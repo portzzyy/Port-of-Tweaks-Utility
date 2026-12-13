@@ -388,7 +388,7 @@
       "recommend": false,
       "title": "Reset to Windows default",
       "category": "Kernel & scheduler",
-      "description": "Tweak packs change these scheduler, multimedia and kernel values. None has published frame-time evidence (see Myths), so the app doesn't set them; it only checks each one against the Windows default and can put the default back.",
+      "description": "Tweak packs change these scheduler, multimedia and kernel values. None has published frame-time evidence, so the app doesn't set them; it only checks each one against the Windows default and can put the default back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -477,7 +477,7 @@
             "name": "GlobalTimerResolutionRequests",
             "default": null,
             "label": "GlobalTimerResolutionRequests",
-            "note": "Not present on a clean install. Measured as no effect on CS2 frame times (see Myths)."
+            "note": "Not present on a clean install. Measured as no effect on CS2 frame times."
           },
           {
             "hive": "HKLM",
@@ -1444,7 +1444,7 @@
       "requires_reboot": true,
       "requires_admin": true,
       "side_effects": [
-        "Disabling services frees a little memory; it doesn't measurably raise FPS on its own (see Myths)."
+        "Disabling services frees a little memory; it doesn't measurably raise FPS on its own."
       ],
       "source": "Microsoft Learn: sc.exe config; Windows service startup types"
     },
@@ -1795,7 +1795,7 @@
       "target": "netdns",
       "provider": "net.dns",
       "args": {},
-      "description": "Which DNS servers the adapter uses to look up site names. Changes how fast sites start loading, not your in-game ping (see Myths).",
+      "description": "Which DNS servers the adapter uses to look up site names. Changes how fast sites start loading, not your in-game ping.",
       "where": "Settings > Network & internet > adapter > DNS server assignment",
       "open": "ms-settings:network-advancedsettings",
       "read": "The adapter's NameServer setting (empty = automatic)",
@@ -3195,46 +3195,6 @@
       "source": "Microsoft Learn: USB power settings in power plans"
     },
     {
-      "id": "network.throttling-index-default",
-      "section": "network",
-      "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
-      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
-      "kind": "setting",
-      "recommend": false,
-      "title": "NetworkThrottlingIndex: put back the Windows default (10)",
-      "category": "TCP/IP",
-      "description": "Some tweak packs set this multimedia-scheduler value to ffffffff to 'remove network throttling'. Microsoft doesn't document it and no frame-time data shows a gain, so the app only checks it and can put the default back.",
-      "evidence": "documented",
-      "risk": 0,
-      "applies_when": [
-        "always"
-      ],
-      "blocked_when": [],
-      "target": "regvalues",
-      "provider": "registry.reset",
-      "args": {
-        "values": [
-          {
-            "hive": "HKLM",
-            "key": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
-            "name": "NetworkThrottlingIndex",
-            "default": 10,
-            "label": "NetworkThrottlingIndex",
-            "note": "Windows default is 10. Undocumented; see Myths."
-          }
-        ]
-      },
-      "read": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
-      "apply": "Write the value (administrator)",
-      "verify": "Read it back",
-      "revert": "Write the recorded value back, or delete it if it didn't exist",
-      "test": "The value reads 10 (0xa) in Registry Editor.",
-      "requires_reboot": true,
-      "requires_admin": true,
-      "side_effects": [],
-      "source": "Windows default read from a clean install; not documented on Microsoft Learn (see Myths)"
-    },
-    {
       "id": "registry.game-dvr-off",
       "section": "registry_kernel",
       "where": "Settings > Gaming > Captures",
@@ -3803,7 +3763,7 @@
         "Turn on XMP / EXPO so the RAM runs at its rated speed.",
         "Turn on Above 4G Decoding and Re-Size BAR Support (CSM off).",
         "Set Boot mode to UEFI and leave Secure Boot and TPM on (Windows 11 and most anti-cheats need them).",
-        "Leave C-States, SMT / Hyper-Threading and Spread Spectrum at their defaults: turning them off rarely helps (see Myths).",
+        "Leave C-States, SMT / Hyper-Threading and Spread Spectrum at their defaults: turning them off rarely helps.",
         "Set PCIe slots to their highest generation your GPU and SSD support, or Auto.",
         "Set a sensible fan curve so nothing throttles.",
         "If the PC won't start after a change, clear the CMOS (see the clear-CMOS guide)."

@@ -29,7 +29,7 @@ public static partial class DeviceRules
     /// </summary>
     public static readonly IReadOnlyDictionary<string, string> AllowedSystemDevices = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
     {
-        [@"ACPI\PNP0103\"] = "High Precision Event Timer. Windows picks its timer itself; turning HPET off rarely changes anything on modern PCs (see Myths) and on some it raises DPC latency. Test with LatencyMon before and after.",
+        [@"ACPI\PNP0103\"] = "High Precision Event Timer. Windows picks its timer itself; turning HPET off rarely changes anything on modern PCs and on some it raises DPC latency. Test with LatencyMon before and after.",
         [@"ACPI\PNP0800\"] = "The motherboard beeper. Nothing else uses it.",
         [@"ROOT\COMPOSITEBUS\"] = "Enumerates composite devices such as some headsets and mixed-reality kits. Turn it back on if a device stops appearing.",
         [@"ROOT\VDRVROOT\"] = "Needed to open ISO and VHD files by double-clicking them.",
