@@ -222,6 +222,8 @@ public sealed class PowerPlanProvider : ISettingProvider
         ("SUB_PROCESSOR", "PROCTHROTTLEMAX", 100, null, false, false),
         ("SUB_PROCESSOR", "0cc5b647-c1df-4637-891a-dec35c318583", 100, null, true, false),      // core parking: minimum unparked cores
         ("SUB_PROCESSOR", "be337238-0d82-4146-a960-4f3749d470c7", 2, null, true, false),       // processor performance boost mode: aggressive
+        ("SUB_PROCESSOR", "36687f9e-e3a5-4dbf-b1dc-15eb381c6863", 0, null, true, false),       // energy performance preference: 0 = favour performance (PERFEPP)
+        ("SUB_PROCESSOR", "619b7505-003b-4e82-b7a6-4dd29c300971", 100, null, true, false),     // latency sensitivity hint: performance level 100% (LATENCYHINTPERF)
         ("SUB_PCIEXPRESS", "ASPM", 0, 0, true, true),                                           // PCIe link state power management: off (desktops only)
         ("SUB_DISK", "DISKIDLE", 0, 0, true, true),                                             // never spin down / power off the disk (desktops only)
         ("2a737441-1930-4402-8d77-b2bebba308a3", "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", 0, null, true, true),  // USB selective suspend: off (desktops only)
