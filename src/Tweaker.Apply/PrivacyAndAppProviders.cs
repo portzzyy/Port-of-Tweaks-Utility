@@ -77,7 +77,15 @@ public sealed class RegistryMultiProvider : ISettingProvider
     }
 
     public SettingValue Desired(TweakDefinition t, TweakTarget target, SettingValue current) =>
-        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, v.Want))));
+        SettingValue.Of(Encode(Values(t).Select(v => (v.Name, SkipsMissingKey(t, v.Name) ? null : v.Want))));
+
+    /// <summary>With "existing_keys_only", a value whose key this Windows doesn't have is left alone, not created.</summary>
+    private static bool SkipsMissingKey(TweakDefinition t, string name)
+    {
+        if (!(t.Args.TryGetProperty("existing_keys_only", out var only) && only.ValueKind == JsonValueKind.True)) return false;
+        using var k = RegLocation.Root(t).OpenSubKey(Split(t, name).SubKey);
+        return k is null;
+    }
 
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {

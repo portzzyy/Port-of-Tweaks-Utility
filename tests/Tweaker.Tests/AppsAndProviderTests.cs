@@ -92,6 +92,14 @@ public class NewProviderTests
     }
 
     [Fact]
+    public void Multi_value_with_existing_keys_only_leaves_a_missing_key_alone()
+    {
+        var p = new RegistryMultiProvider();
+        var t = Def("""{ "hive": "HKCU", "key": "Software\\PortOfTweaksTests\\NoSuchKey", "existing_keys_only": true, "values": { "Sub\\CPU": "x" } }""");
+        Assert.Equal("Sub\\CPU=-", p.Desired(t, TweakTarget.System, SettingValue.Absent).Value);
+    }
+
+    [Fact]
     public void String_provider_uses_labels()
     {
         var p = new RegistryStringProvider();
