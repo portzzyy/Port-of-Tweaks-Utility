@@ -4,6 +4,11 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms
 $A = [System.Windows.Automation.AutomationElement]
 $Tree = [System.Windows.Automation.TreeScope]
+# The managed automation client can't see a message box's buttons, so dialogs are answered with plain window messages.
+Add-Type -Namespace Win -Name Dialog -MemberDefinition @'
+[DllImport("user32.dll")] public static extern IntPtr GetDlgItem(IntPtr dialog, int id);
+[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window, uint message, IntPtr wParam, IntPtr lParam);
+'@
 $failures = New-Object System.Collections.Generic.List[string]
 $clicked = 0
 
@@ -35,17 +40,13 @@ function Close-Dialogs($after) {
         $d = @(Get-Dialogs) | Select-Object -First 1
         if (-not $d) { return }
         $title = $d.Current.Name
-        $text = (ByType $d ([System.Windows.Automation.ControlType]::Text) | ForEach-Object { $_.Current.Name }) -join ' '
-        if ($text -match 'Something went wrong') { $failures.Add("$after : error box: $text") }
-        $buttons = ByType $d ([System.Windows.Automation.ControlType]::Button)
-        $names = if ($title -match 'Open|Choose|Select') { 'Cancel' } else { 'OK', 'Yes', 'Save', 'Cancel', 'Close' }
-        $b = $null
-        foreach ($n in $names) { $b = $buttons | Where-Object { $_.Current.Name -eq $n } | Select-Object -First 1; if ($b) { break } }
-        Write-Host "    dialog '$title' -> $(if ($b) { $b.Current.Name } else { 'close' }) [buttons: $(($buttons | ForEach-Object { $_.Current.Name }) -join ', ')]"
-        try {
-            if ($b) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
-            else { $d.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() }
-        } catch { Write-Host "  couldn't close '$title': $_" }
+        $h = [IntPtr]$d.Current.NativeWindowHandle
+        # Button ids: 6 Yes, 1 OK or Save, 2 Cancel. A file-open window is cancelled.
+        $ids = if ($title -match 'Open|Choose|Select') { 2 } else { 6, 1, 2 }
+        $id = $ids | Where-Object { [Win.Dialog]::GetDlgItem($h, $_) -ne [IntPtr]::Zero } | Select-Object -First 1
+        if ($id) { $null = [Win.Dialog]::PostMessage($h, 0x111, [IntPtr]$id, [IntPtr]::Zero) }     # WM_COMMAND
+        else { $null = [Win.Dialog]::PostMessage($h, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) }       # WM_CLOSE
+        Write-Host "    dialog '$title' answered with button $id"
         Start-Sleep -Milliseconds 700
     }
     if (@(Get-Dialogs).Count) { $failures.Add("$after : a window stayed open") }

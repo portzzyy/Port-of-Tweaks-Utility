@@ -1012,45 +1012,6 @@
       "source": "Microsoft Learn: Speech, inking and typing privacy settings"
     },
     {
-      "id": "privacy.widgets-news-off",
-      "section": "privacy",
-      "where": "Group Policy: Computer Configuration > Windows Components > Widgets",
-      "open": "",
-      "kind": "setting",
-      "recommend": false,
-      "title": "Turn off widgets news feed",
-      "category": "Privacy",
-      "description": "Turns off the news and interests feed in the Widgets board through its Group Policy.",
-      "evidence": "documented",
-      "risk": 0,
-      "applies_when": [
-        "windows11"
-      ],
-      "blocked_when": [],
-      "target": "none",
-      "provider": "registry.dword",
-      "args": {
-        "hive": "HKLM",
-        "key": "SOFTWARE\\Policies\\Microsoft\\Dsh",
-        "name": "AllowNewsAndInterests",
-        "value": 0,
-        "labels": {
-          "0": "News feed off (policy)",
-          "1": "News feed allowed"
-        },
-        "absent_label": "Not set (Windows default: allowed)"
-      },
-      "read": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh > AllowNewsAndInterests",
-      "apply": "Set AllowNewsAndInterests to 0 (administrator)",
-      "verify": "Read it back",
-      "revert": "Restore the recorded value, or delete it if it didn't exist",
-      "test": "Check Group Policy: Computer Configuration > Windows Components > Widgets.",
-      "requires_reboot": false,
-      "requires_admin": true,
-      "side_effects": [],
-      "source": "Microsoft Learn: Policy CSP NewsAndInterests/AllowNewsAndInterests"
-    },
-    {
       "id": "kernel.system-responsiveness-10",
       "section": "registry_kernel",
       "where": "Registry: HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile > SystemResponsiveness",
@@ -1946,6 +1907,25 @@
       "requires_admin": true,
       "side_effects": [],
       "source": "NVIDIA NVAPI (github.com/NVIDIA/nvapi): NvApiDriverSettings.h; NVIDIA Control Panel help"
+    },
+    {
+      "id": "guide.widgets-off",
+      "kind": "guide",
+      "title": "Turn off Widgets and its news feed",
+      "category": "Windows Settings",
+      "description": "Windows 11 refuses to let programs change the Widgets policy, so this one is done by hand.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "windows11"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Open Settings > Personalization > Taskbar and switch Widgets off. This removes the button from the taskbar.",
+        "To remove the board and news feed as well, on Windows 11 Pro open gpedit.msc > Computer Configuration > Administrative Templates > Windows Components > Widgets, open 'Allow widgets' and set it to Disabled.",
+        "Restart the PC. To undo it, switch Widgets back on and set the policy to Not configured."
+      ],
+      "source": "Microsoft Learn: Policy CSP - NewsAndInterests / AllowNewsAndInterests"
     },
     {
       "id": "guide.measure-performance",
@@ -6170,45 +6150,6 @@
       "requires_admin": false,
       "side_effects": [],
       "source": "Windows Settings > Personalization > Taskbar"
-    },
-    {
-      "id": "windows.widgets-off",
-      "section": "registry_kernel",
-      "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh > AllowNewsAndInterests",
-      "open": "",
-      "kind": "setting",
-      "recommend": false,
-      "title": "Turn off Widgets",
-      "category": "Windows Settings",
-      "description": "Removes the Widgets button and board using the 'Allow widgets' policy.",
-      "evidence": "documented",
-      "risk": 0,
-      "applies_when": [
-        "windows11"
-      ],
-      "blocked_when": [],
-      "target": "none",
-      "provider": "registry.dword",
-      "args": {
-        "hive": "HKLM",
-        "key": "SOFTWARE\\Policies\\Microsoft\\Dsh",
-        "name": "AllowNewsAndInterests",
-        "value": 0,
-        "labels": {
-          "0": "Off",
-          "1": "On"
-        },
-        "absent_label": "Not set (Windows default: on)"
-      },
-      "read": "Registry policy: HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh > AllowNewsAndInterests",
-      "apply": "Write the value (administrator)",
-      "verify": "Read it back",
-      "revert": "Write the recorded value back, or delete it if it didn't exist",
-      "test": "Check the setting in the Settings page named above.",
-      "requires_reboot": false,
-      "requires_admin": true,
-      "side_effects": [],
-      "source": "Microsoft Learn: Policy CSP - NewsAndInterests / AllowNewsAndInterests"
     },
     {
       "id": "windows.notifications-off",

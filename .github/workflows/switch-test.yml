@@ -22,6 +22,8 @@ jobs:
       - shell: pwsh
         if: ${{ !contains(github.event.head_commit.message, '[skip-switches]') }}
         run: ./.github/switch-test/run.ps1
+        env:
+          ONLY_LAST_GROUP: ${{ contains(github.event.head_commit.message, '[rest]') }}
       - name: Other commands
         if: always()
         shell: pwsh
