@@ -57,6 +57,10 @@ function Assert-Alive($after) {
 function Finish {
     $log = Get-ChildItem 'out-gui\Data\logs' -ErrorAction SilentlyContinue | ForEach-Object { Select-String -Path $_.FullName -Pattern 'ERROR gui' }
     foreach ($l in $log) { $failures.Add("log: $($l.Line)") }
+    # A switch that fails shows it in the activity panel, not in a message box, so read the log too.
+    $lines = Get-ChildItem 'out-gui\Data\logs' -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
+    Write-Host "Actions the app ran: $(@($lines -match 'ACTION ').Count)"
+    foreach ($l in @($lines -cmatch '\bError: ')) { $failures.Add("log: $l") }
     if (-not $app.HasExited) { $app.Kill() }
     Write-Host "`n===== APP SUMMARY ====="
     Write-Host "$clicked clicks, $($failures.Count) problems"

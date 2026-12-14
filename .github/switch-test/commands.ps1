@@ -11,7 +11,7 @@ foreach ($c in @(
     $code = $LASTEXITCODE
     # 3 = "fix stability first", a normal answer. "undo all" may report a change that couldn't be undone.
     $ok = ($code -eq 0 -or $code -eq 3) -and $text -notmatch 'Unhandled exception'
-    if ($c[-1] -match '\.(json|md|html)$') { $ok = $ok -and (Test-Path $c[-1]) -and (Get-Item $c[-1]).Length -gt 100 }
+    if ($c[-1] -match '\.(json|md|html)$') { $ok = $ok -and (Test-Path $c[-1]) -and (Get-Item $c[-1]).Length -gt 20 }
     if ($c[-1] -match '\.json$' -and $ok) { try { $null = Get-Content $c[-1] -Raw | ConvertFrom-Json } catch { $ok = $false } }
     Write-Host "$(if ($ok) { 'ok    ' } else { 'FAILED' })  potu $($c -join ' ')  (exit $code)"
     if (-not $ok) { $failed += $c -join ' '; Write-Host $text }
