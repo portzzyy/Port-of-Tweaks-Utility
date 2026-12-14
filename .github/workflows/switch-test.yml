@@ -21,6 +21,16 @@ jobs:
       - run: dotnet publish src/Tweaker.Cli -c Release -r ${{ matrix.rid }} -o out
       - shell: pwsh
         run: ./.github/switch-test/run.ps1
+      - name: Other commands
+        if: always()
+        shell: pwsh
+        run: ./.github/switch-test/commands.ps1
+      - name: Click through the app
+        if: always()
+        shell: powershell
+        run: |
+          dotnet publish src/Tweaker.Gui -c Release -r ${{ matrix.rid }} -o out-gui
+          ./.github/switch-test/ui.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'results-${{ matrix.rid }}', path: results.csv }

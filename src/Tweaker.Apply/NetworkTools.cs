@@ -25,7 +25,9 @@ public sealed class TcpNagleProvider : ISettingProvider
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
         var r = NetAdapterAdvancedProvider.RunPowerShell(KeyScript(target) +
-            "$p = Get-ItemProperty $k -ErrorAction SilentlyContinue; \"$($p.TcpAckFrequency)|$($p.TCPNoDelay)\"").Trim();
+            "if (-not (Test-Path -LiteralPath $k)) { 'none' } else { $p = Get-ItemProperty $k -ErrorAction SilentlyContinue; \"$($p.TcpAckFrequency)|$($p.TCPNoDelay)\" }").Trim();
+        // Adapters with no TCP/IP of their own (some virtual and teamed ones) have no key, so there is nothing to set.
+        if (r == "none") throw new NotSupportedException("This adapter has no TCP/IP settings of its own.");
         return r == "|" ? SettingValue.Absent : r == "1|1" ? SettingValue.Of("on") : SettingValue.Of(r);
     }
 

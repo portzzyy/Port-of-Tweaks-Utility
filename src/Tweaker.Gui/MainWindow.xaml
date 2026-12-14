@@ -150,7 +150,7 @@
                         </Border>
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,2,0,0">
-                        <Button Style="{StaticResource SwitchButton}" HorizontalAlignment="Right"
+                        <Button Style="{StaticResource SwitchButton}" HorizontalAlignment="Right" AutomationProperties.Name="{Binding Title}"
                                 Click="OnToggleTweak" IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                 Visibility="{Binding ShowSwitch, Converter={StaticResource BoolVis}}"
                                 ToolTip="On = applied. Off = your original value (ECN: off turns it off)." />
@@ -1276,7 +1276,7 @@
                                                                         </Border>
                                                                     </StackPanel>
                                                                     <StackPanel Grid.Column="1" VerticalAlignment="Top" Margin="0,2,0,0">
-                                                                        <Button Style="{StaticResource SwitchButton}" HorizontalAlignment="Right" Click="OnToggleTweak"
+                                                                        <Button Style="{StaticResource SwitchButton}" HorizontalAlignment="Right" Click="OnToggleTweak" AutomationProperties.Name="{Binding Title}"
                                                                                 IsEnabled="{Binding DataContext.IsIdle, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                                 Visibility="{Binding ShowSwitch, Converter={StaticResource BoolVis}}"
                                                                                 ToolTip="On = applied. Off = your original value (ECN: off turns it off)." />
