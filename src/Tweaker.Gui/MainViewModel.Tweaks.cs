@@ -136,7 +136,7 @@ public sealed class TweakRowVm
     /// <summary>What the switch sets, when it differs from now. Empty for applied, already-set and one-off jobs.</summary>
     public string AfterValue => !TwoWay && Row.State is RowState.Recommended or RowState.Optional && !IsAction && Row.Desired is { } d && d != Row.Current ? d : "";
     public bool HasAfter => AfterValue.Length > 0;
-    public string Hint => TwoWay ? (CanToggle ? (IsOn ? "Switch off to turn it off." : "Switch on to turn it on.") : "")
+    public string Hint => TwoWay ? (CanToggle ? (IsOn ? "Switch off to change it back." : "Switch on to apply it.") : "")
         : Row.State == RowState.Applied ? "Switch off to put your original back." : "";
     public bool HasHint => Hint.Length > 0;
 

@@ -12,6 +12,7 @@ internal sealed class FakeProvider : ISettingProvider
     public SettingValue Wanted = SettingValue.Of("0");
     public bool IgnoreWrites;
     public bool ThrowOnNextWrite;
+    public bool ChangeBeforeThrowing;
     public List<SettingValue> Writes { get; } = [];
 
     public string Kind => "fake";
@@ -21,7 +22,7 @@ internal sealed class FakeProvider : ISettingProvider
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {
         Writes.Add(value);
-        if (ThrowOnNextWrite) { ThrowOnNextWrite = false; throw new IOException("disk on fire"); }
+        if (ThrowOnNextWrite) { ThrowOnNextWrite = false; if (ChangeBeforeThrowing) Stored = value; throw new IOException("disk on fire"); }
         if (!IgnoreWrites) Stored = value;
     }
 
@@ -128,6 +129,32 @@ public class TweakEngineTests
         Assert.Equal(SettingValue.Of("1"), p.Stored);
         Assert.Equal(ChangeState.RolledBack, engine.Changes().Single().State);
         Assert.Contains(steps, s => s.Text.Contains("disk on fire"));
+    }
+
+    [Fact]
+    public void Refused_write_that_changed_nothing_is_not_written_back()
+    {
+        var (engine, p, _, steps, def) = Setup();
+        p.ThrowOnNextWrite = true;
+
+        engine.Apply(def, TweakTarget.System, Inv, steps.Add);
+
+        Assert.Single(p.Writes);
+        Assert.Contains(steps, s => s.Text.StartsWith("Nothing was changed"));
+    }
+
+    [Fact]
+    public void Write_that_fails_halfway_still_restores_the_original()
+    {
+        var (engine, p, _, steps, def) = Setup();
+        p.ThrowOnNextWrite = p.ChangeBeforeThrowing = true;
+
+        var result = engine.Apply(def, TweakTarget.System, Inv, steps.Add);
+
+        Assert.False(result.Success);
+        Assert.Equal(SettingValue.Of("1"), p.Stored);
+        Assert.Equal(2, p.Writes.Count);
+        Assert.Equal(ChangeState.RolledBack, engine.Changes().Single().State);
     }
 
     [Fact]

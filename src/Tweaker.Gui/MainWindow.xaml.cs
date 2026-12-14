@@ -84,7 +84,9 @@ public partial class MainWindow : Window
         else if (row.TwoWay)
         {
             var on = !row.IsOn;
-            var ask = MessageBox.Show(this, $"Turn {(on ? "on" : "off")} {row.Title}?\n\n{row.Description}\n\n" +
+            var sides = row.Row.Definition.SideEffects;
+            var heads = on && sides is { Count: > 0 } ? "Heads up:\n  • " + string.Join("\n  • ", sides) + "\n\n" : "";
+            var ask = MessageBox.Show(this, $"Switch {(on ? "on" : "off")}: {row.Title}?\n\n{row.Description}\n\n{heads}" +
                 "Your current value is saved first, and you can undo it on the Changes page.",
                 "Apply this change?", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
             if (ask != MessageBoxResult.OK) { _vm.RefreshTweaks(); return; }

@@ -220,6 +220,14 @@ public sealed class TweakEngine(
         catch (Exception ex)
         {
             Step(StepKind.Error, ex is VerificationException ? $"It didn't take effect. {ex.Message}" : $"Changing it failed: {ex.Message}");
+            // A write Windows refused outright (Tamper Protection, a locked key) changed nothing. Writing the original
+            // back would be refused the same way and report a failed restore for a PC that never moved.
+            if (ex is not VerificationException && StillOriginal())
+            {
+                journal.Append(Event(ChangeState.RolledBack, ex.Message));
+                Step(StepKind.Done, $"Nothing was changed: it still reads {p.Describe(t, original)}.");
+                return new(false, false, $"Not applied: {t.Title}");
+            }
             Step(StepKind.Working, $"Putting your original value back ({p.Describe(t, original)})");
             try
             {
@@ -243,6 +251,12 @@ public sealed class TweakEngine(
             }
             return new(false, false, $"Not applied: {t.Title}");
         }
+
+        bool StillOriginal()
+        {
+            try { return p.Read(t, target) == original; }
+            catch { return false; } // can't tell, so restore
+        }
     }
 
     /// <summary>
@@ -252,9 +266,10 @@ public sealed class TweakEngine(
     public TweakResult Set(TweakRow row, bool on, SystemInventory inv, Action<EngineStep> report)
     {
         var t = row.Definition;
-        var wanted = on
-            ? ProviderFor(t).Desired(t, row.Target, SettingValue.Of(t.OffValue!))
-            : SettingValue.Of(t.OffValue ?? throw new InvalidOperationException("This switch has no off value."));
+        var value = t.OffValue ?? throw new InvalidOperationException("This switch has no off value.");
+        // "absent" is the catalog's way to say the Windows default is no value at all, so switching off deletes it.
+        var off = value == "absent" ? SettingValue.Absent : SettingValue.Of(value);
+        var wanted = on ? ProviderFor(t).Desired(t, row.Target, off) : off;
         return row.Change is { } change && change.First.Original == wanted
             ? Undo(change, report)
             : Apply(t, row.Target, inv, report, wanted);

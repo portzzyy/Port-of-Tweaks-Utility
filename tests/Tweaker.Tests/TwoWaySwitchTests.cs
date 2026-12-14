@@ -16,6 +16,34 @@ public class TwoWaySwitchTests
     }
 
     [Theory]
+    [InlineData("update.automatic-updates-off")]
+    [InlineData("update.exclude-drivers")]
+    [InlineData("update.no-auto-reboot")]
+    [InlineData("security.realtime-protection-off")]
+    [InlineData("security.cloud-protection-off")]
+    [InlineData("security.smartscreen-off")]
+    [InlineData("security.uac-never-notify")]
+    public void Update_and_security_switches_go_back_without_an_earlier_change(string id) =>
+        Assert.NotNull(TweakCatalog.LoadEmbedded().Tweaks.Single(t => t.Id == id).OffValue);
+
+    [Fact]
+    public void Off_value_absent_deletes_the_setting()
+    {
+        var def = new TweakDefinition
+        {
+            Id = "test.absent", Title = "Absent", Provider = "fake", AppliesWhen = ["always"],
+            Args = JsonDocument.Parse("""{"off":"absent"}""").RootElement,
+        };
+        var p = new FakeProvider { Stored = SettingValue.Of("0") };
+        var engine = new TweakEngine(new TweakCatalog { Version = 1, Tweaks = [def] },
+            new Dictionary<string, ISettingProvider> { ["fake"] = p }, new MemoryJournalStore());
+        var row = new TweakRow(def, TweakTarget.System, RowState.AlreadyGood, "", null, null);
+
+        Assert.True(engine.Set(row, false, new SystemInventory(), _ => { }).Success);
+        Assert.Equal(SettingValue.Absent, p.Stored);
+    }
+
+    [Theory]
     [InlineData("1")] // starts off
     [InlineData("0")] // already on before the app touched it
     public void Switch_goes_both_ways_and_ends_where_it_started(string start)

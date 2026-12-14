@@ -1659,6 +1659,7 @@
         "hive": "HKLM",
         "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
         "name": "NoAutoUpdate",
+        "off": "absent",
         "value": 1,
         "labels": {
           "1": "Automatic updates off (policy)",
@@ -1696,7 +1697,9 @@
       "blocked_when": [],
       "target": "none",
       "provider": "defender.realtime",
-      "args": {},
+      "args": {
+        "off": "On"
+      },
       "read": "Get-MpComputerStatus (RealTimeProtectionEnabled, IsTamperProtected)",
       "apply": "Set-MpPreference -DisableRealtimeMonitoring $true (administrator)",
       "verify": "Get-MpComputerStatus again",
@@ -4814,6 +4817,7 @@
         "hive": "HKLM",
         "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
         "name": "ExcludeWUDriversInQualityUpdate",
+        "off": "absent",
         "value": 1,
         "labels": {
           "1": "Drivers excluded from Windows Update",
@@ -4855,6 +4859,7 @@
         "hive": "HKLM",
         "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
         "name": "NoAutoRebootWithLoggedOnUsers",
+        "off": "absent",
         "value": 1,
         "labels": {
           "1": "No automatic restart",
@@ -4938,6 +4943,7 @@
         "hive": "HKLM",
         "key": "SOFTWARE\\Policies\\Microsoft\\Windows\\System",
         "name": "EnableSmartScreen",
+        "off": "absent",
         "value": 0,
         "labels": {
           "0": "SmartScreen off (policy)",
@@ -4979,6 +4985,7 @@
         "hive": "HKLM",
         "key": "SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
         "name": "SpynetReporting",
+        "off": "absent",
         "value": 0,
         "labels": {
           "0": "Cloud protection off (policy)",
@@ -7738,6 +7745,7 @@
           "ConsentPromptBehaviorAdmin": 0,
           "PromptOnSecureDesktop": 0
         },
+        "off": "ConsentPromptBehaviorAdmin=5;PromptOnSecureDesktop=1",
         "applied_label": "Never notify",
         "default_label": "Notify when apps make changes (Windows default)"
       },
