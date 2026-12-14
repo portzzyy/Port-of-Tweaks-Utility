@@ -41,6 +41,7 @@ function Close-Dialogs($after) {
         $names = if ($title -match 'Open|Choose|Select') { 'Cancel' } else { 'OK', 'Yes', 'Save', 'Cancel', 'Close' }
         $b = $null
         foreach ($n in $names) { $b = $buttons | Where-Object { $_.Current.Name -eq $n } | Select-Object -First 1; if ($b) { break } }
+        Write-Host "    dialog '$title' -> $(if ($b) { $b.Current.Name } else { 'close' }) [buttons: $(($buttons | ForEach-Object { $_.Current.Name }) -join ', ')]"
         try {
             if ($b) { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
             else { $d.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close() }
@@ -59,7 +60,12 @@ function Finish {
     foreach ($l in $log) { $failures.Add("log: $($l.Line)") }
     # A switch that fails shows it in the activity panel, not in a message box, so read the log too.
     $lines = Get-ChildItem 'out-gui\Data\logs' -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Encoding UTF8 }
-    Write-Host "Actions the app ran: $(@($lines -match 'ACTION ').Count)"
+    $ran = @($lines -match 'ACTION ').Count
+    Write-Host "Actions the app ran: $ran"
+    Get-ChildItem 'out-gui\Data', "$env:LOCALAPPDATA\Port of Tweaks Util" -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  file $($_.FullName) $($_.Length)" }
+    @($lines) | Select-Object -Last 15 | ForEach-Object { Write-Host "  log| $_" }
+    # Flipping switches that never reach the engine proves nothing.
+    if ($ran -eq 0) { $failures.Add('no switch click actually did anything') }
     foreach ($l in @($lines -cmatch '\bError: ')) { $failures.Add("log: $l") }
     if (-not $app.HasExited) { $app.Kill() }
     Write-Host "`n===== APP SUMMARY ====="
