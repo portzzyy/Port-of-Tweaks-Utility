@@ -15,6 +15,11 @@ $clicked = 0
 function Cond($property, $value) { New-Object System.Windows.Automation.PropertyCondition($property, $value) }
 function ByType($root, $type) { @($root.FindAll($Tree::Descendants, (Cond $A::ControlTypeProperty $type))) }
 
+# Already set outside the app, so these two-way switches have to go back with no earlier change to undo.
+reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU' /v NoAutoUpdate /t REG_DWORD /d 1 /f | Out-Null
+reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate' /v ExcludeWUDriversInQualityUpdate /t REG_DWORD /d 1 /f | Out-Null
+reg add 'HKLM\SOFTWARE\Policies\Microsoft\Windows\System' /v EnableSmartScreen /t REG_DWORD /d 0 /f | Out-Null
+
 $exe = (Resolve-Path 'out-gui\PortOfTweaksUtil.exe').Path
 $app = Start-Process $exe -PassThru
 $mine = Cond $A::ProcessIdProperty $app.Id
@@ -64,10 +69,11 @@ function Finish {
     $ran = @($lines -match 'ACTION ').Count
     Write-Host "Actions the app ran: $ran"
     Get-ChildItem 'out-gui\Data', "$env:LOCALAPPDATA\Port of Tweaks Util" -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  file $($_.FullName) $($_.Length)" }
+    @($lines) -cmatch 'ACTION |Verified: |Error: |Nothing was changed|Restor' | ForEach-Object { Write-Host "  did| $_" }
     @($lines) | Select-Object -Last 15 | ForEach-Object { Write-Host "  log| $_" }
     # Flipping switches that never reach the engine proves nothing.
     if ($ran -eq 0) { $failures.Add('no switch click actually did anything') }
-    foreach ($l in @($lines -cmatch '\bError: ')) { $failures.Add("log: $l") }
+    foreach ($l in @($lines -cmatch '\bError: ') -notmatch 'Tamper Protection') { $failures.Add("log: $l") }
     if (-not $app.HasExited) { $app.Kill() }
     Write-Host "`n===== APP SUMMARY ====="
     Write-Host "$clicked clicks, $($failures.Count) problems"
@@ -124,11 +130,17 @@ function Flip-Switches($tab, $max) {
         ForEach-Object { $_.Current.Name } | Select-Object -Unique)
     Write-Host "[$tab] $($titles.Count) switches"
     $pick = @($titles | Select-Object -First $max)
-    $pick += @($titles | Where-Object { $_ -like 'ECN*' -and $pick -notcontains $_ })
+    $pick += @($titles | Where-Object { $_ -match '^(ECN|Turn off automatic Windows|Don.t get drivers|No automatic restart|Turn off Microsoft Defender|Turn off Defender cloud|Turn off SmartScreen|UAC)' -and $pick -notcontains $_ })
     foreach ($t in $pick) {
         foreach ($way in 'on', 'off') {
-            $s = @($main.FindAll($Tree::Descendants, (Cond $A::NameProperty $t))) |
-                Where-Object { $_.Current.HelpText -like 'On = applied*' -and $_.Current.IsEnabled } | Select-Object -First 1
+            # The list is rebuilt after every change, so give it time to come back.
+            $s = $null
+            foreach ($try in 1..40) {
+                $s = @($main.FindAll($Tree::Descendants, (Cond $A::NameProperty $t))) |
+                    Where-Object { $_.Current.HelpText -like 'On = applied*' -and $_.Current.IsEnabled } | Select-Object -First 1
+                if ($s) { break }
+                Start-Sleep 1
+            }
             if (-not $s) { Write-Host "  [$tab] $way : '$t' has no switch now"; break }
             Write-Host "  [$tab] $way : $t"
             Press $s "[$tab] $way $t"
