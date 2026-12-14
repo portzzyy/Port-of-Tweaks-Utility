@@ -127,8 +127,14 @@ function Flip-Switches($tab, $max) {
     $pick += @($titles | Where-Object { $_ -like 'ECN*' -and $pick -notcontains $_ })
     foreach ($t in $pick) {
         foreach ($way in 'on', 'off') {
-            $s = @($main.FindAll($Tree::Descendants, (Cond $A::NameProperty $t))) |
-                Where-Object { $_.Current.HelpText -like 'On = applied*' -and $_.Current.IsEnabled } | Select-Object -First 1
+            # The list is rebuilt after every change, so give it time to come back.
+            $s = $null
+            foreach ($try in 1..40) {
+                $s = @($main.FindAll($Tree::Descendants, (Cond $A::NameProperty $t))) |
+                    Where-Object { $_.Current.HelpText -like 'On = applied*' -and $_.Current.IsEnabled } | Select-Object -First 1
+                if ($s) { break }
+                Start-Sleep 1
+            }
             if (-not $s) { Write-Host "  [$tab] $way : '$t' has no switch now"; break }
             Write-Host "  [$tab] $way : $t"
             Press $s "[$tab] $way $t"
