@@ -13,7 +13,14 @@ $failures = New-Object System.Collections.Generic.List[string]
 $clicked = 0
 
 function Cond($property, $value) { New-Object System.Windows.Automation.PropertyCondition($property, $value) }
-function ByType($root, $type) { @($root.FindAll($Tree::Descendants, (Cond $A::ControlTypeProperty $type))) }
+function ByType($root, $type) {
+    # A window that is redrawing can answer 'element not available'; ask again before giving up.
+    foreach ($try in 1..4) {
+        try { return @($root.FindAll($Tree::Descendants, (Cond $A::ControlTypeProperty $type))) }
+        catch { Start-Sleep -Milliseconds 700 }
+    }
+    @()
+}
 
 $exe = (Resolve-Path 'out-gui\PortOfTweaksUtil.exe').Path
 $app = Start-Process $exe -PassThru
