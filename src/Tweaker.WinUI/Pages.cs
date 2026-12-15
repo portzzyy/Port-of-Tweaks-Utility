@@ -560,9 +560,25 @@ public sealed partial class MainWindow
         if (_inventory is not null) List.Items.Add(DeviceSelector());
 
         if (_inventory is null) return;
-        foreach (var g in _engine.Catalog.Guides.Where(g => g.Risk <= _settings.RiskTolerance).OrderBy(g => g.Risk))
+        string[] groups = ["Start here: measure first", "Windows, privacy and apps", "Graphics cards and display", "BIOS, overclocking and firmware", "Special cases"];
+        static int GroupOf(string category) => category switch
         {
-            if (!Conditions.Check(g, View, TweakTarget.System).Applies) continue;
+            "Measuring" => 0,
+            "Graphics" or "NVIDIA" or "AMD" or "Display" or "Drivers" => 2,
+            "BIOS" or "Overclocking" or "Firmware" => 3,
+            "Older PCs" or "Laptop" or "Devices" => 4,
+            _ => 1,
+        };
+        var shown = _engine.Catalog.Guides.Where(g => g.Risk <= _settings.RiskTolerance && Conditions.Check(g, View, TweakTarget.System).Applies)
+            .OrderBy(g => GroupOf(g.Category)).ThenBy(g => g.Category).ThenBy(g => g.Risk).ToList();
+        var lastGroup = -1;
+        foreach (var g in shown)
+        {
+            if (GroupOf(g.Category) != lastGroup)
+            {
+                lastGroup = GroupOf(g.Category);
+                Heading2(groups[lastGroup]);
+            }
             var body = new StackPanel { Spacing = 6 };
             foreach (var (step, i) in g.Steps.Select((s, i) => (s, i))) body.Children.Add(Line($"{i + 1}. {step}", "BodyTextBlockStyle"));
             foreach (var link in g.Links) body.Children.Add(Link(link, link));
