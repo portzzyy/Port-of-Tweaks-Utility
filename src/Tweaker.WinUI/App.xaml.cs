@@ -21,7 +21,17 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         Accent.Apply(UserSettings.Load().Accent); // before any control is built
-        _window = new MainWindow();
-        _window.Activate();
+        try
+        {
+            _window = new MainWindow();
+            _window.Activate();
+        }
+        catch (Exception ex)
+        {
+            // A window that fails to build used to close with no explanation; leave the reason in the log.
+            using var log = new FileLog();
+            log.Write($"ERROR winui window failed to build: {ex}");
+            throw;
+        }
     }
 }

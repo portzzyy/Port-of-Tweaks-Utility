@@ -93,7 +93,6 @@ public sealed partial class MainWindow
         Animate(SplashGlow, "Opacity", 0, 1, 0.7);
         Animate(SplashGlowScale, "ScaleX", 0.7, 1, 1.8, ease: Out());
         Animate(SplashGlowScale, "ScaleY", 0.7, 1, 1.8, ease: Out());
-        Animate(SplashGlow, "Opacity", 1, 0, 0.3, 1.2);
         Animate(SplashWaveBackShift, "X", 0, 300, 2.4);
         Animate(SplashWaveMidShift, "X", 0, -300, 2.0);
         Animate(SplashWaveFrontShift, "X", 0, 300, 1.6);
@@ -117,6 +116,14 @@ public sealed partial class MainWindow
         Animate(Splash, "Opacity", 1, 0, 0.3, 2.4);
         story.Completed += (_, _) => Splash.Visibility = Visibility.Collapsed;
         story.Begin();
+
+        // The glow fades before the name appears. It has its own storyboard because one storyboard can't animate the same property twice.
+        var fade = new Storyboard();
+        var fadeOut = new DoubleAnimation { From = 1, To = 0, Duration = new Duration(TimeSpan.FromSeconds(0.3)), BeginTime = TimeSpan.FromSeconds(1.2) };
+        Storyboard.SetTarget(fadeOut, SplashGlow);
+        Storyboard.SetTargetProperty(fadeOut, "Opacity");
+        fade.Children.Add(fadeOut);
+        fade.Begin();
     }
 
     // ---------- Desktop / Laptop and the list filter ----------
