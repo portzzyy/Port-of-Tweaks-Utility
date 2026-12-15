@@ -585,26 +585,32 @@ public sealed partial class MainWindow
         };
         var shown = _engine.Catalog.Guides.Where(g => g.Risk <= _settings.RiskTolerance && Conditions.Check(g, View, TweakTarget.System).Applies)
             .OrderBy(g => GroupOf(g.Category)).ThenBy(g => g.Category).ThenBy(g => g.Risk).ToList();
-        var lastGroup = -1;
-        foreach (var g in shown)
+        // One collapsed section per group, and one collapsed row per guide, so the page is a short list instead of a long scroll.
+        foreach (var group in shown.GroupBy(g => GroupOf(g.Category)))
         {
-            if (GroupOf(g.Category) != lastGroup)
+            var guides = new StackPanel { Spacing = 4 };
+            foreach (var g in group)
             {
-                lastGroup = GroupOf(g.Category);
-                Heading2(groups[lastGroup]);
+                var body = new StackPanel { Spacing = 6 };
+                body.Children.Add(Line(g.Description, "BodyTextBlockStyle"));
+                foreach (var (step, i) in g.Steps.Select((s, i) => (s, i))) body.Children.Add(Line($"{i + 1}. {step}", "BodyTextBlockStyle"));
+                foreach (var link in g.Links) body.Children.Add(Link(link, link));
+                if (g.Open.Length > 0 && CanOpen(g.Open))
+                {
+                    var open = new HyperlinkButton { Content = "Open in Windows", Padding = new Thickness(0) };
+                    open.Click += (_, _) => Open(g.Open);
+                    body.Children.Add(open);
+                }
+                guides.Children.Add(new Expander { Header = g.Title, Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left });
             }
-            var body = new StackPanel { Spacing = 6 };
-            foreach (var (step, i) in g.Steps.Select((s, i) => (s, i))) body.Children.Add(Line($"{i + 1}. {step}", "BodyTextBlockStyle"));
-            foreach (var link in g.Links) body.Children.Add(Link(link, link));
-            if (g.Open.Length > 0 && CanOpen(g.Open))
+            var section = new Expander
             {
-                var open = new HyperlinkButton { Content = "Open in Windows", Padding = new Thickness(0) };
-                open.Click += (_, _) => Open(g.Open);
-                body.Children.Add(open);
-            }
-            var text = Text(g.Title, g.Description);
-            text.Children.Add(new Expander { Header = "Steps", Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left });
-            Item($"{g.Title} {g.Description}", text);
+                Header = $"{groups[group.Key]} ({group.Count()})",
+                Content = guides,
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Left,
+            };
+            Item(string.Join(' ', group.Select(g => $"{g.Title} {g.Description}")), section);
         }
 
         Heading2("Tweaks this app won't do, and why");
