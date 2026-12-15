@@ -48,6 +48,18 @@ public sealed partial class MainWindow
             },
         };
 
+        // The water: the accent at the top of each wave, fading to nothing below it.
+        foreach (var water in new[] { SplashWaterBack, SplashWaterMid, SplashWaterFront })
+            water.Fill = new LinearGradientBrush
+            {
+                StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(0, 1),
+                GradientStops =
+                {
+                    new GradientStop { Color = accent, Offset = 0 },
+                    new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 0.85 },
+                },
+            };
+
         // A faint wash of the accent rising from the bottom, so the backdrop is not flat.
         SplashSky.Fill = new LinearGradientBrush
         {

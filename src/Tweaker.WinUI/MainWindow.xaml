@@ -48,14 +48,8 @@
                 <Canvas.Clip>
                     <RectangleGeometry Rect="0,0,600,380" />
                 </Canvas.Clip>
-                <Path Canvas.Top="-62" Opacity="0.28" StrokeThickness="2" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                <Path x:Name="SplashWaterBack" Canvas.Top="-62" Opacity="0.28" StrokeThickness="2" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
                       Data="M-600,200 C-550,170 -500,230 -450,200 S-350,170 -300,200 S-200,230 -150,200 S-50,170 0,200 S100,230 150,200 S250,170 300,200 S400,230 450,200 S550,170 600,200 S700,230 750,200 S850,170 900,200 L900,440 L-600,440 Z">
-                    <Path.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="{ThemeResource SystemAccentColor}" Offset="0" />
-                            <GradientStop Color="#00000000" Offset="0.85" />
-                        </LinearGradientBrush>
-                    </Path.Fill>
                     <Path.RenderTransform>
                         <TranslateTransform x:Name="SplashWaveBackShift" />
                     </Path.RenderTransform>
@@ -79,26 +73,14 @@
                     </Path>
                     <Path Fill="{ThemeResource AccentFillColorDefaultBrush}" Data="M6,76 L104,76 L88,98 L22,98 Z" />
                 </Grid>
-                <Path Canvas.Top="-48" Opacity="0.5" StrokeThickness="2" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                <Path x:Name="SplashWaterMid" Canvas.Top="-48" Opacity="0.5" StrokeThickness="2" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
                       Data="M-600,200 C-550,170 -500,230 -450,200 S-350,170 -300,200 S-200,230 -150,200 S-50,170 0,200 S100,230 150,200 S250,170 300,200 S400,230 450,200 S550,170 600,200 S700,230 750,200 S850,170 900,200 L900,440 L-600,440 Z">
-                    <Path.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="{ThemeResource SystemAccentColor}" Offset="0" />
-                            <GradientStop Color="#00000000" Offset="0.85" />
-                        </LinearGradientBrush>
-                    </Path.Fill>
                     <Path.RenderTransform>
                         <TranslateTransform x:Name="SplashWaveMidShift" />
                     </Path.RenderTransform>
                 </Path>
-                <Path Canvas.Top="-36" Opacity="0.85" StrokeThickness="3" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                <Path x:Name="SplashWaterFront" Canvas.Top="-36" Opacity="0.85" StrokeThickness="3" Stroke="{ThemeResource AccentFillColorDefaultBrush}"
                       Data="M-600,200 C-550,170 -500,230 -450,200 S-350,170 -300,200 S-200,230 -150,200 S-50,170 0,200 S100,230 150,200 S250,170 300,200 S400,230 450,200 S550,170 600,200 S700,230 750,200 S850,170 900,200 L900,440 L-600,440 Z">
-                    <Path.Fill>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                            <GradientStop Color="{ThemeResource SystemAccentColor}" Offset="0" />
-                            <GradientStop Color="#00000000" Offset="0.85" />
-                        </LinearGradientBrush>
-                    </Path.Fill>
                     <Path.RenderTransform>
                         <TranslateTransform x:Name="SplashWaveFrontShift" />
                     </Path.RenderTransform>
