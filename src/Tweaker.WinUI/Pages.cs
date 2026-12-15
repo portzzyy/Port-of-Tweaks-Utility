@@ -122,7 +122,20 @@ public sealed partial class MainWindow
         var (verdict, chip) = _health.StabilityGate ? ("Fix stability first", "ChipRecommended")
             : serious == 0 ? ("Healthy", "ChipGood") : ("Needs attention", "ChipOptional");
 
-        Heading2($"Welcome, {Environment.UserName}");
+        var accent = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentFillColorDefaultBrush"];
+        var hello = Line("Welcome, ", "TitleLargeTextBlockStyle");
+        hello.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = Environment.UserName, Foreground = accent });
+        var welcome = new StackPanel { Spacing = 4, Padding = new Thickness(6, 10, 6, 10) };
+        welcome.Children.Add(hello);
+        welcome.Children.Add(Line("Here is how your PC is doing. Nothing changes until you press a switch, and every change can be undone.", "BodyTextBlockStyle"));
+        var bar = new Border { Width = 4, CornerRadius = new CornerRadius(2), Background = accent, Margin = new Thickness(0, 4, 14, 4) };
+        var banner = new Grid { Margin = new Thickness(0, 4, 0, 10) };
+        banner.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        banner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        banner.Children.Add(bar);
+        Grid.SetColumn(welcome, 1);
+        banner.Children.Add(welcome);
+        List.Items.Add(banner);
         Heading2("Health check");
         var summary = Text(_health.StabilityGate ? "Fix stability before tuning" : serious == 0 ? "No problems found" : $"{serious} thing{(serious == 1 ? "" : "s")} worth a look",
             _health.StabilityGate
