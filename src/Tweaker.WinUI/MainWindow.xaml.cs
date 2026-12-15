@@ -249,6 +249,9 @@ public sealed partial class MainWindow : Window
     {
         var t = row.Definition;
         var text = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Left };
+        var vendor = t.AppliesWhen.Contains("gpu.nvidia") ? "NVIDIA" : t.AppliesWhen.Contains("gpu.amd") ? "AMD" : t.AppliesWhen.Contains("gpu.intel") ? "Intel" : "";
+        // A graphics-card tweak says which cards it is for, so nobody has to guess from the title.
+        if (vendor.Length > 0) text.Children.Add(Line($"{vendor.ToUpperInvariant()} GRAPHICS CARDS ONLY", "SectionText"));
         text.Children.Add(Line(Name(row), "BodyStrongTextBlockStyle"));
         text.Children.Add(Line(row.ItemDescription));
         text.Children.Add(StateLine(row));

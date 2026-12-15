@@ -79,8 +79,17 @@ public sealed partial class MainWindow
             var rest = group.Where(r => !actionable(r)).ToList();
             if (rest.Count > 0)
             {
-                panel.Children.Add(Line($"Nothing to change ({rest.Count}): already set, or not for this PC", "BodyTextBlockStyle"));
-                foreach (var row in rest) panel.Children.Add(TweakCard(row));
+                // Already set, or not for this PC: kept out of the way until asked for.
+                var restPanel = new StackPanel { Spacing = 4 };
+                foreach (var row in rest) restPanel.Children.Add(TweakCard(row));
+                panel.Children.Add(new Expander
+                {
+                    Header = $"Nothing to change ({rest.Count}): already set, or not for this PC",
+                    Content = restPanel,
+                    Tag = "rest",
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                });
             }
 
             var recommended = ViewingOther ? 0 : group.Count(r => r.State == RowState.Recommended);
@@ -88,7 +97,7 @@ public sealed partial class MainWindow
             var counts = $"{group.Count()} tweak{(group.Count() == 1 ? "" : "s")}";
             if (recommended > 0) counts += $" · {recommended} recommended";
             if (applied > 0) counts += $" · {applied} changed";
-            var header = new StackPanel { Padding = new Thickness(0, 8, 0, 8) };
+            var header = new StackPanel { Padding = new Thickness(0, 4, 0, 4) };
             header.Children.Add(Line(group.Key, "BodyStrongTextBlockStyle"));
             header.Children.Add(Line(counts));
 
@@ -123,6 +132,20 @@ public sealed partial class MainWindow
             var any = false;
             foreach (var child in panel.Children.OfType<FrameworkElement>())
             {
+                if (child is Expander { Tag: "rest", Content: StackPanel restPanel } rest)
+                {
+                    var restAny = false;
+                    foreach (var card in restPanel.Children.OfType<Border>())
+                    {
+                        var m = q.Length == 0 || (card.Tag is string t && t.Contains(q, StringComparison.OrdinalIgnoreCase));
+                        card.Visibility = m ? Visibility.Visible : Visibility.Collapsed;
+                        restAny |= m;
+                    }
+                    rest.Visibility = restAny ? Visibility.Visible : Visibility.Collapsed;
+                    if (q.Length > 0) rest.IsExpanded = restAny;
+                    any |= restAny;
+                    continue;
+                }
                 var match = q.Length == 0 || (child is Border { Tag: string s } && s.Contains(q, StringComparison.OrdinalIgnoreCase));
                 child.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
                 any |= match;

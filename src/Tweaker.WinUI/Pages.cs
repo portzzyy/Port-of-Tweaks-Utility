@@ -613,13 +613,21 @@ public sealed partial class MainWindow
             Item(string.Join(' ', group.Select(g => $"{g.Title} {g.Description}")), section);
         }
 
-        Heading2("Tweaks this app won't do, and why");
+        // The "won't do" list is long, so it sits in one collapsed section.
+        var myths = new StackPanel { Spacing = 10 };
         foreach (var myth in TweakCatalog.LoadMyths())
         {
             var text = Text(myth.Title, myth.Verdict, myth.Why);
             if (myth.Link is { Length: > 0 } url) text.Children.Add(Link("Source", url));
-            Item($"{myth.Title} {myth.Why}", text);
+            myths.Children.Add(text);
         }
+        Item("won't do myths verdict", new Expander
+        {
+            Header = "Tweaks this app won't do, and why",
+            Content = myths,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+            HorizontalContentAlignment = HorizontalAlignment.Left,
+        });
     }
 
     // ---------- Report ----------
