@@ -102,6 +102,9 @@ public sealed partial class MainWindow
         var bob = Animate(SplashBoatTilt, "Angle", -4, 4, 0.4);
         bob.AutoReverse = true;
         bob.RepeatBehavior = new RepeatBehavior(2);
+        var heave = Animate(SplashBoatShift, "Y", 7, -7, 0.5);
+        heave.AutoReverse = true;
+        heave.RepeatBehavior = new RepeatBehavior(1.25);
 
         // 1.3 - 2.4 s: the boat fades, the logo pops in, the name rises, a bar fills while the PC is checked.
         Animate(SplashScene, "Opacity", 1, 0, 0.3, 1.25);

@@ -55,12 +55,13 @@
                 </Canvas>
                 <Canvas Width="600" Height="380" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Canvas.Clip>
-                    <RectangleGeometry Rect="0,0,600,380" />
+                    <RectangleGeometry Rect="-1500,-400,3600,1000" />
                 </Canvas.Clip>
                 <Grid Width="110" Height="110" Canvas.Top="56" RenderTransformOrigin="0.5,0.9">
                     <Grid.RenderTransform>
                         <TransformGroup>
                             <RotateTransform x:Name="SplashBoatTilt" />
+                            <ScaleTransform ScaleX="1.9" ScaleY="1.9" />
                             <TranslateTransform x:Name="SplashBoatShift" X="-260" />
                         </TransformGroup>
                     </Grid.RenderTransform>
