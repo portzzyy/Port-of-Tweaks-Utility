@@ -1622,6 +1622,21 @@
             "label": "Windows Camera Frame Server",
             "note": "Lets several apps share a webcam. Off may break webcam use in some apps."
           },
+          {"name": "WebClient", "label": "WebDAV Client", "note": "Lets Windows open files on WebDAV web folders. Not used by normal browsing or games."},
+          {"name": "SSDPSRV", "label": "SSDP Discovery", "note": "Finds UPnP devices on your network. Off can stop some games and routers opening ports automatically (NAT type can get stricter)."},
+          {"name": "upnphost", "label": "UPnP Device Host", "note": "Hosts UPnP devices on this PC. Not needed unless you share media or devices this way."},
+          {"name": "lltdsvc", "label": "Link-Layer Topology Discovery Mapper", "note": "Draws the Network Map. Not needed for internet or games."},
+          {"name": "TermService", "label": "Remote Desktop Services", "note": "Lets other PCs connect to this one with Remote Desktop. Off if you never use it."},
+          {"name": "SessionEnv", "label": "Remote Desktop Configuration", "note": "Settings for incoming Remote Desktop. Off with the Remote Desktop service above."},
+          {"name": "UmRdpService", "label": "Remote Desktop Services UserMode Port Redirector", "note": "Redirects printers and drives for Remote Desktop sessions."},
+          {"name": "RemoteAccess", "label": "Routing and Remote Access", "note": "Turns the PC into a router or VPN server. Not used on a normal PC."},
+          {"name": "WinRM", "label": "Windows Remote Management", "note": "Lets other PCs run management commands here. Not needed at home."},
+          {"name": "CscService", "label": "Offline Files", "note": "Keeps copies of network files for offline use. Only for work network shares."},
+          {"name": "fhsvc", "label": "File History Service", "note": "Backs up files with File History. Off if you use another backup."},
+          {"name": "SmsRouter", "label": "Microsoft Windows SMS Router Service", "note": "Routes text messages for cellular PCs. Not on most desktops."},
+          {"name": "MixedRealityOpenXRSvc", "label": "Windows Mixed Reality OpenXR Service", "note": "Only for Windows Mixed Reality headsets."},
+          {"name": "TapiSrv", "label": "Telephony", "note": "Old dial-up and phone-line support."},
+          {"name": "WFDSConMgrSvc", "label": "Wi-Fi Direct Services Connection Manager", "note": "Wi-Fi Direct (cast to screens and nearby devices). Off breaks Miracast and Wi-Fi Direct."},
           {"name": "TabletInputService", "label": "Touch Keyboard and Handwriting Panel", "note": "Powers the on-screen keyboard, touch typing and pen handwriting. Leave it on if you use a touchscreen or pen."}
         ]
       },
