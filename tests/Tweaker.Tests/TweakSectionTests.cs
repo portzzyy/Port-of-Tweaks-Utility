@@ -23,7 +23,7 @@ public class TweakSectionTests
     public void Open_targets_are_only_the_kinds_the_window_launches()
     {
         foreach (var t in Catalog.Applicable.Where(t => t.Open.Length > 0))
-            Assert.True(t.Open.StartsWith("ms-settings:") || t.Open.EndsWith(".cpl") || t.Open is "devmgmt.msc" or "services.msc" or "control.exe folders"
+            Assert.True(t.Open.StartsWith("ms-settings:") || t.Open.EndsWith(".cpl") || t.Open is "devmgmt.msc" or "services.msc" or "control.exe folders" or "windowsdefender://threatsettings"
                         || t.Open.StartsWith("regedit:HKEY_"), $"{t.Id}: '{t.Open}'");
     }
 

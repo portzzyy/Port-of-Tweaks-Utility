@@ -1,0 +1,160 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Tweaker.Core.Tweaks;
+
+namespace Tweaker.WinUI;
+
+/// <summary>Tweak pages sorted into topics, so everything about one thing (mouse, taskbar, search...) sits under one heading.</summary>
+public sealed partial class MainWindow
+{
+    /// <summary>Topics the user opened, kept across redraws so applying a tweak doesn't close the section it is in.</summary>
+    private readonly HashSet<string> _openTopics = [];
+    private string _scrollPage = "";
+
+    /// <summary>First match wins. The words are looked for in the tweak's id.</summary>
+    private static readonly (string Topic, string[] Words)[] WindowsTopics =
+    [
+        ("Updates and security", ["update.", "security."]),
+        ("Gaming and capture", ["game-mode", "gamebar", "recording", "capture-", "game-dvr"]),
+        ("Mouse and keyboard", ["mouse", "keys-shortcut", "typing", "touch-keyboard"]),
+        ("Accessibility", ["narrator", "magnifier"]),
+        ("File Explorer", ["explorer", "show-file", "show-hidden"]),
+        ("Search", ["search"]),
+        ("Taskbar and Start", ["taskbar", "start-no", "chat-icon", "task-view", "copilot-button", "ink-workspace"]),
+        ("Notifications", ["notifications"]),
+        ("App permissions", ["privacy."]),
+        ("Looks and speed of the desktop", ["dark-mode", "transparency", "visual-effects", "background-solid", "menu-delay", "shake", "end-task"]),
+    ];
+
+    private static readonly (string Topic, string[] Words)[] PrivacyTopics =
+    [
+        ("AI features", ["copilot", "recall"]),
+        ("Ads and suggestions", ["advertising", "suggestions", "spotlight", "consumer-features", "tailored", "feedback"]),
+        ("Typing and speech", ["inking", "typing", "handwriting", "speech"]),
+        ("Data sent to Microsoft", ["telemetry", "ceip", "error-reporting"]),
+        ("History, sync and location", []),
+    ];
+
+    private static readonly (string Topic, string[] Words)[] PowerTopics =
+    [
+        ("Power plans", ["balanced", "port-plan"]),
+        ("Processor", ["processor", "perf-check", "power-throttling", "profile-event"]),
+        ("Devices and drives", ["usb", "pcie", "wifi", "disk"]),
+        ("Sleep and startup", []),
+    ];
+
+    private static string Topic(TweakDefinition t)
+    {
+        var table = t.Section switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => null };
+        if (table is not null)
+            foreach (var (topic, words) in table)
+                if (words.Length == 0 || words.Any(w => t.Id.Contains(w, StringComparison.OrdinalIgnoreCase))) return topic;
+        return t.Category switch
+        {
+            "Network" => "Network adapter and protocols",
+            "TCP/IP" => "Internet connection (TCP/IP)",
+            "Repair" => "Fix connection problems",
+            "Windows Settings" or "Control Panel" or "System" => "Other Windows settings",
+            "" => "Other",
+            var category => category,
+        };
+    }
+
+    /// <summary>One heading per topic. Inside: what you can change first, then what is already set or not for this PC.</summary>
+    private void AddTopics(IReadOnlyList<TweakRow> rows, Func<TweakRow, bool> actionable)
+    {
+        var table = Page switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => [] };
+        var order = table.Select(x => x.Topic).ToList();
+        var groups = rows.GroupBy(r => Topic(r.Definition))
+            .OrderBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
+            .ToList();
+        var sections = new List<Expander>();
+
+        foreach (var group in groups)
+        {
+            var key = $"{Page}/{group.Key}";
+            var panel = new StackPanel { Spacing = 4 };
+            foreach (var row in group.Where(actionable)) panel.Children.Add(TweakCard(row));
+            var rest = group.Where(r => !actionable(r)).ToList();
+            if (rest.Count > 0)
+            {
+                panel.Children.Add(Line($"Nothing to change ({rest.Count}): already set, or not for this PC", "BodyTextBlockStyle"));
+                foreach (var row in rest) panel.Children.Add(TweakCard(row));
+            }
+
+            var recommended = ViewingOther ? 0 : group.Count(r => r.State == RowState.Recommended);
+            var applied = ViewingOther ? 0 : group.Count(r => r.State == RowState.Applied);
+            var counts = $"{group.Count()} tweak{(group.Count() == 1 ? "" : "s")}";
+            if (recommended > 0) counts += $" · {recommended} recommended";
+            if (applied > 0) counts += $" · {applied} changed";
+            var header = new StackPanel { Padding = new Thickness(0, 8, 0, 8) };
+            header.Children.Add(Line(group.Key, "BodyStrongTextBlockStyle"));
+            header.Children.Add(Line(counts));
+
+            var section = new Expander
+            {
+                Header = header,
+                Content = panel,
+                Tag = key,
+                // A page with one topic, or a picked filter, has nothing to hide.
+                IsExpanded = groups.Count == 1 || _filter != "All" || _openTopics.Contains(key),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            };
+            section.Expanding += (_, _) => { if (Search.Text.Length == 0) _openTopics.Add(key); };
+            section.Collapsed += (_, _) => { if (Search.Text.Length == 0) _openTopics.Remove(key); };
+            sections.Add(section);
+        }
+
+        if (sections.Count > 1)
+            List.Items.Add(Row(
+                Btn("Open all", () => { foreach (var s in sections) { s.IsExpanded = true; _openTopics.Add((string)s.Tag); } return Task.CompletedTask; }),
+                Btn("Close all", () => { foreach (var s in sections) { s.IsExpanded = false; _openTopics.Remove((string)s.Tag); } return Task.CompletedTask; })));
+        foreach (var section in sections) List.Items.Add(section);
+    }
+
+    /// <summary>Searching opens the topics that have a match and hides the rest.</summary>
+    private void SearchTopics(string q)
+    {
+        foreach (var section in List.Items.OfType<Expander>())
+        {
+            if (section.Tag is not string key || section.Content is not StackPanel panel) continue;
+            var any = false;
+            foreach (var child in panel.Children.OfType<FrameworkElement>())
+            {
+                var match = q.Length == 0 || (child is Border { Tag: string s } && s.Contains(q, StringComparison.OrdinalIgnoreCase));
+                child.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+                any |= match;
+            }
+            section.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            if (q.Length > 0) section.IsExpanded = any;
+            else section.IsExpanded = _filter != "All" || _openTopics.Contains(key) || List.Items.OfType<Expander>().Count(e => e.Tag is string) == 1;
+        }
+    }
+
+    private ScrollViewer? ListScroller(DependencyObject from)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(from); i++)
+        {
+            var child = VisualTreeHelper.GetChild(from, i);
+            if (child is ScrollViewer found) return found;
+            if (ListScroller(child) is { } deeper) return deeper;
+        }
+        return null;
+    }
+
+    /// <summary>Redrawing the same page (after a switch or an undo) keeps you where you were.</summary>
+    private void KeepScroll()
+    {
+        var samePage = _scrollPage == Page;
+        _scrollPage = Page;
+        if (ListScroller(List) is not { } scroller) return;
+        var offset = samePage ? scroller.VerticalOffset : 0;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            scroller.UpdateLayout();
+            scroller.ChangeView(null, offset, null, true);
+        });
+    }
+}

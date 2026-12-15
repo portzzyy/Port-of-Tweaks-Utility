@@ -15,7 +15,7 @@
       "kind": "setting",
       "title": "Turn off mouse acceleration (Enhance pointer precision)",
       "category": "Control Panel",
-      "description": "With acceleration on, how far the pointer moves depends on how fast you move the mouse, which makes aim inconsistent. Off makes movement 1:1. Games using raw input ignore this, but menus, launchers and non-raw-input games don't.",
+      "description": "Windows can move the pointer further when you move the mouse faster, which makes aiming inconsistent. This turns that off, so the same hand movement always moves the same distance. Games that read the mouse directly ignore this setting; menus and some older games don't.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "mouse.acceleration", "args": {},
@@ -34,7 +34,7 @@
       "kind": "setting",
       "title": "Set pointer speed to the 1:1 notch (6 of 11)",
       "category": "Control Panel",
-      "description": "Windows' pointer speed slider has 11 notches. Notch 6 (value 10 of 20) moves the pointer exactly one pixel per mouse count; other notches scale movement and can skip pixels. Set sensitivity with mouse DPI or in-game instead.",
+      "description": "Sets the Windows pointer speed to its middle notch, where the pointer moves exactly as far as the mouse reports. Change your speed with the mouse's DPI or the in-game setting instead.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "mouse.speed", "args": { "speed": 10 },
@@ -56,7 +56,7 @@
       "recommend": false,
       "title": "AMD: power saving off and low latency values (Melody)",
       "category": "AMD driver (test only)",
-      "description": "A community set of 30 AMD driver values: turns off several GPU power-saving features and the driver overlay, and sets many internal latency values to 1. AMD does not document them. The card can run hotter and use more power when idle. One test on one PC (Alchemy, RX 5700 XT) saw mixed latency results.",
+      "description": "A community pack of 30 hidden AMD graphics settings that turns off power saving and the overlay. AMD does not explain them. Your card may run hotter and use more power while idle. One test on one PC showed mixed results.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -125,7 +125,7 @@
       "recommend": false,
       "title": "AMD: pre-rendered frames 1",
       "category": "AMD driver (test only)",
-      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 1. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "description": "Lets the processor prepare 1 frame ahead of an AMD graphics card. Fewer frames usually means less input delay. This is a hidden AMD setting; one test on one PC liked 1 best. Turn on only one of these three at a time.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -166,7 +166,7 @@
       "recommend": false,
       "title": "AMD: pre-rendered frames 2",
       "category": "AMD driver (test only)",
-      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 2. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "description": "Lets the processor prepare 2 frames ahead of an AMD graphics card. Fewer frames usually means less input delay. This is a hidden AMD setting; one test on one PC liked 1 best. Turn on only one of these three at a time.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -207,7 +207,7 @@
       "recommend": false,
       "title": "AMD: pre-rendered frames 3",
       "category": "AMD driver (test only)",
-      "description": "Sets how many frames the processor may prepare ahead of an AMD card (Direct3D flip queue) to 3. AMD does not document these values. One test on one PC (Alchemy, RX 5700 XT) preferred 1. Turn on only one of these at a time.",
+      "description": "Lets the processor prepare 3 frames ahead of an AMD graphics card. Fewer frames usually means less input delay. This is a hidden AMD setting; one test on one PC liked 1 best. Turn on only one of these three at a time.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -248,7 +248,7 @@
       "recommend": false,
       "title": "Turn off GPU preemption (test only)",
       "category": "Graphics scheduler",
-      "description": "Stops Windows interrupting a running graphics job to run a more urgent one. Warning: this is a driver debugging setting. It can cause stutter or glitches on the desktop, and a long graphics job can freeze the display until Windows resets the driver. One published test on one PC (Alchemy, Fortnite and CS2) saw a slight FPS gain in some measures, a loss in others, and latency no better.",
+      "description": "Stops Windows pausing one graphics task to run a more urgent one. This is meant for driver developers: it can cause stutter or glitches, and a long task can freeze the screen until Windows restarts the graphics driver. One test showed no clear benefit.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -286,7 +286,7 @@
       "kind": "setting",
       "title": "Run this monitor at its highest refresh rate",
       "category": "All GPUs",
-      "description": "Windows often leaves new monitors at 60 Hz. Running at the monitor's maximum refresh rate shows more frames and lowers display latency.",
+      "description": "Sets your screen to the highest refresh rate it supports. Windows often leaves new monitors at 60 Hz; a higher rate looks smoother and feels more responsive.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["display.below_max_refresh"], "blocked_when": [],
       "target": "display", "provider": "display.refresh", "args": {},
@@ -305,7 +305,7 @@
       "kind": "setting",
       "title": "Use the Balanced power plan (AMD dual-CCD core parking)",
       "category": "Power",
-      "description": "On AMD processors with two CCDs that use game core parking (including dual-CCD X3D parts), AMD's driver steers games to the right CCD only on the Balanced plan. High or Ultimate Performance can stop that working. It also needs the latest AMD chipset driver, Game Mode on and an up-to-date Xbox Game Bar.",
+      "description": "For AMD processors made of two core groups (such as some X3D chips). AMD's driver can only send games to the faster group when Windows uses the Balanced power plan. You also need Game Mode, an up-to-date Game Bar and AMD's chipset driver.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["cpu.amd_multi_ccd", "power.high_or_ultimate"], "blocked_when": ["chassis.laptop"],
       "target": "none", "provider": "power.scheme", "args": { "scheme": "381b4222-f694-41f0-9685-ff5bb260df2e" },
@@ -323,7 +323,7 @@
       "kind": "setting",
       "title": "Turn on Game Mode",
       "category": "Windows Settings",
-      "description": "Game Mode lets Windows prioritise the foreground game and holds back things like Windows Update installs and notifications while you play. AMD's dual-CCD core parking also depends on it. It's on by default; this only fixes it if it was turned off.",
+      "description": "Game Mode tells Windows to put your game first and hold back update installs and pop-ups while you play. It is normally on already; this turns it back on if something switched it off.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "registry.dword",
@@ -343,7 +343,7 @@
       "recommend": false,
       "title": "Hardware-accelerated GPU scheduling (before/after test)",
       "category": "All GPUs",
-      "description": "Lets the GPU schedule its own work. Benchmarks show results vary by game, GPU and driver: often no change, sometimes slightly better or worse. NVIDIA DLSS Frame Generation requires it. Turn it on only to test, and keep it only if your own before/after numbers improve.",
+      "description": "Lets the graphics card manage its own queue of work. Some games run slightly better, some slightly worse, many the same. NVIDIA's frame generation needs it on. Keep it only if your own measurements improve.",
       "evidence": "measurable", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "registry.dword",
@@ -364,7 +364,7 @@
       "recommend": false,
       "title": "Turn off Energy-Efficient Ethernet",
       "category": "Network",
-      "description": "Energy-Efficient Ethernet (IEEE 802.3az) lets the link nap between packets to save power. On some adapter/switch combinations that causes link drops or latency spikes. Only worth changing if you see drops or spikes on a wired connection.",
+      "description": "Stops your wired network connection taking tiny naps to save power. Only try this if you see the connection drop or lag spike on a cable.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "adapter", "provider": "net.advanced", "args": { "keyword": "*EEE", "value": "0" },
@@ -384,7 +384,7 @@
       "recommend": false,
       "title": "Stop from starting with Windows",
       "category": "Startup",
-      "description": "Disables a startup app the same way Task Manager does. The entry itself is kept, never deleted, so it can be turned back on. Fewer background apps can help 1% lows on CPU-limited PCs; most apps make no measurable difference, so only turn off ones you don't need.",
+      "description": "Stops an app opening by itself when you sign in, the same way Task Manager does. Nothing is deleted, so you can switch it back on.",
       "evidence": "measurable", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "startup", "provider": "startup.approved", "args": {},
@@ -423,7 +423,7 @@
       "recommend": false,
       "title": "Turn off USB selective suspend",
       "category": "Power",
-      "description": "Stops Windows putting idle USB devices to sleep. Try it if your mouse, headset or controller drops out or lags for a moment after being idle. Plugged-in setting of the current power plan.",
+      "description": "Stops Windows putting unused USB devices to sleep. Try it if your mouse, headset or controller cuts out or lags after sitting still.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -464,7 +464,7 @@
       "recommend": false,
       "title": "PCI Express Link State Power Management: Off",
       "category": "Power",
-      "description": "Keeps PCIe devices (graphics card, NVMe drive, network card) from dropping into low-power link states that take time to wake from. High performance already sets this; Balanced doesn't. Plugged-in setting of the current power plan.",
+      "description": "Stops the graphics card, fast drive and network card dropping into a low-power state that takes a moment to wake from. Applies while plugged in.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -506,7 +506,7 @@
       "recommend": false,
       "title": "Turn off Fast Startup",
       "category": "Power",
-      "description": "With Fast Startup on, Shut down is really a partial hibernate, so drivers and Windows never fully restart. Turning it off makes Shut down a clean start, which helps when drivers act up after a power-off. Restart already does a full start either way.",
+      "description": "With Fast Startup on, Shut down only half shuts down your PC. This makes Shut down fully restart Windows and drivers next time, which helps when something misbehaves after power-off.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -547,7 +547,7 @@
       "recommend": false,
       "title": "Turn off Interrupt Moderation",
       "category": "Network",
-      "description": "The network card normally waits to batch several packets into one interrupt. Off = each packet is handled as it arrives, trading some CPU for lower network latency. Worth a before/after ping test; on most PCs the difference is well under a millisecond.",
+      "description": "Your network card normally collects a few pieces of data before telling the processor. This makes it report each one right away: a tiny bit less network delay for a little more processor use. Most PCs see under a millisecond of difference.",
       "evidence": "measurable",
       "risk": 0,
       "applies_when": [
@@ -581,7 +581,7 @@
       "recommend": false,
       "title": "Turn off background recording (Record what happened)",
       "category": "Windows Settings",
-      "description": "Game Bar can keep recording the last few minutes of gameplay in the background. Windows warns this can affect game performance. Off by default on most PCs.",
+      "description": "Stops Game Bar secretly keeping the last few minutes of your gameplay recorded, which can lower performance. It is already off on most PCs.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -621,7 +621,7 @@
       "recommend": false,
       "title": "Reset to Windows default",
       "category": "Kernel & scheduler",
-      "description": "Tweak packs change these scheduler, multimedia and kernel values. None has published frame-time evidence, so the app doesn't set them; it only checks each one against the Windows default and can put the default back.",
+      "description": "Tweak packs often change these hidden processor-scheduling settings. Nothing shows the changes help, so the app only checks them and can put the normal Windows value back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -638,7 +638,7 @@
             "name": "Win32PrioritySeparation",
             "default": 2,
             "label": "Win32PrioritySeparation",
-            "note": "Foreground priority boost and quantum."
+            "note": "Decides how much extra processor time goes to the app you are using."
           },
           {
             "hive": "HKLM",
@@ -646,7 +646,7 @@
             "name": "Start",
             "default": 2,
             "label": "MMCSS service start",
-            "note": "2 = automatic. Disabled (4) removes audio glitch protection."
+            "note": "The service that gives audio and video priority. 2 means automatic; disabling it (4) can cause crackling."
           },
           {
             "hive": "HKLM",
@@ -654,7 +654,7 @@
             "name": "DistributeTimers",
             "default": null,
             "label": "DistributeTimers",
-            "note": "Not present on a clean install."
+            "note": "Added by tweak packs to spread timers across processor cores. Microsoft does not document it."
           },
           {
             "hive": "HKLM",
@@ -662,7 +662,7 @@
             "name": "ThreadDpcEnable",
             "default": null,
             "label": "ThreadDpcEnable",
-            "note": "Not present on a clean install."
+            "note": "Lets drivers run some background work at a lower priority. Windows has this on by default."
           },
           {
             "hive": "HKLM",
@@ -670,7 +670,7 @@
             "name": "InterruptSteeringDisabled",
             "default": null,
             "label": "InterruptSteeringDisabled",
-            "note": "Not present on a clean install."
+            "note": "Stops Windows from moving device interrupts between processor cores."
           },
           {
             "hive": "HKLM",
@@ -678,7 +678,7 @@
             "name": "DpcTimeout",
             "default": null,
             "label": "DpcTimeout",
-            "note": "Not present on a clean install."
+            "note": "How long a single piece of driver background work may run before Windows treats it as stuck."
           },
           {
             "hive": "HKLM",
@@ -686,7 +686,7 @@
             "name": "DpcWatchdogPeriod",
             "default": null,
             "label": "DpcWatchdogPeriod",
-            "note": "Zero turns off the stuck-driver watchdog."
+            "note": "How long drivers may hold up the processor before Windows steps in. Zero turns that safety check off."
           },
           {
             "hive": "HKLM",
@@ -694,7 +694,7 @@
             "name": "IdealDpcRate",
             "default": null,
             "label": "IdealDpcRate",
-            "note": "Not present on a clean install."
+            "note": "Changes how eagerly Windows runs queued driver background work."
           },
           {
             "hive": "HKLM",
@@ -702,7 +702,7 @@
             "name": "SerializeTimerExpiration",
             "default": null,
             "label": "SerializeTimerExpiration",
-            "note": "Not present on a clean install."
+            "note": "Decides whether one processor core handles expiring timers for all of them."
           },
           {
             "hive": "HKLM",
@@ -710,7 +710,7 @@
             "name": "GlobalTimerResolutionRequests",
             "default": null,
             "label": "GlobalTimerResolutionRequests",
-            "note": "Not present on a clean install. Measured as no effect on CS2 frame times."
+            "note": "Makes one app's high-precision timer request apply to the whole PC, as older Windows did. It showed no effect on CS2 frame times when measured."
           },
           {
             "hive": "HKLM",
@@ -718,7 +718,7 @@
             "name": "TIMER_RESOLUTION",
             "default": null,
             "label": "TIMER_RESOLUTION (environment)",
-            "note": "Leftover from 'Max Pending Interrupts' packs. Windows doesn't read it."
+            "note": "A setting some tweak packs add. Windows never reads it, so it does nothing."
           }
         ]
       },
@@ -744,7 +744,7 @@
       "recommend": false,
       "title": "Turn off Windows Copilot",
       "category": "Privacy",
-      "description": "Turns off the Copilot sidebar through its Group Policy. On newer Windows 11 builds Copilot is a separate app; uninstall that from the Store apps page.",
+      "description": "Turns off the Copilot side panel. On newer Windows 11, Copilot is a separate app: remove it on the Store apps page.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -783,7 +783,7 @@
       "recommend": false,
       "title": "Turn off Recall snapshots",
       "category": "Privacy",
-      "description": "Stops Windows saving snapshots of your screen for Recall (Copilot+ PCs). Does nothing on PCs without Recall.",
+      "description": "Stops Windows taking snapshots of your screen for the Recall feature. Does nothing on PCs that don't have Recall.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1020,7 +1020,7 @@
       "recommend": false,
       "title": "SystemResponsiveness = 10",
       "category": "Scheduler",
-      "description": "Microsoft: 'determines the percentage of CPU resources that should be guaranteed to low-priority tasks' while MMCSS-registered multimedia threads run. 10 is the lowest value Windows honours: 'Values below 10 and above 100 are clamped to 20', so the popular 0 does nothing. Microsoft makes no gaming claim; test it with a before/after capture.",
+      "description": "Windows keeps part of the processor back for background work while media plays. This lowers that share to 10%, the lowest Windows accepts. No gaming gain is promised, so measure before and after.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1059,7 +1059,7 @@
       "recommend": false,
       "title": "Disable dynamic timer tick (bcdedit)",
       "category": "Timers",
-      "description": "Makes the system timer tick at a fixed rate instead of pausing when idle. Microsoft's bcdedit documentation: 'Enables and disables dynamic timer tick feature' and 'This option should only be used for debugging.' Raises idle power use; no published frame-time gain.",
+      "description": "Keeps the Windows system clock ticking steadily even when the PC is idle. Microsoft says this option is only for troubleshooting. Uses more power and no frame-rate gain has been shown.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1105,7 +1105,7 @@
       "title": "MSI mode",
       "provider": "irq.msi",
       "args": {},
-      "description": "Switches a PCI device between message-signaled interrupts (MSI) and line-based interrupts. Takes effect after a restart.",
+      "description": "Changes how a device gets the processor's attention: a modern message method or the older shared wire. Needs a restart.",
       "where": "Registry: Enum\\<device>\\Device Parameters\\Interrupt Management\\MessageSignaledInterruptProperties > MSISupported",
       "read": "MSISupported under the device's Interrupt Management key",
       "apply": "Set MSISupported (administrator)",
@@ -1136,7 +1136,7 @@
       "title": "Interrupt priority",
       "provider": "irq.priority",
       "args": {},
-      "description": "Sets the device's interrupt priority (Low, Normal, High). Takes effect after a restart.",
+      "description": "Sets how urgently the processor answers this device (Low, Normal or High). Needs a restart.",
       "where": "Registry: Enum\\<device>\\Device Parameters\\Interrupt Management\\Affinity Policy > DevicePriority",
       "read": "DevicePriority under Affinity Policy",
       "apply": "Set DevicePriority (administrator)",
@@ -1165,7 +1165,7 @@
       "title": "Interrupt CPU affinity",
       "provider": "irq.affinity",
       "args": {},
-      "description": "Picks which CPU core handles the device's interrupts (DevicePolicy = IrqPolicySpecifiedProcessors with an AssignmentSetOverride mask). Takes effect after a restart.",
+      "description": "Chooses which processor core answers this device. Needs a restart.",
       "where": "Registry: Enum\\<device>\\Device Parameters\\Interrupt Management\\Affinity Policy > DevicePolicy, AssignmentSetOverride",
       "read": "DevicePolicy and AssignmentSetOverride under Affinity Policy",
       "apply": "Set both values (administrator)",
@@ -1196,7 +1196,7 @@
       "title": "Turn device off",
       "provider": "device.enabled",
       "args": {},
-      "description": "Turns a device off in Device Manager, like right-click > Disable device. Boot storage, USB controllers, chipset, security processors and graphics are never offered.",
+      "description": "Turns a device off, the same as right-click > Disable in Device Manager. Parts your PC needs to start and run are never offered.",
       "where": "Device Manager > right-click the device > Disable device",
       "read": "Device status (problem code 22 = disabled)",
       "apply": "pnputil /disable-device or /enable-device (administrator)",
@@ -1294,7 +1294,7 @@
       "recommend": false,
       "title": "Turn off the Customer Experience Improvement Program",
       "category": "Privacy",
-      "description": "Stops the legacy usage-statistics program (CEIP) collecting how you use Windows.",
+      "description": "Stops the old Windows usage-statistics program collecting how you use your PC.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1450,7 +1450,7 @@
       "recommend": false,
       "title": "Disable service",
       "category": "Services",
-      "description": "Sets the service's startup type to Disabled. It stops running from the next restart. Each switch remembers the startup type it had, so switching it back restores exactly that.",
+      "description": "Stops this background service from starting, from the next restart. Switching it back restores exactly how it was.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1683,12 +1683,12 @@
       "id": "security.realtime-protection-off",
       "section": "windows",
       "where": "Windows Security > Virus & threat protection > Manage settings > Real-time protection",
-      "open": "ms-settings:windowsdefender",
+      "open": "windowsdefender://threatsettings",
       "kind": "setting",
       "recommend": false,
       "title": "Turn off Microsoft Defender real-time protection",
       "category": "Windows Update & Security",
-      "description": "Stops Defender scanning files as they're opened. Microsoft turns real-time protection back on automatically after a while. Windows only allows this when Tamper Protection is off (Windows Security > Virus & threat protection > Manage settings).",
+      "description": "Stops Windows Defender checking files as you open them, so your PC is less protected. Windows turns it back on by itself after a while, and only allows this when Tamper Protection is off.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1722,7 +1722,7 @@
       "recommend": false,
       "title": "Power management mode: Prefer maximum performance",
       "category": "NVIDIA",
-      "description": "Stops the GPU dropping to lower clocks between frames, which can cause frame-time spikes in light or CPU-bound games. The GPU runs hotter and uses more power at idle.",
+      "description": "Keeps an NVIDIA graphics card at full speed instead of slowing down between frames, which can prevent stutter. It runs hotter and uses more power.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1765,7 +1765,7 @@
       "recommend": false,
       "title": "Low Latency Mode: On (1 pre-rendered frame)",
       "category": "NVIDIA",
-      "description": "Limits the CPU to queuing one frame ahead of the GPU, cutting input lag when the GPU is the bottleneck. Games with NVIDIA Reflex ignore it and do better on their own.",
+      "description": "Stops the processor getting far ahead of the graphics card, so your clicks show up sooner. Games with NVIDIA Reflex already do this better.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1803,7 +1803,7 @@
       "recommend": false,
       "title": "Shader cache: On",
       "category": "NVIDIA",
-      "description": "Keeps compiled shaders on disk so games don't recompile them every launch, which prevents stutter. On by default; this only fixes it if something turned it off.",
+      "description": "Saves prepared graphics files so games don't rebuild them every time, which prevents stutter. It is normally on; this turns it back on.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1841,7 +1841,7 @@
       "recommend": false,
       "title": "Texture filtering quality: High performance",
       "category": "NVIDIA",
-      "description": "Trades a little texture sharpness at angles for a small FPS gain. Most visible on low-end GPUs; on a fast card the difference is usually within run-to-run variance.",
+      "description": "Makes textures seen at an angle very slightly less sharp in return for a few more frames. Mostly noticeable on slower cards.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -1881,7 +1881,7 @@
       "recommend": false,
       "title": "G-SYNC for windowed and full screen",
       "category": "NVIDIA",
-      "description": "Lets G-SYNC work in borderless/windowed games, not just exclusive full screen. Needs a G-SYNC or G-SYNC Compatible monitor with G-SYNC turned on.",
+      "description": "Lets G-SYNC smooth out games running in a window, not only full screen. Needs a G-SYNC monitor with G-SYNC turned on.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2005,7 +2005,7 @@
       "target": "netprop",
       "provider": "net.property",
       "args": {},
-      "description": "Any option on a network adapter's Advanced tab, set to one of the values its driver allows.",
+      "description": "One option from your network card's Advanced settings. Only choices the card's driver supports are offered.",
       "where": "Device Manager > Network adapters > adapter > Properties > Advanced",
       "open": "devmgmt.msc",
       "read": "Get-NetAdapterAdvancedProperty",
@@ -2036,7 +2036,7 @@
       "target": "netdns",
       "provider": "net.dns",
       "args": {},
-      "description": "Which DNS servers the adapter uses to look up site names. Changes how fast sites start loading, not your in-game ping.",
+      "description": "Chooses the service that turns website names into addresses. It can make sites start loading faster; it does not change your in-game ping.",
       "where": "Settings > Network & internet > adapter > DNS server assignment",
       "open": "ms-settings:network-advancedsettings",
       "read": "The adapter's NameServer setting (empty = automatic)",
@@ -2056,7 +2056,7 @@
       "recommend": true,
       "title": "Receive Window Auto-Tuning: Normal",
       "category": "TCP/IP",
-      "description": "Lets Windows grow the TCP receive window so downloads and game updates use your full bandwidth. Some 'network optimizers' turn it off, which slows downloads; this puts it back to Windows' default.",
+      "description": "Lets Windows use your full download speed. Some 'optimizers' turn this off and slow downloads; this puts the normal setting back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2088,7 +2088,7 @@
       "recommend": true,
       "title": "Receive Side Scaling: Enabled",
       "category": "TCP/IP",
-      "description": "Spreads incoming network work across CPU cores instead of one, so a busy core doesn't hold up packets. On by default; this fixes it if something turned it off.",
+      "description": "Shares network work between processor cores so one busy core doesn't hold everything up. Normally on; this turns it back on.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2120,7 +2120,7 @@
       "recommend": false,
       "title": "Flush DNS cache",
       "category": "Repair",
-      "description": "Clears Windows' list of looked-up site addresses. Fixes sites or game servers that moved and won't load. Runs ipconfig /flushdns.",
+      "description": "Makes Windows forget the website addresses it remembered. Helps when a site or game server moved and won't load.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2149,7 +2149,7 @@
       "recommend": false,
       "title": "Renew IP address",
       "category": "Repair",
-      "description": "Asks your router for a fresh IP address, then flushes DNS. Fixes 'no internet' after the router restarted. The connection drops for a few seconds. Runs ipconfig /release, /renew and /flushdns.",
+      "description": "Asks your router for a new local address. Helps with 'no internet' after the router restarted. Your connection drops for a few seconds.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2178,7 +2178,7 @@
       "recommend": false,
       "title": "Reset network stack (Winsock + TCP/IP)",
       "category": "Repair",
-      "description": "The classic command-prompt network fix: netsh winsock reset, netsh int ip reset, ipconfig /release, /renew and /flushdns. Clears broken settings left by VPNs, proxies or 'optimizers'. Static IP and DNS settings are reset to automatic.",
+      "description": "Resets Windows networking to a clean state, clearing leftovers from VPNs or optimizers. A fixed IP or DNS you set by hand goes back to automatic.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2207,7 +2207,7 @@
       "recommend": false,
       "title": "ECN (Explicit Congestion Notification)",
       "category": "TCP/IP",
-      "description": "Switch on to turn ECN on, switch off to turn it off. ECN lets routers that support it signal congestion before dropping packets. Windows usually has it off; it helps only with ECN-aware routers, and some routers, VPNs or games have trouble with it. TCP only.",
+      "description": "Lets supporting routers warn your PC that the line is getting busy before data is lost. Some routers, VPNs and games don't cope with it.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2240,7 +2240,7 @@
       "recommend": false,
       "title": "Receive Segment Coalescing: Disabled",
       "category": "TCP/IP",
-      "description": "RSC merges incoming packets into bigger ones to save CPU. Turning it off hands each packet to Windows as it arrives. Worth a before/after test if you see latency spikes; on most PCs there's no measurable difference.",
+      "description": "Windows can bundle incoming data to save processor work. This passes each piece on immediately. Only worth testing if you see lag spikes.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2272,7 +2272,7 @@
       "recommend": false,
       "title": "TCP congestion control: BBR2",
       "category": "TCP/IP",
-      "description": "Windows 11 can use Google's BBR2 instead of CUBIC to decide how fast TCP sends. It can raise download speed on lossy or long connections. It doesn't change game ping (games use UDP). Some Windows 11 builds had loopback slowdowns with BBR2, so test.",
+      "description": "Uses a newer method to decide how fast to send data. It can speed up transfers on long or unreliable connections. It does not change game ping, and some Windows versions had problems with it.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2306,7 +2306,7 @@
       "recommend": false,
       "title": "Turn off Nagle and delayed ACK (TcpAckFrequency / TCPNoDelay)",
       "category": "TCP/IP",
-      "description": "Makes Windows send small TCP packets immediately and acknowledge every packet. Only affects games that use TCP (some MMOs and older games); most shooters use UDP and see no change. Microsoft says not to change it without testing.",
+      "description": "Sends small pieces of data immediately instead of grouping them. Only affects a few older and online-role-playing games; most shooters see no difference.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2337,7 +2337,7 @@
       "recommend": false,
       "title": "Turn off LLMNR (multicast name resolution)",
       "category": "Network",
-      "description": "Stops Windows asking every device on the local network for names DNS couldn't find. Reduces broadcast chatter and a known way attackers on the same network capture logins. Turn it back on if you rely on reaching home devices by name without a DNS server.",
+      "description": "Stops your PC asking every nearby device to find a name, a trick attackers on the same network can abuse. Turn it back on if you can no longer reach home devices by name.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2376,7 +2376,7 @@
       "recommend": false,
       "title": "Clear ARP cache",
       "category": "Repair",
-      "description": "Forgets which hardware address belongs to each local IP. Fixes a device or router that changed and can't be reached. Runs netsh interface ip delete arpcache.",
+      "description": "Makes your PC look up the devices on your home network again. Helps when your router or another device was replaced and can't be reached.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2405,7 +2405,7 @@
       "recommend": false,
       "title": "Latency test (router and internet)",
       "category": "Tools",
-      "description": "Pings your router and 1.1.1.1 twenty times each and shows average, worst and jitter. Run it before and after a change to see if it helped. Changes nothing.",
+      "description": "Measures your ping to your router and to the internet, showing average, worst and how much it jumps. Changes nothing.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2434,7 +2434,7 @@
       "recommend": false,
       "title": "Wi-Fi report",
       "category": "Tools",
-      "description": "Makes Windows' own Wi-Fi report (disconnects, errors and signal over the last 3 days) and opens it. Runs netsh wlan show wlanreport. Changes nothing.",
+      "description": "Creates and opens Windows' own report of your Wi-Fi problems over the last 3 days. Changes nothing.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2810,7 +2810,7 @@
       "recommend": false,
       "title": "Variable refresh rate for windowed games",
       "category": "All GPUs",
-      "description": "Lets DirectX 11 games that don't support VRR on their own use G-SYNC / FreeSync in borderless and windowed mode. Needs a VRR monitor with VRR turned on.",
+      "description": "Lets older games in a window use G-SYNC or FreeSync to avoid tearing. Needs a monitor that supports it.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2846,7 +2846,7 @@
       "recommend": false,
       "title": "Vertical sync: On (for G-SYNC)",
       "category": "NVIDIA",
-      "description": "With G-SYNC, NVIDIA's own setup guide pairs it with V-Sync On in the driver and a frame cap a few FPS below refresh: no tearing, and V-Sync only acts if FPS hits the cap. Without G-SYNC this adds input lag, so leave it alone.",
+      "description": "For G-SYNC monitors only: turns V-Sync on in the driver, which NVIDIA recommends together with a frame limit just under your refresh rate. Without G-SYNC it adds input delay.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2885,7 +2885,7 @@
       "recommend": false,
       "title": "Vertical sync: Off (no G-SYNC)",
       "category": "NVIDIA",
-      "description": "Forces V-Sync off in every game for the lowest input lag on a monitor without G-SYNC / FreeSync. Expect screen tearing. Don't use both this and the G-SYNC switch above.",
+      "description": "Turns V-Sync off in every game for the least input delay. You may see the picture tear. Don't combine it with the G-SYNC option above.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -2924,7 +2924,7 @@
       "recommend": false,
       "title": "Stop the Mouse Keys shortcut (Left Alt + Left Shift + Num Lock)",
       "category": "Windows Settings",
-      "description": "That key combination turns on Mouse Keys, which moves the pointer with the number pad. Easy to hit by accident in games that bind Alt and Shift.",
+      "description": "Stops the keyboard shortcut (left Alt + left Shift + Num Lock) that makes the number pad move the pointer, so you can't trigger it by accident mid-game.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3215,7 +3215,7 @@
       "recommend": false,
       "title": "Visual effects: Adjust for best performance",
       "category": "Control Panel",
-      "description": "Turns off window animations, fade and slide effects, shadows, thumbnail previews and Aero Peek, the same as Performance Options > Visual Effects > Adjust for best performance. Windows feels snappier on older PCs; full-screen games are unaffected, so don't expect FPS. Sign out and back in to apply it everywhere.",
+      "description": "Turns off window animations, shadows and previews so Windows feels quicker on older PCs. No effect on full-screen games. Sign out and back in to see it everywhere.",
       "evidence": "measurable",
       "risk": 0,
       "applies_when": [
@@ -3246,7 +3246,7 @@
       "recommend": false,
       "title": "Faster menus (menu show delay 100 ms)",
       "category": "Windows Settings",
-      "description": "Submenus open after 100 ms instead of 400 ms. The delay is the documented SPI_SETMENUSHOWDELAY setting (default 400).",
+      "description": "Makes submenus open almost instantly instead of after a short pause.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3285,7 +3285,7 @@
       "recommend": false,
       "title": "Minimum processor state: 100%",
       "category": "Power",
-      "description": "Keeps the CPU at full clock speed instead of dropping to a lower P-state between loads. Removes ramp-up delay, so the first frames after idle are smoother. Raises idle power and heat.",
+      "description": "Keeps the processor at full speed all the time instead of slowing when quiet. Can smooth the first moments after a pause. Uses more power and runs warmer.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3405,7 +3405,7 @@
       "recommend": false,
       "title": "USB 3 Link Power Management: Off",
       "category": "Power",
-      "description": "Stops USB 3 ports putting their link into a low-power state, which can make a mouse or headset reconnect or lag after idle.",
+      "description": "Stops fast USB ports going into power saving, which can make a mouse or headset lag after sitting still.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3445,7 +3445,7 @@
       "recommend": false,
       "title": "Turn off Game DVR (background capture)",
       "category": "Gaming",
-      "description": "Disables the Game Bar capture engine through its policy and the per-user switch, so nothing records or buffers gameplay behind your game.",
+      "description": "Turns off Game Bar's recorder so nothing records your gameplay in the background.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3482,7 +3482,7 @@
       "recommend": false,
       "title": "Block Game DVR with the policy",
       "category": "Gaming",
-      "description": "Sets the AllowGameDVR policy to off for every user. Pair it with the switch above.",
+      "description": "Also blocks game recording for every user of this PC. Use together with the switch above.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3521,7 +3521,7 @@
       "recommend": false,
       "title": "Make sure TRIM is on",
       "category": "SSD",
-      "description": "TRIM tells the SSD which blocks are free so it keeps its speed over time. It's on by default; this fixes it if something turned it off.",
+      "description": "Keeps your SSD fast by telling it which space is free. Normally on; this turns it back on.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3561,7 +3561,7 @@
       "recommend": false,
       "title": "Stop creating short 8.3 file names",
       "category": "All drives",
-      "description": "NTFS makes a second DOS-style name for every file. Turning it off saves a little write work on folders with many files, helpful on hard drives. A few very old installers expect those names.",
+      "description": "Windows also gives every file an old-style short name. This stops that for new files, saving a little work, mostly on hard drives. Very old installers may need short names.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3604,7 +3604,7 @@
       "recommend": false,
       "title": "Stop recording the last-access time on files",
       "category": "Hard drive",
-      "description": "NTFS writes a time stamp to every file you read. Turning it off removes those writes, which helps hard drives most.",
+      "description": "Stops Windows noting the time every time a file is read, saving small writes to the drive. Helps hard drives most.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3642,7 +3642,7 @@
       "recommend": false,
       "title": "NTFS memory usage: High",
       "category": "All drives",
-      "description": "Lets NTFS keep more file-system data cached in memory (a larger paged pool). Helps drives with very many small files; needs plenty of RAM.",
+      "description": "Lets Windows keep more file information in memory. Helps with huge numbers of small files; needs plenty of RAM.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3678,7 +3678,7 @@
       "recommend": false,
       "title": "Threaded optimization: On",
       "category": "NVIDIA",
-      "description": "Lets the NVIDIA driver use several CPU threads for OpenGL work, which can raise FPS in OpenGL games. Applies to OpenGL only; DirectX and Vulkan games are unaffected.",
+      "description": "Lets the NVIDIA driver use more of the processor in games that use OpenGL. Other games are not affected.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -3793,7 +3793,7 @@
       "recommend": false,
       "title": "Turn off Windows Spotlight (lock-screen ads and tips)",
       "category": "Privacy",
-      "description": "Stops Spotlight pictures, fun facts and tips on the lock screen and in Settings.",
+      "description": "Turns off the changing lock screen pictures, fun facts and tips.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -4181,7 +4181,7 @@
       "recommend": false,
       "title": "Clear shader caches",
       "category": "All GPUs",
-      "description": "Deletes the DirectX and GPU driver shader caches. Only helps when stutter comes from a corrupt or outdated cache, typically after a driver update. Games recompile shaders on first launch, so expect a little stutter the first time.",
+      "description": "Deletes saved graphics files. Only helps if games stutter after a driver update. The first launch of each game may stutter while they are rebuilt.",
       "evidence": "measurable", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "cache.shader", "args": {},
@@ -4201,7 +4201,7 @@
       "recommend": false,
       "title": "Optimizations for windowed games",
       "category": "All GPUs",
-      "description": "Makes older DirectX 10/11 games running in a window or borderless use the modern flip presentation model, which lowers latency and lets VRR and Auto HDR work in windowed mode. Same switch as Settings > Display > Graphics.",
+      "description": "Helps older games in a window run with less delay, and lets G-SYNC, FreeSync and Auto HDR work there.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["windows11"], "blocked_when": [],
       "target": "none", "provider": "registry.kvstring",
@@ -4222,7 +4222,7 @@
       "recommend": false,
       "title": "Turn off Multiplane Overlay (only if you see flicker)",
       "category": "All GPUs",
-      "description": "Multiplane Overlay lets the GPU show some windows without the desktop compositor. On some driver and multi-monitor setups it causes flicker or stutter in browsers and windowed apps. NVIDIA's documented fix is turning it off. Leave it on otherwise.",
+      "description": "Turns off a display shortcut that causes flickering or stuttering in browsers on some PCs. Leave it alone if you don't see that.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "registry.dword",
@@ -4243,7 +4243,7 @@
       "recommend": false,
       "title": "Stop uploading Windows updates to other PCs",
       "category": "Network",
-      "description": "Delivery Optimization can share update files with other PCs, using your upload bandwidth in the background. Turning sharing off means updates download only from Microsoft, so nothing uploads while you play.",
+      "description": "Stops your PC uploading Windows update files to other people's PCs, which can use your bandwidth while you play.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "none", "provider": "registry.dword",
@@ -4487,7 +4487,7 @@
       "recommend": false,
       "title": "Remove preinstalled app",
       "category": "Debloat",
-      "description": "Removes a preinstalled app for your account only. Its files stay on the PC, so undo brings it back. Store, Xbox/Game Bar, Windows Security, Calculator, Photos and Terminal are never offered.",
+      "description": "Removes a built-in app for your account only. You can bring it back. Important apps are never offered.",
       "evidence": "documented", "risk": 0,
       "applies_when": ["always"], "blocked_when": [],
       "target": "appx", "provider": "appx.package", "args": {},
@@ -5256,7 +5256,7 @@
       "recommend": false,
       "title": "Turn off SMB version 1",
       "category": "Network",
-      "description": "SMB1 is the old file-sharing protocol Microsoft tells everyone to retire. Turning it off removes an attack surface and has no effect on speed unless you use very old NAS devices.",
+      "description": "Turns off a very old, unsafe way of sharing files. Only very old network drives still need it.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5297,7 +5297,7 @@
       "recommend": false,
       "title": "Allow Task Manager",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks Task Manager. Malware and old tweak packs set these; if Task Manager is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks Task Manager if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5336,7 +5336,7 @@
       "recommend": false,
       "title": "Allow Command Prompt",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks Command Prompt. Malware and old tweak packs set these; if Command Prompt is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks Command Prompt if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5375,7 +5375,7 @@
       "recommend": false,
       "title": "Allow Registry Editor",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks Registry Editor. Malware and old tweak packs set these; if Registry Editor is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks Registry Editor if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5414,7 +5414,7 @@
       "recommend": false,
       "title": "Allow Control Panel and Settings",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks Control Panel and Settings. Malware and old tweak packs set these; if Control Panel and Settings is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks Control Panel and Settings if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5453,7 +5453,7 @@
       "recommend": false,
       "title": "Allow Folder Options",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks Folder Options. Malware and old tweak packs set these; if Folder Options is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks Folder Options if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5492,7 +5492,7 @@
       "recommend": false,
       "title": "Allow the Run dialog (Win+R)",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks the Run dialog (Win+R). Malware and old tweak packs set these; if the Run dialog (Win+R) is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks the Run box (Win+R) if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5531,7 +5531,7 @@
       "recommend": false,
       "title": "Allow the right-click menu",
       "category": "Restore access",
-      "description": "Repairs a policy that blocks the right-click menu. Malware and old tweak packs set these; if the right-click menu is blocked, set this to Allowed. It writes 0 to the policy value, and undo restores what was there.",
+      "description": "Unblocks the right-click menu if malware or an old tweak pack blocked it. Choose Allowed if it won't open. You can switch back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5570,7 +5570,7 @@
       "recommend": false,
       "title": "Mouse input process (csrss.exe) at High priority",
       "category": "Mouse",
-      "description": "csrss.exe is the Windows process that handles raw mouse and keyboard input. This starts it at High CPU priority (value 3) using the Image File Execution Options PerfOptions key, which some players find makes mouse movement feel smoother. There is no published benchmark, so it's a try-it switch. Never use Realtime (4): it can freeze the PC. Takes effect after a restart.",
+      "description": "Gives the Windows process that handles mouse and keyboard input a higher priority. Some players say the mouse feels smoother; no test proves it. Needs a restart.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -5849,7 +5849,7 @@
       "recommend": false,
       "title": "Keep the kernel and drivers in RAM",
       "category": "Kernel & scheduler",
-      "description": "Stops Windows paging kernel and driver code out to the page file, so it stays in memory. Only worth it with plenty of RAM (16 GB or more); on small-memory PCs it leaves less for games.",
+      "description": "Keeps core Windows and driver files in memory instead of letting them move to the disk. Only worth it with 16 GB of RAM or more.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -5890,7 +5890,7 @@
       "recommend": false,
       "title": "Stop Windows Update putting Edge back",
       "category": "Browsers",
-      "description": "After you remove Edge, this stops Windows Update from automatically delivering it again, using the value from Microsoft's Edge Blocker Toolkit. It does not stop you or another installer from adding Edge, and a future Windows update or upgrade may still bring it back.",
+      "description": "After you remove Edge, asks Windows Update not to put it back. A big Windows upgrade may still bring it back.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -5929,7 +5929,7 @@
       "recommend": false,
       "title": "Stop Edge starting with Windows (Startup boost)",
       "category": "Browsers",
-      "description": "Edge preloads itself at sign-in so it opens faster, using memory and CPU in the background. This turns that off.",
+      "description": "Stops Edge loading in the background at sign-in, which frees memory.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6167,7 +6167,7 @@
       "recommend": false,
       "title": "Turn off notifications from apps and senders",
       "category": "Windows Settings",
-      "description": "Master switch for toast notifications, the same as Settings > System > Notifications.",
+      "description": "Turns off all pop-up notifications.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6713,7 +6713,7 @@
       "recommend": false,
       "title": "Block app access to screenshots and screen recording",
       "category": "Windows Settings",
-      "description": "Stops apps capturing the screen programmatically.",
+      "description": "Stops apps taking pictures of your screen on their own.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6752,7 +6752,7 @@
       "recommend": false,
       "title": "Block apps turning off screenshot borders",
       "category": "Windows Settings",
-      "description": "Stops apps removing the border that shows when the screen is captured.",
+      "description": "Stops apps hiding the border that shows when your screen is being captured.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6791,7 +6791,7 @@
       "recommend": false,
       "title": "Block app access to text and image generation",
       "category": "Windows Settings",
-      "description": "Stops apps using on-device generative AI models.",
+      "description": "Stops apps using the AI models built into Windows.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6908,7 +6908,7 @@
       "recommend": false,
       "title": "Hide suggested content in Settings (1 of 3)",
       "category": "Windows Settings",
-      "description": "Stops Windows showing suggested content and offers inside the Settings app.",
+      "description": "Stops ads and suggestions inside the Settings app (the first of three switches that control them).",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6947,7 +6947,7 @@
       "recommend": false,
       "title": "Hide suggested content in Settings (2 of 3)",
       "category": "Windows Settings",
-      "description": "Stops Windows showing suggested content and offers inside the Settings app.",
+      "description": "Stops ads and suggestions inside the Settings app (the second of three switches that control them).",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -6986,7 +6986,7 @@
       "recommend": false,
       "title": "Hide suggested content in Settings (3 of 3)",
       "category": "Windows Settings",
-      "description": "Stops Windows showing suggested content and offers inside the Settings app.",
+      "description": "Stops ads and suggestions inside the Settings app (the third of three switches that control them).",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7064,7 +7064,7 @@
       "recommend": false,
       "title": "Magnifier: don't smooth edges of images and text",
       "category": "Windows Settings",
-      "description": "Turns off bitmap smoothing in Magnifier.",
+      "description": "Stops the Magnifier tool smoothing the edges of enlarged text and pictures.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7103,7 +7103,7 @@
       "recommend": false,
       "title": "Block app access to email",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps reading your email. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7142,7 +7142,7 @@
       "recommend": false,
       "title": "Block app access to messaging",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps reading or sending your text messages. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7181,7 +7181,7 @@
       "recommend": false,
       "title": "Block app access to phone calls",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps making phone calls. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7220,7 +7220,7 @@
       "recommend": false,
       "title": "Block app access to call history",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps reading your call history. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7259,7 +7259,7 @@
       "recommend": false,
       "title": "Block app access to notifications",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps reading your notifications. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7298,7 +7298,7 @@
       "recommend": false,
       "title": "Block app access to radio control",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps turning Bluetooth and other wireless radios on or off. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7337,7 +7337,7 @@
       "recommend": false,
       "title": "Block apps syncing with other devices",
       "category": "Windows Settings",
-      "description": "Applies to every app and user.",
+      "description": "Stops apps talking to unpaired wireless devices nearby. Applies to every app and user.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7376,7 +7376,7 @@
       "recommend": false,
       "title": "Turn off the Diagnostic Data Viewer",
       "category": "Windows Settings",
-      "description": "Disables viewing diagnostic data.",
+      "description": "Turns off the viewer that shows what diagnostic data Windows sends.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7729,7 +7729,7 @@
       "recommend": false,
       "title": "UAC: never notify",
       "category": "Windows Update & Security",
-      "description": "Moves the User Account Control slider to 'Never notify'. Programs that ask for administrator rights get them without a prompt. UAC itself stays on (the EnableLUA switch is not touched), so Store apps and Windows features keep working. Use the switch again to put the slider back to Windows' default.",
+      "description": "Stops Windows asking 'Do you want to allow this app to make changes?'. Programs get administrator rights without asking you, so this is less safe. Switch it back to get the prompt again.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7812,7 +7812,7 @@
       "recommend": false,
       "title": "Stop Brave running in the background after you close it",
       "category": "Brave",
-      "description": "Brave is Chromium-based and honours the Chromium policy BackgroundModeEnabled. Off means closing the last window exits the browser.",
+      "description": "Makes Brave fully close when you close its last window.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7853,7 +7853,7 @@
       "recommend": false,
       "title": "Turn off Brave usage reporting",
       "category": "Brave",
-      "description": "Sets the Chromium policy MetricsReportingEnabled to off for Brave.",
+      "description": "Stops Brave sending usage reports.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7894,7 +7894,7 @@
       "recommend": false,
       "title": "Turn off Firefox telemetry",
       "category": "Firefox",
-      "description": "Mozilla policy DisableTelemetry stops Firefox sending technical and usage data. Set through the Windows registry policy path Firefox reads at start.",
+      "description": "Stops Firefox sending technical and usage data.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7935,7 +7935,7 @@
       "recommend": false,
       "title": "Force the platform timer tick (bcdedit useplatformtick)",
       "category": "Timers",
-      "description": "Makes Windows drive its timer tick from the platform clock instead of the CPU timestamp counter. Microsoft's bcdedit documentation lists the option. Behavior depends on the board; measure with LatencyMon or a frame-time capture, and undo it if nothing improves. Microsoft Learn notes this option 'should only be used for debugging', so treat it as an experiment you can undo. One published test on one PC (Alchemy, CS2) lost about 5.3% average FPS with it on. It also saw the lowest click-to-screen latency, but did not trust that result. Test it on your own PC.",
+      "description": "Makes Windows time itself from a different hardware clock. Microsoft says this is only for troubleshooting. One test lost about 5% of average frame rate, so measure it yourself.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7972,7 +7972,7 @@
       "recommend": false,
       "title": "Restore system-wide timer resolution requests (Windows 11)",
       "category": "Timers",
-      "description": "Since Windows 11 a program that asks for a finer timer only affects itself. This value brings back the old behaviour where one request applies to the whole system, which some games and tools rely on. Costs some power.",
+      "description": "Since Windows 11, when one program asks for a more precise timer only that program gets it. This makes it apply to everything again, as older Windows did. Uses a bit more power.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -8013,7 +8013,7 @@
       "recommend": false,
       "title": "Port of Tweaks power plan (desktop)",
       "category": "Power",
-      "description": "A new plan built from Balanced with the CPU held at 100% minimum and maximum, core parking off, aggressive boost, the processor's energy preference set fully to performance (on CPUs that support it), PCIe and SATA link power saving off and the disk never powered down. Removes the ramp-up delay that adds frame-time jitter. Uses more power and runs warmer at idle.",
+      "description": "Adds a new high-performance power plan for desktops: the processor and drives stay awake and at full speed. Uses more power and runs warmer. Your current plan is kept.",
       "evidence": "measurable",
       "risk": 0,
       "applies_when": [
@@ -8049,7 +8049,7 @@
       "recommend": false,
       "title": "Port of Tweaks power plan (laptop, plugged in)",
       "category": "Power",
-      "description": "A new plan built from Balanced where only the plugged-in values change: CPU held at 100%, core parking off, aggressive boost, energy preference set to performance. Battery settings and PCIe/disk power saving are left alone so battery life and Modern Standby are protected.",
+      "description": "Adds a new power plan for laptops that runs at full speed only while plugged in. Battery settings stay as they are.",
       "evidence": "measurable",
       "risk": 0,
       "applies_when": [
@@ -8085,7 +8085,7 @@
       "recommend": false,
       "title": "Run DPCs without threading (ThreadDpcEnable off)",
       "category": "Kernel",
-      "description": "Turns off threaded DPC handling in the kernel. Reported as tested by a community tuner; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "description": "Changes how drivers run their background work. Microsoft does not explain this setting, so measure before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8126,7 +8126,7 @@
       "recommend": false,
       "title": "Split large caches (SplitLargeCaches)",
       "category": "Kernel",
-      "description": "Makes the Windows kernel treat a large processor cache shared by many cores as several smaller ones when it groups cores. One published latency test on one PC (Alchemy, Fortnite and CS2) saw the graphics kernel driver clearly better with it on, other drivers the same or slightly worse, and no FPS gain expected. Microsoft does not document this value, so measure before keeping it.",
+      "description": "Changes how Windows groups processor cores that share a large cache. One test showed lower graphics driver delay and no frame-rate gain. Measure before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8167,7 +8167,7 @@
       "recommend": false,
       "title": "MaxDynamicTickDuration = 10",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8207,7 +8207,7 @@
       "recommend": false,
       "title": "MaximumSharedReadyQueueSize = 128",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8247,7 +8247,7 @@
       "recommend": false,
       "title": "BufferSize = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8287,7 +8287,7 @@
       "recommend": false,
       "title": "IoQueueWorkItem = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. It may do nothing at all. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8327,7 +8327,7 @@
       "recommend": false,
       "title": "IoQueueWorkItemToNode = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8367,7 +8367,7 @@
       "recommend": false,
       "title": "IoQueueWorkItemEx = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. It may do nothing at all. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8407,7 +8407,7 @@
       "recommend": false,
       "title": "IoQueueThreadIrp = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8447,7 +8447,7 @@
       "recommend": false,
       "title": "ExTryQueueWorkItem = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. It may do nothing at all. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8487,7 +8487,7 @@
       "recommend": false,
       "title": "ExQueueWorkItem = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. The name matches a kernel function that drivers call, not a known setting, so it may do nothing. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. It may do nothing at all. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8527,7 +8527,7 @@
       "recommend": false,
       "title": "IoEnqueueIrp = 32",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8567,7 +8567,7 @@
       "recommend": false,
       "title": "DisableLowQosTimerResolution = 1",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8607,7 +8607,7 @@
       "recommend": false,
       "title": "XMMIZeroingEnable = 0",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8647,7 +8647,7 @@
       "recommend": false,
       "title": "UseNormalStack = 1",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8687,7 +8687,7 @@
       "recommend": false,
       "title": "UseNewEaBuffering = 1",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8727,7 +8727,7 @@
       "recommend": false,
       "title": "StackSubSystemStackSize = 65536",
       "category": "Kernel queue and stack values",
-      "description": "One of 15 values changed together in one published test (Alchemy, Kernel Tweaks #6), so nothing shows what this one does on its own. Microsoft does not document it. Try one value at a time and measure.",
+      "description": "A hidden Windows kernel setting that Microsoft does not explain. It was only ever tested together with 14 others, so nothing shows what it does alone. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8767,7 +8767,7 @@
       "recommend": false,
       "title": "D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure. The name says \"unsafe\": undo it if a game shows glitches or crashes.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure. Its name says \"unsafe\": switch it off if games glitch or crash.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8808,7 +8808,7 @@
       "recommend": false,
       "title": "D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8848,7 +8848,7 @@
       "recommend": false,
       "title": "D3D12_RESOURCE_ALIGNMENT = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8888,7 +8888,7 @@
       "recommend": false,
       "title": "D3D11_MULTITHREADED = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8928,7 +8928,7 @@
       "recommend": false,
       "title": "D3D12_MULTITHREADED = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -8968,7 +8968,7 @@
       "recommend": false,
       "title": "D3D11_DEFERRED_CONTEXTS = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9008,7 +9008,7 @@
       "recommend": false,
       "title": "D3D12_DEFERRED_CONTEXTS = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9048,7 +9048,7 @@
       "recommend": false,
       "title": "D3D11_ALLOW_TILING = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9088,7 +9088,7 @@
       "recommend": false,
       "title": "D3D11_ENABLE_DYNAMIC_CODEGEN = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9128,7 +9128,7 @@
       "recommend": false,
       "title": "D3D12_ALLOW_TILING = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9168,7 +9168,7 @@
       "recommend": false,
       "title": "D3D12_CPU_PAGE_TABLE_ENABLED = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9208,7 +9208,7 @@
       "recommend": false,
       "title": "D3D12_HEAP_SERIALIZATION_ENABLED = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9248,7 +9248,7 @@
       "recommend": false,
       "title": "D3D12_MAP_HEAP_ALLOCATIONS = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9288,7 +9288,7 @@
       "recommend": false,
       "title": "D3D12_RESIDENCY_MANAGEMENT_ENABLED = 1",
       "category": "DirectX registry values",
-      "description": "One of 14 values changed together in one published test (Alchemy, DirectX Registry Tweaks #2). The gains were about 1% and 0.1% lows fell, so nothing shows what this one does on its own. Microsoft does not document that Windows reads it. Try one value at a time and measure.",
+      "description": "A hidden graphics (DirectX) setting that Microsoft does not explain. It was tested together with 13 others with little gain and worse stutter. Try one at a time and measure.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9328,7 +9328,7 @@
       "recommend": false,
       "title": "DpcWatchdogProfileOffset = 0",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after. Going by its name it affects Windows' check for a stuck driver: if it works, a hung driver could freeze the PC instead of showing an error screen.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone. If it works, a stuck driver could freeze the PC instead of showing an error screen.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9369,7 +9369,7 @@
       "recommend": false,
       "title": "DpcTimeout = 0",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after. Going by its name it affects Windows' check for a stuck driver: if it works, a hung driver could freeze the PC instead of showing an error screen.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone. If it works, a stuck driver could freeze the PC instead of showing an error screen.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9410,7 +9410,7 @@
       "recommend": false,
       "title": "IdealDpcRate = 1",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9450,7 +9450,7 @@
       "recommend": false,
       "title": "MaximumDpcQueueDepth = 1",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9490,7 +9490,7 @@
       "recommend": false,
       "title": "MinimumDpcRate = 1",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9530,7 +9530,7 @@
       "recommend": false,
       "title": "DpcWatchdogPeriod = 0",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after. Going by its name it affects Windows' check for a stuck driver: if it works, a hung driver could freeze the PC instead of showing an error screen.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone. If it works, a stuck driver could freeze the PC instead of showing an error screen.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9571,7 +9571,7 @@
       "recommend": false,
       "title": "UnlimitDpcQueue = 1",
       "category": "Kernel DPC values",
-      "description": "One of 7 values changed together in one published test (Alchemy, Kernel Tweaks #1). Their DPC spikes went away, but over only 10 runs, and nothing shows what this one does on its own. Microsoft does not document this value. Try it only if you see kernel DPC spikes, and measure before and after.",
+      "description": "A hidden Windows setting about how drivers run background work. Only worth trying if you measure driver delay spikes; nothing shows what it does alone.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9611,7 +9611,7 @@
       "recommend": false,
       "title": "Serialize timer expiration: value 1",
       "category": "Serialize timer expiration",
-      "description": "Changes how the Windows kernel hands out timer work across processor cores. Value 1 is what Windows Server uses, according to Windows Internals. One published latency test on one PC (Alchemy, Fortnite and CS2) saw mixed results, some drivers better and some worse than the default, with no FPS comparison. Turn on only one of the two values at a time.",
+      "description": "Changes how processor cores share timer work, using the value Windows Server uses. One test showed mixed results. Turn on only one of the two.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9653,7 +9653,7 @@
       "recommend": false,
       "title": "Serialize timer expiration: value 2",
       "category": "Serialize timer expiration",
-      "description": "Changes how the Windows kernel hands out timer work across processor cores. Value 2 is the other setting tried in the test. One published latency test on one PC (Alchemy, Fortnite and CS2) saw mixed results, some drivers better and some worse than the default, with no FPS comparison. Turn on only one of the two values at a time.",
+      "description": "Changes how processor cores share timer work, using the other value that was tested. One test showed mixed results. Turn on only one of the two.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9695,7 +9695,7 @@
       "recommend": false,
       "title": "Turn off NTFS tunneling",
       "category": "Under load (Windows Server settings)",
-      "description": "Stops NTFS briefly remembering the details of renamed or deleted files. The test saw up to about 10 FPS better lowest frame rates in some runs. One published test on one PC (Alchemy, Fortnite and CS2) found latency basically unchanged, and its author did not claim a real improvement overall.",
+      "description": "Stops Windows briefly remembering details of renamed or deleted files. One test saw no real improvement.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9735,7 +9735,7 @@
       "recommend": false,
       "title": "Add extra system worker threads",
       "category": "Under load (Windows Server settings)",
-      "description": "Asks Windows for more kernel worker threads, one extra of each kind per processor thread. One published test on one PC (Alchemy, Fortnite and CS2) found latency basically unchanged, and its author did not claim a real improvement overall.",
+      "description": "Gives Windows a few more background helpers. One test saw no real difference.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9775,7 +9775,7 @@
       "recommend": false,
       "title": "Spread timers across processor cores (DistributeTimers)",
       "category": "Under load (Windows Server settings)",
-      "description": "Asks the kernel to spread timer work over all processor cores instead of mostly the first one. Microsoft does not document this value. One published test on one PC (Alchemy, Fortnite and CS2) found latency basically unchanged, and its author did not claim a real improvement overall.",
+      "description": "Spreads timer work over all processor cores. Microsoft does not explain this setting, and one test saw no real difference.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9816,7 +9816,7 @@
       "recommend": false,
       "title": "Disable interrupt steering",
       "category": "Kernel",
-      "description": "Stops Windows steering interrupts to a different core than the one handling them. Reported as tested by a community tuner; Microsoft does not document it, so measure with LatencyMon before keeping it.",
+      "description": "Stops Windows moving a device's requests between processor cores. Microsoft does not explain this setting, so measure before keeping it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -9975,7 +9975,7 @@
       "recommend": false,
       "title": "Raise Windows resource policy sets (all app types)",
       "category": "Scheduling",
-      "description": "Changes how Windows shares CPU, memory and disk priority between types of apps, raising 100 policy sets, many of them to the highest priority. One published test on one PC (Alchemy, Fortnite and CS2) saw higher average, 1% and 0.1% low FPS and no latency change, and its author says the result may be inaccurate. Background apps get raised too, so they can compete with your game. Microsoft does not document changing these.",
+      "description": "Raises the processor, memory and disk priority of many kinds of apps. One test saw higher frame rates but its author was unsure. Background apps get raised too and can compete with your game.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10615,7 +10615,7 @@
       "recommend": false,
       "title": "MMCSS lazy mode timeout 25000",
       "category": "MMCSS lazy mode",
-      "description": "Changes a hidden timer in the Multimedia Class Scheduler. One published test (3 runs, NVIDIA driver) saw slightly shorter worst-case DPC times with 25000 than with the other settings, and the same average. The gap was smaller than the difference between runs, so it may be noise. Microsoft does not document this value.",
+      "description": "A hidden timer in the part of Windows that prioritises games and audio, set to 25000. One small test saw slightly shorter driver delays, possibly just chance.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10657,7 +10657,7 @@
       "recommend": false,
       "title": "MMCSS lazy mode timeout 50000",
       "category": "MMCSS lazy mode",
-      "description": "Sets the hidden Multimedia Class Scheduler timer to 50000. In one published test (3 runs, NVIDIA driver) the worst-case DPC times added up to 433.1 microseconds, against 391.6 for 25000. The differences are smaller than the variation between runs. Only one timeout can be set at a time.",
+      "description": "The same hidden timer set to 50000. It did no better than 25000 in testing. Only one of these can be set at a time.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10699,7 +10699,7 @@
       "recommend": false,
       "title": "MMCSS lazy mode timeout 100000",
       "category": "MMCSS lazy mode",
-      "description": "Sets the hidden Multimedia Class Scheduler timer to 100000. In one published test (3 runs, NVIDIA driver) the worst-case DPC times added up to 416.7 microseconds, against 391.6 for 25000. The differences are smaller than the variation between runs. Only one timeout can be set at a time.",
+      "description": "The same hidden timer set to 100000. It did no better than 25000 in testing. Only one of these can be set at a time.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10741,7 +10741,7 @@
       "recommend": false,
       "title": "Turn off MMCSS lazy mode (NoLazyMode)",
       "category": "MMCSS lazy mode",
-      "description": "Stops the Multimedia Class Scheduler using its lazy (less frequent wake-up) mode. The switch is off by default. Microsoft does not document this value, and the published test does not clearly show whether this helps, so measure it yourself.",
+      "description": "Stops the Windows media scheduler waking up less often to save effort. Nothing shows whether this helps, so measure it yourself.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10782,7 +10782,7 @@
       "recommend": false,
       "title": "MMCSS Games task: Priority 6",
       "category": "Scheduler",
-      "description": "Microsoft documents the MMCSS 'Priority' value for a task (1 lowest to 8 highest; the Games task ships at 2). Raising it asks the scheduler to favour threads that register as 'Games'. Microsoft makes no FPS claim and only games that register with MMCSS are affected, so measure before and after.",
+      "description": "Asks Windows to favour programs that identify themselves as games. Only some games do, so measure before and after.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10820,7 +10820,7 @@
       "recommend": false,
       "title": "MMCSS Games task: Scheduling Category High",
       "category": "Scheduler",
-      "description": "Microsoft documents 'Scheduling Category' (Low, Medium, High) for MMCSS tasks. The Games task ships at Medium. High lets its threads run ahead of Medium ones during the multimedia boost. Only games that register with MMCSS are affected; keep it only if your 1% lows improve.",
+      "description": "Raises the scheduling class of programs that identify themselves as games. Keep it only if your stutter measurements improve.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10901,7 +10901,7 @@
       "recommend": false,
       "title": "TSC sync policy: Enhanced (bcdedit tscsyncpolicy)",
       "category": "Timers",
-      "description": "Sets how Windows synchronises the CPU's timestamp counter (TSC) between cores. Microsoft's bcdedit documentation lists the values Default, Legacy and Enhanced. Enhanced is the one tuners pick for lower timing jitter, but Microsoft makes no latency claim and the effect varies by CPU, so measure before and after and undo it if nothing improves. Microsoft Learn notes this option 'should only be used for debugging', so treat it as an experiment you can undo.",
+      "description": "Changes how Windows keeps the processor's internal clocks in step. Microsoft says this is only for troubleshooting. Measure before and after, and switch it back if nothing improves.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10935,7 +10935,7 @@
       "recommend": false,
       "title": "Turn off Large Send Offload (IPv4)",
       "category": "Network",
-      "description": "Large Send Offload lets the network card cut big sends into packets itself to save CPU. Off = Windows does it, so each packet goes out sooner at the cost of a little CPU. Microsoft documents the setting; it makes no latency claim and most PCs see no difference, so test with a ping and a frame-time capture and undo it if nothing improves.",
+      "description": "Stops the network card splitting large uploads itself (IPv4); Windows does it instead. Data may leave slightly sooner for a little more processor use. Most PCs see no difference.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -10970,7 +10970,7 @@
       "recommend": false,
       "title": "Turn off Large Send Offload (IPv6)",
       "category": "Network",
-      "description": "Large Send Offload lets the network card cut big sends into packets itself to save CPU. Off = Windows does it, so each packet goes out sooner at the cost of a little CPU. Microsoft documents the setting; it makes no latency claim and most PCs see no difference, so test with a ping and a frame-time capture and undo it if nothing improves.",
+      "description": "Stops the network card splitting large uploads itself (IPv6); Windows does it instead. Data may leave slightly sooner for a little more processor use. Most PCs see no difference.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -11008,7 +11008,7 @@
       "recommend": false,
       "title": "Processor performance time check interval: 5000 ms",
       "category": "Power",
-      "description": "Windows rechecks the processor's workload to adjust its speed every 15 ms on the High performance plan; this makes it wait 5000 ms. One published test on one PC (Alchemy) saw mixed results: some frame times a little better, worse 0.1% lows in CS2 and mixed latency traces. Here so you can test it yourself.",
+      "description": "Makes Windows adjust processor speed far less often (every 5 seconds). One test saw mixed results and worse stutter in one game. Here so you can try it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -11048,7 +11048,7 @@
       "recommend": false,
       "title": "Processor idle states: Disabled (keep cores out of deep sleep)",
       "category": "Power",
-      "description": "Microsoft documents the 'Processor idle disable' power setting: when on, cores never enter idle (C-) states, so they wake instantly instead of leaving deep sleep. The cost is constant heat, power draw and no boost headroom from idle cores. Microsoft makes no gaming claim, so test with LatencyMon and a frame-time capture and undo it if the numbers don't improve. Desktop only.",
+      "description": "Stops processor cores ever resting, so they respond instantly. Your PC stays hot and uses far more power. Desktops only; switch it back if measurements don't improve.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -11086,7 +11086,7 @@
       "recommend": false,
       "title": "Turn off hibernation",
       "category": "Power",
-      "description": "Removes the hibernation file (hiberfil.sys, usually several GB) and the Hibernate and Fast Startup options. Microsoft documents 'powercfg /hibernate off'. It frees disk space and ends any hibernate-on-resume surprises; it does not make games faster. You lose Hibernate and Fast Startup until you turn it back on.",
+      "description": "Removes Hibernate and Fast Startup and frees the disk space they use (often several GB). It does not make games faster.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -11123,7 +11123,7 @@
       "recommend": false,
       "title": "Share service hosts (threshold = your installed RAM)",
       "category": "Services",
-      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "description": "Makes Windows group its background services into fewer processes (set for your installed amount of RAM). Saves a little memory, but one crashing service can take others down with it. Pick the one that fits your PC. Needs a restart.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -11159,7 +11159,7 @@
       "recommend": false,
       "title": "Share service hosts (threshold = 16 GB)",
       "category": "Services",
-      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "description": "Makes Windows group its background services into fewer processes (set for 16 GB of RAM). Saves a little memory, but one crashing service can take others down with it. Pick the one that fits your PC. Needs a restart.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -11195,7 +11195,7 @@
       "recommend": false,
       "title": "Share service hosts (threshold = 32 GB)",
       "category": "Services",
-      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "description": "Makes Windows group its background services into fewer processes (set for 32 GB of RAM). Saves a little memory, but one crashing service can take others down with it. Pick the one that fits your PC. Needs a restart.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -11231,7 +11231,7 @@
       "recommend": false,
       "title": "Share service hosts (threshold = 64 GB)",
       "category": "Services",
-      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "description": "Makes Windows group its background services into fewer processes (set for 64 GB of RAM). Saves a little memory, but one crashing service can take others down with it. Pick the one that fits your PC. Needs a restart.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -11267,7 +11267,7 @@
       "recommend": false,
       "title": "Share service hosts (threshold = 128 GB)",
       "category": "Services",
-      "description": "Windows runs most services in their own service-host process once your RAM is above this threshold (in KB). Microsoft documents the SvcHostSplitThresholdInKB value in 'Changes to service host grouping in Windows 10': a threshold at or above your installed RAM puts services back into shared hosts, so there are fewer processes. It frees a little memory and shortens the process list; Microsoft makes no FPS claim, and one crashing service can now take others in its group with it. Needs a restart.",
+      "description": "Makes Windows group its background services into fewer processes (set for 128 GB of RAM). Saves a little memory, but one crashing service can take others down with it. Pick the one that fits your PC. Needs a restart.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -11349,7 +11349,7 @@
       "recommend": false,
       "title": "Processor scheduling: Programs (Win32PrioritySeparation = 38)",
       "category": "Scheduler",
-      "description": "Same as Performance Options > Advanced > Processor scheduling > 'Adjust for best performance of: Programs'. 38 means short, variable time slices with the larger foreground boost: Windows switches tasks in short turns, and the app you're using gets turns up to three times as long as background ones. Microsoft documents the setting in that dialog but not the numbers behind it; 38 is the value commonly reported for 'Programs', and no controlled frame-time test shows a gain on a client PC. Try it, measure, and undo it if nothing improves.",
+      "description": "Gives the app you are using a bigger share of processor time than background apps (the 'Programs' choice in Performance Options). No test shows a clear frame-rate gain.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -11391,7 +11391,7 @@
       "recommend": false,
       "title": "Network throttling index: off (ffffffff)",
       "category": "Network",
-      "description": "The multimedia scheduler limits network packet processing to 10 packets per millisecond while media or games run, to protect audio. Setting NetworkThrottlingIndex to ffffffff removes that cap. Microsoft documents the value on the Multimedia Class Scheduler page. A gain is not proven: it only matters if your network traffic is heavy while you play, and it can cause audio crackle on weak hardware. Undo restores the default (10).",
+      "description": "Windows limits network traffic a little while audio or games play. This removes the limit. Only matters with heavy traffic while gaming, and can cause crackling audio on weak PCs.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -11432,7 +11432,7 @@
       "recommend": false,
       "title": "Remove processor power profile event priorities",
       "category": "Power",
-      "description": "Deletes the priority (Pri) of nine processor power events, such as GameMode, LowLatency and Background, and shortens the LowLatency time limit to 1 second. One published test on one PC (Fortnite, Valorant, CS2) saw no meaningful difference in FPS or latency. Microsoft does not document these values. Here so you can test it yourself.",
+      "description": "Removes hidden priorities from some processor power events. One test saw no meaningful difference. Here so you can try it.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [
@@ -11480,7 +11480,7 @@
       "recommend": false,
       "title": "Turn off Power Throttling",
       "category": "Power",
-      "description": "Power Throttling lets Windows slow background apps to save battery. Turning it off keeps every app at full speed, which can help if a game's helper or capture process gets slowed. Microsoft describes Power Throttling but I found no page documenting this exact registry value (PowerThrottlingOff), so it is not recommended. Desktops lose nothing; laptops use more battery. Undo removes the value.",
+      "description": "Stops Windows slowing down background apps to save power, which can help if a game's helper or recording app lags. Not recommended: Microsoft does not document this exact setting. Laptops use more battery.",
       "evidence": "anecdotal",
       "risk": 0,
       "applies_when": [

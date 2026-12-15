@@ -1,3 +1,4 @@
+using Tweaker.Core;
 using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -77,6 +78,25 @@ public partial class MainWindow : Window
 
     // ---------- Tweaks ----------
 
+    private bool _offeredRestorePoint;
+
+    /// <summary>Once, before the first change this app makes: offer a System Restore point. False means the user cancelled.</summary>
+    private async Task<bool> OfferRestorePointAsync()
+    {
+        if (_offeredRestorePoint || _vm.HasActiveChanges) return true;
+        var answer = MessageBox.Show(this,
+            "Create a System Restore point before your first change?\n\nIt needs one administrator prompt. " +
+            "Every change is also saved in the change log, so you can undo it there either way.",
+            "Restore point", MessageBoxButton.YesNoCancel, MessageBoxImage.Question, MessageBoxResult.Yes);
+        if (answer == MessageBoxResult.Cancel) return false;
+        if (answer == MessageBoxResult.Yes && !await _vm.CreateRestorePointAsync()
+            && MessageBox.Show(this, "No restore point was made.\n\nMake the change anyway? You can still undo it from the change log.",
+                "Restore point", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+            return false;
+        _offeredRestorePoint = true;
+        return true;
+    }
+
     private async void OnToggleTweak(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { DataContext: TweakRowVm row } || !_vm.IsIdle) return;
@@ -89,7 +109,7 @@ public partial class MainWindow : Window
             var ask = MessageBox.Show(this, $"Switch {(on ? "on" : "off")}: {row.Title}?\n\n{row.Description}\n\n{heads}" +
                 "Your current value is saved first, and you can undo it on the Changes page.",
                 "Apply this change?", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
-            if (ask != MessageBoxResult.OK) { _vm.RefreshTweaks(); return; }
+            if (ask != MessageBoxResult.OK || !await OfferRestorePointAsync()) { _vm.RefreshTweaks(); return; }
             await _vm.SetAsync(row, on);
         }
         else if (row.IsOn && row.Row.Change is { } change) await _vm.UndoAsync(change);
@@ -97,10 +117,10 @@ public partial class MainWindow : Window
         {
             var d = row.Row.Definition;
             var effects = d.SideEffects is { Count: > 0 } ? "\n\nHeads up:\n  • " + string.Join("\n  • ", d.SideEffects) : "";
-            var text = $"{d.Title}\n\nWhat it changes: {d.Apply}\nWhere: {d.Where}\n\n{d.Description}{effects}\n\n" +
+            var text = $"{d.Title}{(row.TargetLabel.Length > 0 ? $" ({row.TargetLabel})" : "")}\n\nWhat it changes: {d.Apply}\nWhere: {d.Where}\n\n{d.Description}{effects}\n\n" +
                        "Your current value is saved first, the change is checked after, and you can undo it on the Changes page.";
             var ask = MessageBox.Show(this, text, "Apply this change?", MessageBoxButton.OKCancel, MessageBoxImage.Question, MessageBoxResult.Cancel);
-            if (ask != MessageBoxResult.OK) { _vm.RefreshTweaks(); return; }
+            if (ask != MessageBoxResult.OK || !await OfferRestorePointAsync()) { _vm.RefreshTweaks(); return; }
             await _vm.ApplyAsync(row);
         }
     }
@@ -434,7 +454,7 @@ public partial class MainWindow : Window
         {
             // Only fixed kinds of targets from the built-in catalog: Settings pages, Control Panel applets,
             // Device Manager, File Explorer options, or a registry key.
-            if (target.StartsWith("ms-settings:", StringComparison.Ordinal) || target.EndsWith(".cpl", StringComparison.Ordinal) || target is "devmgmt.msc" or "services.msc")
+            if (target.StartsWith("ms-settings:", StringComparison.Ordinal) || target.EndsWith(".cpl", StringComparison.Ordinal) || target is "devmgmt.msc" or "services.msc" or "windowsdefender://threatsettings")
                 Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
             else if (target == "control.exe folders")
                 Process.Start(new ProcessStartInfo("control.exe", "folders") { UseShellExecute = true })?.Dispose();

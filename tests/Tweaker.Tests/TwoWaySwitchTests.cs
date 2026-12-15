@@ -70,6 +70,20 @@ public class TwoWaySwitchTests
     }
 }
 
+public class ListRowNameTests
+{
+    [Fact]
+    public void Each_service_row_is_named_and_described_as_that_service()
+    {
+        var def = TweakCatalog.LoadEmbedded().Tweaks.First(t => t.Target == "service");
+        var rows = ServiceList.For(def)
+            .Select(s => new TweakRow(def, new TweakTarget(s.Name, s.Label), RowState.Optional, "", null, null)).ToList();
+
+        Assert.Equal(rows.Count, rows.Select(r => r.ItemTitle).Distinct().Count());
+        Assert.All(rows, r => Assert.Contains($"Service name: {r.Target.Id}.", r.ItemDescription));
+    }
+}
+
 public class TcpSwitchValueTests
 {
     [Fact]

@@ -1,3 +1,4 @@
+using Tweaker.Core;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
@@ -10,10 +11,9 @@ namespace Tweaker.Gui;
 /// </summary>
 public static class ThemeManager
 {
-    public static readonly string[] AccentPresets =
-        ["#8B5CF6", "#3B82F6", "#06B6D4", "#14B8A6", "#22C55E", "#EAB308", "#F97316", "#EF4444", "#EC4899", "#6366F1"];
+    public static readonly string[] AccentPresets = Tweaker.Core.UserSettings.AccentPresets;
 
-    public const string DefaultAccent = "#8B5CF6";
+    public const string DefaultAccent = Tweaker.Core.UserSettings.DefaultAccent;
 
     public static event Action? Changed;
 
@@ -27,23 +27,24 @@ public static class ThemeManager
 
         void Set(string key, string hex) => r[key] = Frozen((Color)ColorConverter.ConvertFromString(hex));
 
+        // Neutral surfaces and status colours from the Windows 11 (WinUI 3 / Fluent) palette, flattened to opaque colours.
         if (dark)
         {
-            Set("Bg", "#0E1014"); Set("Sidebar", "#13161B"); Set("Card", "#191D24"); Set("CardHover", "#20252D");
-            Set("Line", "#272C35"); Set("Text", "#E8EAF0"); Set("Muted", "#9AA2B1"); Set("Faint", "#6B7382");
-            Set("Sev.Stop", "#F87171"); Set("Sev.Critical", "#FB923C"); Set("Sev.Warning", "#FACC15"); Set("Sev.Info", "#60A5FA"); Set("Sev.Ok", "#34D399");
+            Set("Bg", "#202020"); Set("Sidebar", "#1C1C1C"); Set("Card", "#2B2B2B"); Set("CardHover", "#323232");
+            Set("Line", "#393939"); Set("ControlStroke", "#9A9A9A"); Set("Text", "#FFFFFF"); Set("Muted", "#CCCCCC"); Set("Faint", "#9B9B9B");
+            Set("Sev.Stop", "#FF99A4"); Set("Sev.Critical", "#FFA366"); Set("Sev.Warning", "#FCE100"); Set("Sev.Info", "#60CDFF"); Set("Sev.Ok", "#6CCB5F");
         }
         else
         {
             // Darker severity colours so they stay readable on white.
-            Set("Bg", "#F4F5F8"); Set("Sidebar", "#EBEDF2"); Set("Card", "#FFFFFF"); Set("CardHover", "#F0F1F5");
-            Set("Line", "#D9DCE3"); Set("Text", "#1B1D23"); Set("Muted", "#555C69"); Set("Faint", "#848B98");
-            Set("Sev.Stop", "#DC2626"); Set("Sev.Critical", "#EA580C"); Set("Sev.Warning", "#B45309"); Set("Sev.Info", "#2563EB"); Set("Sev.Ok", "#059669");
+            Set("Bg", "#F3F3F3"); Set("Sidebar", "#EEEEEE"); Set("Card", "#FBFBFB"); Set("CardHover", "#F0F0F0");
+            Set("Line", "#E5E5E5"); Set("ControlStroke", "#8A8A8A"); Set("Text", "#1B1B1B"); Set("Muted", "#5D5D5D"); Set("Faint", "#767676");
+            Set("Sev.Stop", "#C42B1C"); Set("Sev.Critical", "#BC4B09"); Set("Sev.Warning", "#9D5D00"); Set("Sev.Info", "#005FB8"); Set("Sev.Ok", "#0F7B0F");
         }
 
         r["Accent"] = Frozen(accent);
         r["AccentHover"] = Frozen(Mix(accent, Colors.White, 0.18));
-        r["AccentSoft"] = Frozen(dark ? Mix(accent, Color.FromRgb(0x0E, 0x10, 0x14), 0.78) : Mix(accent, Colors.White, 0.85));
+        r["AccentSoft"] = Frozen(dark ? Mix(accent, Color.FromRgb(0x20, 0x20, 0x20), 0.78) : Mix(accent, Colors.White, 0.85));
         r["LogoImage"] = Logo.CreateImage((Brush)r["Text"]);
         Changed?.Invoke();
     }

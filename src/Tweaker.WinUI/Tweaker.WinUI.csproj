@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The WinUI 3 version of the window, being built beside Tweaker.Gui until it can do everything that one does.
+      dotnet publish src/Tweaker.WinUI -c Release -r win-x64 -p:Platform=x64
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <UseWinUI>true</UseWinUI>
+    <Platforms>x64;ARM64</Platforms>
+    <Platform Condition="'$(Platform)' == '' or '$(Platform)' == 'AnyCPU'">x64</Platform>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-$(Platform.ToLowerInvariant())</RuntimeIdentifier>
+    <AssemblyName>PortOfTweaksUtil</AssemblyName>
+    <RootNamespace>Tweaker.WinUI</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>Port of Tweaks Util</Product>
+    <AssemblyTitle>Port of Tweaks Util</AssemblyTitle>
+    <!-- No installer and no Store package: the Windows App SDK travels inside the folder. -->
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <SelfContained>true</SelfContained>
+    <EnableMsixTooling>true</EnableMsixTooling>
+    <!-- Program.cs has its own Main, for the elevated helper runs that show no window. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <PublishTrimmed>false</PublishTrimmed>
+    <!-- One exe to hand out. Its files are unpacked to a temp folder on first start. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <AllowedReferenceRelatedFileExtensions>none</AllowedReferenceRelatedFileExtensions>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\icon\PortOfTweaksUtil-icon-128.png" Link="port.png" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\assets\appicons\*.png" Link="appicons\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Tweaker.Core\Tweaker.Core.csproj" />
+    <ProjectReference Include="..\Tweaker.Probes\Tweaker.Probes.csproj" />
+    <ProjectReference Include="..\Tweaker.Apply\Tweaker.Apply.csproj" />
+  </ItemGroup>
+</Project>

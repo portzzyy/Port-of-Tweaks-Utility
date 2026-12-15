@@ -34,6 +34,15 @@ jobs:
         run: |
           dotnet publish src/Tweaker.Gui -c Release -r ${{ matrix.rid }} -o out-gui
           ./.github/switch-test/ui.ps1
+      - name: Open the WinUI app
+        if: ${{ always() && matrix.rid == 'win-x64' }}
+        shell: powershell
+        run: |
+          dotnet publish src/Tweaker.WinUI -c Release -r win-x64 -p:Platform=x64 -o out-winui
+          ./.github/switch-test/winui.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shots-${{ matrix.rid }}', path: shots, if-no-files-found: ignore }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'results-${{ matrix.rid }}', path: results.csv }

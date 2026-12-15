@@ -1,12 +1,22 @@
 using System.IO;
 using System.Text.Json;
-using Tweaker.Core;
 
-namespace Tweaker.Gui;
+namespace Tweaker.Core;
 
 /// <summary>App preferences, stored in %LOCALAPPDATA%\Port of Tweaks Util\settings.json. Never touches system settings.</summary>
 public sealed class UserSettings
 {
+    public const string DefaultAccent = "#8B5CF6";
+
+    public static readonly string[] AccentPresets =
+        ["#8B5CF6", "#3B82F6", "#06B6D4", "#14B8A6", "#22C55E", "#EAB308", "#F97316", "#EF4444", "#EC4899", "#6366F1"];
+
+    /// <summary>The off-white of the icon's line art, for the window that follows the icon.</summary>
+    public const string PortAccent = "#EDEEF2";
+
+    /// <summary>The accent a fresh install starts with.</summary>
+    public static string StartingAccent { get; set; } = DefaultAccent;
+
     public bool SkipIntro { get; set; }
 
     /// <summary>0 Windows settings only, 1 + BIOS guides, 2 + overclocking guides, 3 + firmware guides. Chosen on first run.</summary>
@@ -15,7 +25,7 @@ public sealed class UserSettings
     public bool DarkMode { get; set; } = true;
 
     /// <summary>Accent colour as #RRGGBB.</summary>
-    public string Accent { get; set; } = ThemeManager.DefaultAccent;
+    public string Accent { get; set; } = StartingAccent;
 
     /// <summary>Scan automatically when the app opens (after the intro, or straight away if the intro is skipped).</summary>
     public bool ScanOnLaunch { get; set; } = true;

@@ -1,0 +1,613 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Text;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Tweaker.Apply;
+using Tweaker.Core;
+using Tweaker.Core.Apps;
+using Tweaker.Core.Health;
+using Tweaker.Core.Hosts;
+using Tweaker.Core.Model;
+using Tweaker.Core.Parsing;
+using Tweaker.Core.Presentation;
+using Tweaker.Core.Reporting;
+using Tweaker.Core.Tweaks;
+using Tweaker.Probes;
+
+namespace Tweaker.WinUI;
+
+/// <summary>The pages that aren't lists of catalog switches.</summary>
+public sealed partial class MainWindow
+{
+    private HealthReport? _health;
+    private int _pageVersion;
+    private HashSet<string>? _installedApps;
+
+    private readonly HashSet<string> _pickedStartup = [];
+    private readonly HashSet<string> _pickedStore = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _pickedApps = new(StringComparer.OrdinalIgnoreCase);
+    private string _startupSource = "All", _startupStatus = "Any";
+
+    private TweakDefinition Def(string id) => _engine.Catalog.Find(id)!;
+
+    // ---------- building blocks ----------
+
+    /// <summary>A spaced-out label with a thin line running off it, like the pipe in the icon.</summary>
+    private void Heading2(string text)
+    {
+        var row = new Grid { ColumnSpacing = 12, Margin = new Thickness(0, 14, 0, 6) };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.Children.Add(Line(text.ToUpperInvariant(), "SectionText"));
+        var rule = new Border { Style = (Style)Application.Current.Resources["Hairline"] };
+        Grid.SetColumn(rule, 1);
+        row.Children.Add(rule);
+        List.Items.Add(row);
+    }
+
+    private void Note(string text) => List.Items.Add(Line(text, "BodyTextBlockStyle"));
+
+    private static StackPanel Text(string title, params string[] lines)
+    {
+        var text = new StackPanel { Spacing = 2 };
+        text.Children.Add(Line(title, "BodyStrongTextBlockStyle"));
+        foreach (var line in lines.Where(l => l.Length > 0)) text.Children.Add(Line(line));
+        return text;
+    }
+
+    /// <summary>A card the search box can hide: its Tag is the text searched.</summary>
+    private Border Item(string search, UIElement text, FrameworkElement? control = null)
+    {
+        var card = Card(text, control);
+        card.Tag = search;
+        List.Items.Add(card);
+        return card;
+    }
+
+    private static StackPanel Row(params UIElement[] items)
+    {
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var i in items) row.Children.Add(i);
+        return row;
+    }
+
+    private static Button Btn(string text, Func<Task> click)
+    {
+        var button = new Button { Content = text };
+        button.Click += async (_, _) => await click();
+        return button;
+    }
+
+    private static ToggleSwitch Switch(bool on, string name, Func<Task> flipped, string onText = "On", string offText = "Off")
+    {
+        var toggle = new ToggleSwitch { IsOn = on, MinWidth = 0, OnContent = onText, OffContent = offText };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, name);
+        toggle.Toggled += async (_, _) => await flipped(); // added after IsOn, so only the user's flips are seen
+        return toggle;
+    }
+
+    /// <summary>Confirm, offer a restore point once, then run the job. A "no" redraws the page so switches go back.</summary>
+    private async Task ChangeAsync(string what, string detail, string yes, Func<Action<EngineStep>, bool> job)
+    {
+        if (_busy) return;
+        if (!await AskAsync($"{what}?", detail, yes) || !await OfferRestorePointAsync()) { ShowPage(); return; }
+        await RunAsync(what, job);
+    }
+
+    private static void Say(Action<EngineStep> report, StepKind kind, string text) => report(new EngineStep(kind, text, DateTimeOffset.Now));
+
+    private void OnSearch(object sender, TextChangedEventArgs e) => ApplySearch();
+
+    private void ApplySearch()
+    {
+        var q = Search.Text.Trim();
+        SearchTopics(q);
+        foreach (var card in List.Items.OfType<Border>())
+            if (card.Tag is string s)
+                card.Visibility = q.Length == 0 || s.Contains(q, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ---------- Dashboard and hardware ----------
+
+    /// <summary>Only real problems. Notes (like memory slots) stay in the report, and a monitor below its top refresh rate is a switch on the Graphics page.</summary>
+    private List<Finding> DashboardFindings() =>
+        _health?.Ordered.Where(f => f.Severity <= Severity.Warning && !f.Id.StartsWith("display.below-max", StringComparison.Ordinal)).ToList() ?? [];
+
+    private void ShowDashboard()
+    {
+        if (_inventory is null || _health is null) return;
+        var worth = DashboardFindings();
+        var serious = worth.Count;
+        var (verdict, chip) = _health.StabilityGate ? ("Fix stability first", "ChipRecommended")
+            : serious == 0 ? ("Healthy", "ChipGood") : ("Needs attention", "ChipOptional");
+
+        Heading2("Health check");
+        var summary = Text(_health.StabilityGate ? "Fix stability before tuning" : serious == 0 ? "No problems found" : $"{serious} thing{(serious == 1 ? "" : "s")} worth a look",
+            _health.StabilityGate
+                ? "This PC has crashes, hardware errors or a failing drive. Put any overclock or XMP/EXPO profile back to stock and work through the items below first."
+                : $"Checked at {_inventory.CollectedAt:HH:mm}: crashes and hardware errors, drives and RAM speed. Scanning only reads; nothing is changed.");
+        summary.Children.Insert(0, Line(verdict, chip));
+        Item("", summary, Row(Btn("Scan again", ScanAsync), Btn("Copy specs", () => { CopySpecs(); return Task.CompletedTask; })));
+        foreach (var f in worth)
+        {
+            var text = Text(f.Title, f.Detail, f.Action ?? "");
+            text.Children.Insert(0, Line(f.Severity.ToString(), f.Severity <= Severity.Critical ? "ChipRecommended" : "ChipOptional"));
+            foreach (var link in f.Links ?? []) text.Children.Add(Link(link, link));
+            Item(f.Title + " " + f.Detail, text);
+        }
+    }
+
+    private void ShowHardware()
+    {
+        if (_inventory is null) return;
+        foreach (var section in InventoryView.Sections(_inventory))
+        {
+            Heading2(section.Title);
+            if (section.Note is { Length: > 0 } note) Note(note);
+            foreach (var card in section.Cards)
+                Item($"{section.Title} {card.Title} {string.Join(" ", card.Rows.Select(r => r.Key + " " + r.Value))}",
+                    Text(card.Title, [card.Subtitle ?? "", .. card.Rows.Select(r => $"{r.Key}: {r.Value}")]));
+        }
+    }
+
+    // ---------- Running apps ----------
+
+    private async Task ShowRunningAsync()
+    {
+        var version = _pageVersion;
+        Note("Measuring processor and memory use…");
+        var apps = await Task.Run(() => RunningApps.Snapshot(TimeSpan.FromSeconds(1)));
+        if (version != _pageVersion) return;
+        List.Items.Clear();
+        List.Items.Add(Btn("Measure again", () => { ShowPage(); return Task.CompletedTask; }));
+        foreach (var a in apps)
+        {
+            var memory = (a.MemoryBytes / 1024d / 1024).ToString("N0", CultureInfo.CurrentCulture);
+            var buttons = new List<UIElement>();
+            if (a.Path is { Length: > 0 } path) buttons.Add(Btn("Open location", () => { OpenFileLocation(path); return Task.CompletedTask; }));
+            if (!a.IsProtected) buttons.Add(Btn("End task", async () =>
+                {
+                    if (!await AskAsync($"End {a.Name}?", "Anything unsaved in that app is lost.", "End task")) return;
+                    var (ended, failed) = await Task.Run(() => RunningApps.End(a));
+                    using (var log = new FileLog()) log.Write($"END TASK {a.ProcessName}: ended {ended}, failed {failed}");
+                    if (failed > 0) Show(InfoBarSeverity.Warning, a.Name, "Some of it couldn't be ended. It may need administrator rights.");
+                    ShowPage();
+                }));
+            var startsWithWindows = a.Path is not null && (_inventory?.StartupEntries ?? [])
+                .Any(e => string.Equals(StartupCommand.ExecutablePath(e.Command), a.Path, StringComparison.OrdinalIgnoreCase));
+            Item($"{a.Name} {a.ProcessName}", WithIcon(FileIcon(a.Path), Text(a.Name,
+                $"{a.ProcessName}.exe · {a.CpuPercent:0.0}% processor · {memory} MB", startsWithWindows ? "Starts with Windows" : "", a.Note ?? "")),
+                Row([.. buttons]));
+        }
+        ApplySearch();
+    }
+
+    // ---------- Startup ----------
+
+    private void ShowStartup()
+    {
+        if (_inventory is null) return;
+        var deleted = _engine.Changes().Where(c => c.IsActive && c.TweakId == "startup.delete-entry").ToList();
+        if (deleted.Count > 0)
+            List.Items.Add(Btn($"Restore {deleted.Count} deleted", () => ChangeAsync("Restore deleted startup entries", "They start with Windows again.", "Restore",
+                report => deleted.OrderByDescending(c => c.StartedAt).Select(c => _engine.Undo(c, report)).ToList().All(r => r.Success))));
+
+        List.Items.Add(Row(
+            Selector(_startupSource, v => { _startupSource = v; ShowPage(); }, "All", "Just you", "All users", "Folder"),
+            Selector(_startupStatus, v => { _startupStatus = v; ShowPage(); }, "Any", "Enabled", "Disabled")));
+        var disable = Def("startup.disable-entry");
+        var deletable = _inventory.StartupEntries
+            .Where(e => !Conditions.IsProtectedStartup(e) && Conditions.StartupTarget(e) is not null)
+            .ToDictionary(e => e.Location + "|" + e.Name, e => (e.Name, Target: Conditions.StartupTarget(e)!));
+        List.Items.Add(Row(
+            Btn("Select all", () => { _pickedStartup.UnionWith(deletable.Keys); ShowPage(); return Task.CompletedTask; }),
+            Btn("Delete selected", () =>
+            {
+                var chosen = deletable.Where(d => _pickedStartup.Contains(d.Key)).Select(d => d.Value).ToList();
+                if (chosen.Count == 0) { Show(InfoBarSeverity.Warning, "Nothing selected", "Tick the entries you want to delete first."); return Task.CompletedTask; }
+                _pickedStartup.Clear();
+                return ChangeAsync($"Delete {chosen.Count} from startup", string.Join("\n", chosen.Select(c => "• " + c.Name)) + "\n\nEach is backed up first and can be restored.", "Delete",
+                    report => chosen.Select(c => _engine.Apply(Def("startup.delete-entry"), c.Target, _inventory!, report).Success).ToList().All(ok => ok));
+            }),
+            Btn("Back up list", () => { BackupStartup(); return Task.CompletedTask; }),
+            Btn("Startup folder", () => { OpenFolder(Environment.GetFolderPath(Environment.SpecialFolder.Startup)); return Task.CompletedTask; })));
+        foreach (var e in _inventory.StartupEntries.OrderBy(e => e.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var target = Conditions.StartupTarget(e);
+            var isProtected = Conditions.IsProtectedStartup(e);
+            var enabled = true;
+            if (target is not null && !isProtected)
+            {
+                try
+                {
+                    var p = _engine.ProviderFor(disable);
+                    enabled = p.Describe(disable, p.Read(disable, target)) != "Disabled at startup";
+                }
+                catch { /* unknown: show as enabled */ }
+            }
+            var source = e.Location.StartsWith("Startup folder", StringComparison.Ordinal) ? "Folder"
+                : e.Location.Contains("just you", StringComparison.Ordinal) ? "Just you" : "All users";
+            if (_startupSource != "All" && source != _startupSource) continue;
+            if (_startupStatus != "Any" && (_startupStatus == "Enabled") != (enabled && !isProtected)) continue;
+            var path = StartupCommand.ExecutablePath(e.Command);
+            var text = Text(e.Name, e.Command, e.Location + (isProtected ? " · protected" : ""));
+            if (path is not null)
+            {
+                var where = new HyperlinkButton { Content = "Open file location", Padding = new Thickness(0) };
+                where.Click += (_, _) => OpenFileLocation(path);
+                text.Children.Add(where);
+            }
+            FrameworkElement? control = null;
+            if (target is not null && !isProtected)
+            {
+                var toggle = Switch(enabled, e.Name, () =>
+                {
+                    if (!enabled)
+                    {
+                        var change = _engine.Changes().LastOrDefault(c => c.IsActive && c.TweakId == disable.Id && c.TargetId == target.Id);
+                        return RunAsync($"Enabling at startup: {e.Name}", report => change is not null
+                            ? _engine.Undo(change, report).Success
+                            : _engine.Apply(Def("startup.enable-entry"), target, _inventory!, report).Success);
+                    }
+                    return RunAsync($"Disabling at startup: {e.Name}", report => _engine.Apply(disable, target, _inventory!, report).Success);
+                }, "Starts", "Disabled");
+                control = Row(Tick(e.Name, _pickedStartup, e.Location + "|" + e.Name), toggle, Btn("Delete", () => ChangeAsync($"Delete {e.Name} from startup", "The entry is backed up first, so you can restore it from this page.", "Delete",
+                    report => _engine.Apply(Def("startup.delete-entry"), target, _inventory!, report).Success)));
+            }
+            Item($"{e.Name} {e.Command}", WithIcon(FileIcon(path), text), control);
+        }
+    }
+
+    // ---------- Store apps and Revo ----------
+
+    private void ShowStoreApps()
+    {
+        if (_inventory is null) return;
+        var removed = _engine.Changes().Where(c => c.IsActive && c.TweakId == "debloat.remove-app").ToList();
+        if (removed.Count > 0)
+            List.Items.Add(Btn($"Restore {removed.Count} removed", () => ChangeAsync("Restore removed Store apps", "Each one is registered again if Windows kept its files.", "Restore",
+                report => removed.OrderByDescending(c => c.StartedAt).Select(c => _engine.Undo(c, report)).ToList().All(r => r.Success))));
+        Note("Windows parts, the Store, Game Bar and security apps are protected and not listed.");
+        var preinstalled = TweakCatalog.LoadDebloatList();
+        var removable = _inventory.InstalledApps.DistinctBy(a => a.Name, StringComparer.OrdinalIgnoreCase).Where(TweakCatalog.IsRemovableApp).ToList();
+        List.Items.Add(Row(
+            Btn("Select all", () => { _pickedStore.UnionWith(removable.Select(a => a.Name)); ShowPage(); return Task.CompletedTask; }),
+            Btn("Clear", () => { _pickedStore.Clear(); ShowPage(); return Task.CompletedTask; }),
+            Btn("Remove selected", () =>
+            {
+                var chosen = removable.Where(a => _pickedStore.Contains(a.Name)).Select(a => (a.Name, Title: string.IsNullOrWhiteSpace(a.DisplayName) ? a.Name : a.DisplayName!)).ToList();
+                if (chosen.Count == 0) { Show(InfoBarSeverity.Warning, "Nothing selected", "Tick the apps you want to remove first."); return Task.CompletedTask; }
+                _pickedStore.Clear();
+                return ChangeAsync($"Remove {chosen.Count} apps", string.Join("\n", chosen.Select(c => "• " + c.Title)) + "\n\nRemoved for your account only.", "Remove",
+                    report => chosen.Select(c => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(c.Name, c.Title), _inventory!, report).Success).ToList().All(ok => ok));
+            })));
+        foreach (var a in _inventory.InstalledApps.DistinctBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
+                     .Where(TweakCatalog.IsRemovableApp).OrderBy(a => a.DisplayName ?? a.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            var title = string.IsNullOrWhiteSpace(a.DisplayName) ? a.Name : a.DisplayName!;
+            Item($"{title} {a.Name}", Text(title, a.Name, preinstalled.ContainsKey(a.Name) ? "Came with Windows" : ""),
+                Row(Tick(title, _pickedStore, a.Name), Btn("Remove", () => ChangeAsync($"Remove {title}", "Removed for your account only.", "Remove",
+                    report => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(a.Name, title), _inventory!, report).Success))));
+        }
+
+        var kept = _inventory.InstalledApps.DistinctBy(a => a.Name, StringComparer.OrdinalIgnoreCase).Where(a => !TweakCatalog.IsRemovableApp(a))
+            .Select(a => string.IsNullOrWhiteSpace(a.DisplayName) ? a.Name : a.DisplayName!).Order(StringComparer.OrdinalIgnoreCase).ToList();
+        if (kept.Count > 0)
+            List.Items.Add(new Expander
+            {
+                Header = $"Protected, can't be removed here ({kept.Count})",
+                Content = Line(string.Join("\n", kept)),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            });
+    }
+
+    private const string RevoId = "RevoUninstaller.RevoUninstaller";
+
+    private void AddRevoCard()
+    {
+        var exe = new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }
+            .Select(f => Path.Combine(Environment.GetFolderPath(f), "VS Revo Group", "Revo Uninstaller", "RevoUnin.exe"))
+            .FirstOrDefault(File.Exists);
+        Item("Revo Uninstaller", Text("Revo Uninstaller", "Removes programs along with the files and registry entries they leave behind."),
+            exe is not null
+                ? Btn("Open", () => { Open(exe); return Task.CompletedTask; })
+                : Btn("Install", () => ChangeAsync("Install Revo Uninstaller", "Downloaded from its publisher with winget.", "Install",
+                    report => new Winget(AppCatalog.Load()).Install(RevoId, line => Say(report, StepKind.Working, line)) == 0)));
+    }
+
+    // ---------- Install apps ----------
+
+    private async Task ShowAppsAsync()
+    {
+        var version = _pageVersion;
+        if (!Winget.IsAvailable) { Note("winget (App Installer) isn't installed. Get 'App Installer' from the Microsoft Store."); return; }
+        var catalog = AppCatalog.Load();
+        var winget = new Winget(catalog);
+        if (_installedApps is null)
+        {
+            Note("Checking which apps are already installed…");
+            HashSet<string> found;
+            try { found = await Task.Run(() => winget.InstalledIds()); }
+            catch { found = new(StringComparer.OrdinalIgnoreCase); }
+            _installedApps = found;
+            if (version != _pageVersion) return;
+            List.Items.Clear();
+        }
+        List.Items.Add(Row(
+            Btn("Install selected", () => AppBatchAsync(winget, catalog.Where(a => _pickedApps.Contains(a.Id) && !_installedApps!.Contains(a.Id)).ToList(), install: true)),
+            Btn("Uninstall selected", () => AppBatchAsync(winget, catalog.Where(a => _pickedApps.Contains(a.Id) && _installedApps!.Contains(a.Id)).ToList(), install: false)),
+            Btn("Clear", () => { _pickedApps.Clear(); ShowPage(); return Task.CompletedTask; })));
+        foreach (var group in catalog.GroupBy(a => a.Category))
+        {
+            Heading2(group.Key);
+            List.Items.Add(Btn($"Select all {group.Key}", () => { _pickedApps.UnionWith(group.Select(a => a.Id)); ShowPage(); return Task.CompletedTask; }));
+            foreach (var a in group.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
+            {
+                var has = _installedApps.Contains(a.Id);
+                Item($"{a.Name} {a.Description} {a.Category}", WithIcon(AppIcon(a.Id), Text(a.Name, a.Description, has ? "Installed" : "")),
+                    Row(Tick(a.Name, _pickedApps, a.Id), Btn(has ? "Uninstall" : "Install", async () =>
+                    {
+                        var verb = has ? "Uninstall" : "Install";
+                        if (_busy || !await AskAsync($"{verb} {a.Name}?", "winget gets it from the publisher and checks the download.", verb)) return;
+                        await RunAsync($"{verb}ing {a.Name}", report =>
+                        {
+                            void Out(string line) => Say(report, StepKind.Working, line);
+                            var code = has ? winget.Uninstall(a.Id, Out) : winget.Install(a.Id, Out);
+                            Say(report, code == 0 ? StepKind.Done : StepKind.Error, code == 0 ? $"{a.Name}: done." : $"{a.Name}: winget exit code {code}.");
+                            _installedApps = null; // ask again next time the page is drawn
+                            return code == 0;
+                        });
+                    })));
+            }
+        }
+        ApplySearch();
+    }
+
+    private async Task AppBatchAsync(Winget winget, IReadOnlyList<AppEntry> apps, bool install)
+    {
+        var verb = install ? "Install" : "Uninstall";
+        if (apps.Count == 0) { Show(InfoBarSeverity.Warning, "Nothing to do", $"Tick the apps you want to {verb.ToLowerInvariant()} first."); return; }
+        if (_busy || !await AskAsync($"{verb} {apps.Count} apps?", string.Join("\n", apps.Select(a => "• " + a.Name)) + "\n\nwinget gets each one from its publisher. Installing means you accept its licence.", verb)) return;
+        _pickedApps.Clear();
+        await RunAsync($"{verb}ing {apps.Count} apps", report =>
+        {
+            var ok = true;
+            foreach (var a in apps)
+            {
+                void Out(string line) => Say(report, StepKind.Working, line);
+                var code = install ? winget.Install(a.Id, Out) : winget.Uninstall(a.Id, Out);
+                Say(report, code == 0 ? StepKind.Done : StepKind.Error, code == 0 ? $"{a.Name}: done." : $"{a.Name}: winget exit code {code}.");
+                ok &= code == 0;
+            }
+            _installedApps = null;
+            return ok;
+        });
+    }
+
+    // ---------- Devices ----------
+
+    private async Task ShowDevicesAsync()
+    {
+        var version = _pageVersion;
+        Note("Reading devices…");
+        var (pci, others) = await Task.Run(() => (PciDevices.List(), PciDevices.Disableable()));
+        if (version != _pageVersion) return;
+        List.Items.Clear();
+        Note("Changes here need a restart and can be undone on the Changes page.");
+        Heading2("Interrupts");
+        foreach (var d in pci)
+        {
+            var msi = d.MsiSupported == true;
+            var warning = d.MsiSupported is null && d.MessageLimit is null ? "Its driver doesn't say it supports MSI mode. Turning it on may stop the device working." : "";
+            var text = Text(d.Name, d.PnpClass, warning);
+
+            var priority = Choice($"Priority for {d.Name}", ["Default priority", "Low", "Normal", "High"], d.DevicePriority is int p and >= 1 and <= 3 ? p : 0,
+                i => DeviceChange(d.InstanceId, d.Name, "device.interrupt-priority", i == 0 ? SettingValue.Absent : SettingValue.Of(i.ToString()), "Interrupt priority"));
+            var single = d.DevicePolicy == 4 && d.AffinityMask is { } m && ulong.PopCount(m) == 1 ? (int)ulong.TrailingZeroCount(m) : -1;
+            var cpus = Enumerable.Range(0, Math.Min(Environment.ProcessorCount, 64)).Select(i => $"CPU {i}").Prepend("Windows picks the CPU").ToList();
+            var core = Choice($"CPU for {d.Name}", cpus, single + 1,
+                i => DeviceChange(d.InstanceId, d.Name, "device.interrupt-affinity", i == 0 ? SettingValue.Absent : SettingValue.Of($"4:{1UL << (i - 1):x}"), "Interrupt CPU"));
+            text.Children.Add(Row(priority, core));
+
+            Item($"{d.Name} {d.PnpClass}", text, Switch(msi, $"MSI mode for {d.Name}",
+                () => DeviceChange(d.InstanceId, d.Name, "device.msi-mode", SettingValue.Of(msi ? "0" : "1"), "MSI mode"), "MSI on", "MSI off"));
+        }
+        Heading2("Turn devices off");
+        foreach (var d in others)
+            Item($"{d.Name} {d.PnpClass}", Text(d.Name, d.PnpClass, d.Note), Switch(d.Enabled, d.Name,
+                () => DeviceChange(d.InstanceId, d.Name, "device.enabled", SettingValue.Of(d.Enabled ? "Disabled" : "Enabled"), "Device")));
+        ApplySearch();
+    }
+
+    private static ComboBox Choice(string name, IReadOnlyList<string> items, int selected, Func<int, Task> picked)
+    {
+        var box = new ComboBox { MinWidth = 140 };
+        foreach (var i in items) box.Items.Add(i);
+        box.SelectedIndex = selected < items.Count ? selected : 0;
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, name);
+        box.SelectionChanged += async (_, _) => await picked(box.SelectedIndex);
+        return box;
+    }
+
+    private Task DeviceChange(string id, string name, string tweak, SettingValue value, string what) =>
+        ChangeAsync($"Change {what.ToLowerInvariant()}: {name}", Def(tweak).Description, "Change",
+            report => _engine.Apply(Def(tweak), new TweakTarget(id, name), _inventory!, report, value).Success);
+
+    // ---------- Cleaner ----------
+
+    private void ShowCleaner()
+    {
+        Note("Frees space from temporary files, error reports and caches. Deleted files can't be brought back.");
+        var picks = new List<(CleanCategory Category, CheckBox Box, TextBlock Size)>();
+        var analyze = new Button { Content = "Analyze" };
+        var clean = new Button { Content = "Clean selected" };
+        List.Items.Add(Row(analyze, clean));
+        foreach (var c in Cleaner.Categories())
+        {
+            var box = new CheckBox { IsChecked = c.DefaultOn, MinWidth = 0 };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(box, c.Title);
+            var text = Text(c.Title, c.Description);
+            var size = Line("Not analyzed yet");
+            text.Children.Add(size);
+            picks.Add((c, box, size));
+            Item($"{c.Title} {c.Description}", text, box);
+        }
+        analyze.Click += async (_, _) =>
+        {
+            analyze.IsEnabled = false;
+            foreach (var p in picks)
+            {
+                p.Size.Text = "Measuring…";
+                var m = await Task.Run(() => { try { return Cleaner.Measure(p.Category); } catch { return new CleanMeasure(0, 0, true); } });
+                p.Size.Text = m.Files == 0 ? m.Unreadable ? "Needs administrator to measure" : "Nothing to clean" : $"{Cleaner.Size(m.Bytes)} in {m.Files:N0} files";
+            }
+            analyze.IsEnabled = true;
+        };
+        clean.Click += async (_, _) =>
+        {
+            var chosen = picks.Where(p => p.Box.IsChecked == true).Select(p => p.Category).ToList();
+            if (_busy || chosen.Count == 0 || !await AskAsync("Clean the selected items?", string.Join("\n", chosen.Select(c => "• " + c.Title)) + "\n\nDeleted files can't be brought back.", "Clean")) return;
+            await RunAsync("Cleaning", report => Clean(chosen, report));
+        };
+    }
+
+    private bool Clean(IReadOnlyList<CleanCategory> chosen, Action<EngineStep> report)
+    {
+        long freed = 0;
+        var ok = true;
+        foreach (var c in chosen)
+            freed += Cleaner.Clean(c, includeAdminRoots: ProcessElevator.IsProcessElevated(), line => Say(report, StepKind.Working, line)).BytesFreed;
+        var admin = chosen.Where(c => c.AnyAdmin && !c.IsRecycleBin).Select(c => c.Id).ToList();
+        if (admin.Count > 0 && !ProcessElevator.IsProcessElevated())
+        {
+            try { freed += Cleaner.CleanElevated(Environment.ProcessPath!, admin).BytesFreed; }
+            catch (Exception ex) { Say(report, StepKind.Error, ex.Message); ok = false; }
+        }
+        var summary = $"Freed {Cleaner.Size(freed)}.";
+        _engine.RecordOneOff("cleaner.run", "Cleaner", string.Join(", ", chosen.Select(c => c.Title)), Cleaner.Size(freed) + " freed", summary);
+        Say(report, StepKind.Done, summary);
+        return ok;
+    }
+
+    // ---------- Hosts ----------
+
+    private void ShowHosts()
+    {
+        string content;
+        try { content = File.Exists(HostsFile.DefaultPath) ? File.ReadAllText(HostsFile.DefaultPath) : ""; }
+        catch (Exception ex) { Note($"Couldn't read the hosts file: {ex.Message}"); return; }
+
+        Task Edit(string title, Func<string, string> edit)
+        {
+            string updated;
+            try { updated = edit(content); }
+            catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)
+            {
+                Show(InfoBarSeverity.Error, title, ex.Message);
+                ShowPage();
+                return Task.CompletedTask;
+            }
+            return ChangeAsync(title, "The file is saved first, so you can undo this on the Changes page. Windows asks for administrator permission.", "Change",
+                report => _engine.Apply(Def("hosts.edit"), TweakTarget.System with { Label = "hosts file" }, _inventory!, report, SettingValue.Of(updated)).Success);
+        }
+
+        var host = new TextBox { PlaceholderText = "Site to block, for example ads.example.com", Width = 320 };
+        var address = new TextBox { Text = "0.0.0.0", Width = 140 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(address, "Address to send it to");
+        List.Items.Add(Row(host, address, Btn("Add", () =>
+        {
+            var name = host.Text.Trim();
+            var to = address.Text.Trim().Length == 0 ? "0.0.0.0" : address.Text.Trim();
+            if (HostsFile.Problem(to, name) is { } problem) { Show(InfoBarSeverity.Error, "Can't add that", problem); return Task.CompletedTask; }
+            var warning = HostsFile.Warning(name);
+            return Edit(warning is null ? $"Block or redirect {name}" : $"{warning} Still change {name}", c => HostsFile.Add(c, to, name, "added by Port of Tweaks Util"));
+        }), Btn("Block Windows telemetry", () => Edit("Block Windows telemetry servers", c => HostsPresets.Apply(c, HostsPresets.WindowsTelemetry).Content))));
+
+        List.Items.Add(Row(Btn("Refresh", () => { ShowPage(); return Task.CompletedTask; }),
+            Btn("Open folder", () => { OpenFileLocation(HostsFile.DefaultPath); return Task.CompletedTask; })));
+        foreach (var entry in HostsFile.Parse(content)
+                     .Where(e => e.Enabled || !e.Hosts.All(h => h == "localhost" || h.EndsWith("acme.com", StringComparison.OrdinalIgnoreCase))))
+        {
+            var names = string.Join(", ", entry.Hosts);
+            Item($"{names} {entry.Address}", Text(names, $"{(entry.IsBlock ? "Blocked" : "Redirected")} · {entry.Address}", entry.Comment ?? ""),
+                Row(Switch(entry.Enabled, names, () => Edit($"Turn {(entry.Enabled ? "off" : "on")} {names}", c => HostsFile.SetEnabled(c, entry.LineIndex, !entry.Enabled))),
+                    Btn("Remove", () => Edit($"Remove {names}", c => HostsFile.Remove(c, entry.LineIndex)))));
+        }
+    }
+
+    // ---------- Guides ----------
+
+    private static HyperlinkButton Link(string text, string url)
+    {
+        var link = new HyperlinkButton { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, Padding = new Thickness(0) };
+        if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps) link.NavigateUri = uri;
+        return link;
+    }
+
+    private void ShowGuides()
+    {
+        string[] levels = ["Windows settings", "Also BIOS settings", "Also overclocking", "Also firmware"];
+        var level = Choice("Which guides to show", levels, Math.Clamp(_settings.RiskTolerance, 0, 3), i =>
+        {
+            _settings.RiskTolerance = i;
+            _settings.Save();
+            ShowPage();
+            return Task.CompletedTask;
+        });
+        Item("", Text("How far to go", "Guides above this level are hidden."), level);
+        if (_inventory is not null) List.Items.Add(DeviceSelector());
+
+        if (_inventory is null) return;
+        foreach (var g in _engine.Catalog.Guides.Where(g => g.Risk <= _settings.RiskTolerance).OrderBy(g => g.Risk))
+        {
+            if (!Conditions.Check(g, View, TweakTarget.System).Applies) continue;
+            var body = new StackPanel { Spacing = 6 };
+            foreach (var (step, i) in g.Steps.Select((s, i) => (s, i))) body.Children.Add(Line($"{i + 1}. {step}", "BodyTextBlockStyle"));
+            foreach (var link in g.Links) body.Children.Add(Link(link, link));
+            var text = Text(g.Title, g.Description);
+            text.Children.Add(new Expander { Header = "Steps", Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left });
+            Item($"{g.Title} {g.Description}", text);
+        }
+
+        Heading2("Tweaks this app won't do, and why");
+        foreach (var myth in TweakCatalog.LoadMyths())
+        {
+            var text = Text(myth.Title, myth.Verdict, myth.Why);
+            if (myth.Link is { Length: > 0 } url) text.Children.Add(Link("Source", url));
+            Item($"{myth.Title} {myth.Why}", text);
+        }
+    }
+
+    // ---------- Report ----------
+
+    private void ShowReport()
+    {
+        if (_inventory is null || _health is null) return;
+        var inventory = _inventory;
+        var health = _health;
+
+        Task Save(string extension, Func<string> render)
+        {
+            try
+            {
+                var file = Path.Combine(AppPaths.ReportFolder(), $"PoTU-report-{inventory.CollectedAt:yyyy-MM-dd_HHmm}.{extension}");
+                File.WriteAllText(file, render(), new UTF8Encoding(false));
+                Show(InfoBarSeverity.Success, "Report saved", file);
+            }
+            catch (Exception ex) { Show(InfoBarSeverity.Error, "Couldn't save the report", ex.Message); }
+            return Task.CompletedTask;
+        }
+
+        Item("", Text("Save a report", "Everything on these pages, as a file you can keep or share."), Row(
+            Btn("HTML", () => Save("html", () => HtmlReport.FromMarkdown(MarkdownReport.Render(inventory, health, _engine.Changes())))),
+            Btn("Markdown", () => Save("md", () => MarkdownReport.Render(inventory, health, _engine.Changes()))),
+            Btn("JSON", () => Save("json", () => Json.Report(inventory, health))),
+            Btn("Open folder", () =>
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{AppPaths.ReportFolder()}\"") { UseShellExecute = false })?.Dispose();
+                return Task.CompletedTask;
+            })));
+    }
+}

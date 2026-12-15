@@ -1,3 +1,4 @@
+using Tweaker.Core;
 using System.Collections.ObjectModel;
 using System.Windows;
 using System.Windows.Media;
@@ -20,11 +21,7 @@ public sealed class TweakRowVm
     private TweakDefinition Def => Row.Definition;
     public string Title => Def.Title;
     /// <summary>For a watched kernel value, its own note; otherwise the tweak's description.</summary>
-    public string Description => Def.Target == "regvalues" && RegistryValueList.Find(Def, Row.Target.Id) is { } v
-        ? $"{v.Note} Windows default: {(v.Default is int d ? d.ToString() : "not set")}."
-        : Def.Target == "service" && ServiceList.Find(Def, Row.Target.Id) is { } sv
-            ? $"{sv.Note} Service name: {sv.Name}."
-            : Def.Description;
+    public string Description => Row.ItemDescription;
     public string Category => Def.Category.ToUpperInvariant();
     private WatchedValue? Watched => Def.Target == "regvalues" ? RegistryValueList.Find(Def, Row.Target.Id) : null;
     private static string HiveName(string h) => h == "HKCU" ? "HKEY_CURRENT_USER" : "HKEY_LOCAL_MACHINE";
@@ -35,6 +32,7 @@ public sealed class TweakRowVm
     public string OpenLabel => Def.Open switch
     {
         "ms-settings:windowsdefender" => "Open Windows Security",
+        "windowsdefender://threatsettings" => "Open Tamper Protection setting",
         var o when o.StartsWith("ms-settings:", StringComparison.Ordinal) => "Open in Settings",
         var o when o.StartsWith("regedit:", StringComparison.Ordinal) => "Open in Registry Editor",
         "devmgmt.msc" => "Open Device Manager",
@@ -66,10 +64,9 @@ public sealed class TweakRowVm
     public bool IsSwitch => !IsAction;
     public bool IsOptional => !Def.Recommend;
     /// <summary>One switch for both directions: its position is what the PC is set to now.</summary>
-    public bool TwoWay => Def.OffValue is not null;
-    public bool IsOn => TwoWay ? Row.Current == Row.Desired : Row.State == RowState.Applied;
-    public bool CanToggle => Row.State is RowState.Recommended or RowState.Optional or RowState.Applied
-        || (TwoWay && Row.State == RowState.AlreadyGood);
+    public bool TwoWay => Row.TwoWay;
+    public bool IsOn => Row.IsOn;
+    public bool CanToggle => Row.CanToggle;
     /// <summary>Boot settings can only be read by an administrator, so the switch offers an elevated restart.</summary>
     public bool NeedsRestartAsAdmin => !ReadOnly && Row.State == RowState.Unreadable && Row.Definition.Provider == "bcd.option"
         && !Tweaker.Apply.ProcessElevator.IsProcessElevated();
@@ -100,7 +97,7 @@ public sealed class TweakRowVm
     // ---------- Compact tile (Optimizer-style grid) ----------
 
     /// <summary>For per-item tweaks (apps, monitors, adapters) the item is the title; otherwise the tweak's own title.</summary>
-    public string TileTitle => Def.Target is "appx" or "regvalues" or "service" ? Row.Target.Label : Def.Title;
+    public string TileTitle => Row.ItemTitle;
 
     public string TileSubtitle => Def.Target is "display" or "adapter" or "amdgpu" ? $"on {Row.Target.Label}" : "";
 
@@ -712,8 +709,10 @@ public sealed partial class MainViewModel
                 .Select(c => _engine.Undo(c, report)).ToList().All(r => r.Success));
 
     /// <summary>Creates a System Restore point on request (Dashboard / Options button).</summary>
-    public Task CreateRestorePointAsync() =>
-        RunAsync("Creating a System Restore point", report =>
+    public async Task<bool> CreateRestorePointAsync()
+    {
+        var made = false;
+        await RunAsync("Creating a System Restore point", report =>
         {
             report(new EngineStep(StepKind.Working, "Asking Windows for a restore point (it will ask for admin permission)", DateTimeOffset.Now));
             var rp = _elevator.CreateRestorePoint("Port of Tweaks Util: manual restore point");
@@ -724,8 +723,10 @@ public sealed partial class MainViewModel
                 ProcessElevator.RestorePointResult.Declined => "You declined the admin prompt, so no restore point was made.",
                 _ => "System Restore isn't available. It may be turned off in System Protection settings.",
             }, DateTimeOffset.Now));
-            return rp is ProcessElevator.RestorePointResult.Created or ProcessElevator.RestorePointResult.Skipped;
+            return made = rp is ProcessElevator.RestorePointResult.Created or ProcessElevator.RestorePointResult.Skipped;
         });
+        return made;
+    }
 
     /// <summary>Applies the previewed recommended tweaks one at a time, optionally after a System Restore point.</summary>
     public Task ApplyAllAsync(IReadOnlyList<TweakRowVm> rows, bool restorePoint) =>

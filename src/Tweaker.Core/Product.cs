@@ -11,6 +11,9 @@ public static class Product
 
     private static string? _dataFolder;
 
+    /// <summary>The folder holding the exe the user started. Set this first if the program runs from somewhere else.</summary>
+    public static string AppFolder { get; set; } = AppContext.BaseDirectory;
+
     /// <summary>
     /// Where the app keeps its own data (change journal, backups, logs, settings). Portable first: a "Data" folder next to
     /// the executable, so the app can run from a USB stick. Falls back to %LOCALAPPDATA% when that folder can't be written
@@ -22,7 +25,7 @@ public static class Product
     private static string ResolveDataFolder()
     {
         var legacy = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), FolderName);
-        var portable = Path.Combine(AppContext.BaseDirectory, "Data");
+        var portable = Path.Combine(AppFolder, "Data");
         try
         {
             if (!Directory.Exists(portable) && File.Exists(Path.Combine(legacy, "changes.jsonl"))) return legacy;

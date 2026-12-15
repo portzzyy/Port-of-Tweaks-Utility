@@ -45,7 +45,23 @@ public sealed record TweakResult(bool Success, bool Changed, string Summary);
 public enum RowState { Recommended, Optional, Applied, AlreadyGood, NotApplicable, Unreadable }
 
 /// <summary>One tweak on one target. Desired describes what the tweak would set (null when it can't be read).</summary>
-public sealed record TweakRow(TweakDefinition Definition, TweakTarget Target, RowState State, string Current, string? Reason, ChangeRecord? Change, string? Desired = null);
+public sealed record TweakRow(TweakDefinition Definition, TweakTarget Target, RowState State, string Current, string? Reason, ChangeRecord? Change, string? Desired = null)
+{
+    public bool TwoWay => Definition.OffValue is not null;
+    /// <summary>Where the on/off switch sits: a two-way switch follows the PC, a one-way one follows this app's changes.</summary>
+    public bool IsOn => TwoWay ? Current == Desired : State == RowState.Applied;
+    public bool CanToggle => State is RowState.Recommended or RowState.Optional or RowState.Applied
+        || (TwoWay && State == RowState.AlreadyGood);
+
+    /// <summary>For list tweaks (services, watched values, apps) the item is the title, not the shared tweak title.</summary>
+    public string ItemTitle => Definition.Target is "appx" or "regvalues" or "service" ? Target.Label : Definition.Title;
+
+    public string ItemDescription => Definition.Target == "regvalues" && RegistryValueList.Find(Definition, Target.Id) is { } v
+        ? $"{v.Note} {(v.Default is int d ? $"Windows default: {d}." : "Windows leaves this unset by default.")}"
+        : Definition.Target == "service" && ServiceList.Find(Definition, Target.Id) is { } s
+            ? $"{s.Note} Service name: {s.Name}."
+            : Definition.Description;
+}
 
 public sealed class VerificationException(string message) : Exception(message);
 

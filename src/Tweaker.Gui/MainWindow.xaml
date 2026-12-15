@@ -634,7 +634,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <Grid Width="30" Height="30" Margin="0,0,12,0" VerticalAlignment="Center">
                                                     <Image Source="{Binding Icon}" Width="26" Height="26" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}" />
-                                                    <Border CornerRadius="7" Background="{DynamicResource AccentSoft}"
+                                                    <Border CornerRadius="4" Background="{DynamicResource AccentSoft}"
                                                             Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
                                                         <TextBlock Text="{Binding Initial}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     </Border>
@@ -745,7 +745,7 @@
                                                           IsEnabled="{Binding CanChange}" ToolTip="Select for bulk delete" />
                                                 <Grid Grid.Column="1" Width="32" Height="32" Margin="0,0,12,0" VerticalAlignment="Center">
                                                     <Image Source="{Binding Icon}" Width="28" Height="28" Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}}" />
-                                                    <Border CornerRadius="7" Background="{DynamicResource AccentSoft}"
+                                                    <Border CornerRadius="4" Background="{DynamicResource AccentSoft}"
                                                             Visibility="{Binding HasIcon, Converter={StaticResource BoolVis}, ConverterParameter=invert}">
                                                         <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     </Border>
@@ -853,7 +853,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <CheckBox VerticalAlignment="Center" Margin="0,0,10,0" IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                                           IsEnabled="{Binding CanRemove}" ToolTip="Select to remove" />
-                                                <Border Grid.Column="1" Width="32" Height="32" CornerRadius="7" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Border Grid.Column="1" Width="32" Height="32" CornerRadius="4" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,8,0">
@@ -1002,7 +1002,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
-                                                <Border Width="32" Height="32" CornerRadius="7" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                <Border Width="32" Height="32" CornerRadius="4" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
                                                     <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                 </Border>
                                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -1440,7 +1440,7 @@
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Width="32" Height="32" CornerRadius="7" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                    <Border Width="32" Height="32" CornerRadius="4" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
                                                         <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                     </Border>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
@@ -1471,7 +1471,7 @@
                                                             <ColumnDefinition Width="Auto" />
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
-                                                        <Border Width="32" Height="32" CornerRadius="7" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
+                                                        <Border Width="32" Height="32" CornerRadius="4" Background="{DynamicResource AccentSoft}" Margin="0,0,12,0" VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Initial}" FontWeight="Bold" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                                         </Border>
                                                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -1562,10 +1562,14 @@
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <TextBlock Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="0,0,16,0"
                                            Text="The change log lives on your PC. Each entry keeps the value from before the change, so Undo always restores exactly what you had." />
-                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Click="OnUndoAll" ToolTip="Undo every active change, newest first">
+                                <Button Grid.Column="1" Style="{StaticResource SecondaryButton}" Content="Create a restore point" Margin="0,0,8,0"
+                                        Click="OnCreateRestorePoint" IsEnabled="{Binding IsIdle}"
+                                        ToolTip="Makes a Windows System Restore point now. Windows allows one every 24 hours." />
+                                <Button Grid.Column="2" Style="{StaticResource SecondaryButton}" Click="OnUndoAll" ToolTip="Undo every active change, newest first">
                                     <Button.IsEnabled>
                                         <Binding Path="HasActiveChanges" />
                                     </Button.IsEnabled>
@@ -1840,7 +1844,7 @@
                 <Border.Background>
                     <RadialGradientBrush>
                         <GradientStop Color="#5B3FB8" Offset="0" />
-                        <GradientStop Color="#000E1014" Offset="1" />
+                        <GradientStop Color="#00202020" Offset="1" />
                     </RadialGradientBrush>
                 </Border.Background>
             </Border>
