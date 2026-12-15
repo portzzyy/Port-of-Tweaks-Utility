@@ -5604,6 +5604,206 @@
       "source": "Image File Execution Options PerfOptions (CpuPriorityClass), community-reported; not documented on Microsoft Learn"
     },
     {
+      "id": "kernel.priority-separation-2a",
+      "section": "registry_kernel",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl > Win32PrioritySeparation",
+      "open": "",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Short, fixed processor time slices (Win32PrioritySeparation = 0x2A)",
+      "category": "Kernel & scheduler",
+      "description": "Changes how Windows shares processor time between programs: short, fixed time slices with the normal boost for the window you are using. Some players say games feel smoother; no test here proves it. Windows' own default on Windows 10 and 11 is 2.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+        "name": "Win32PrioritySeparation",
+        "value": 42,
+        "labels": {
+          "42": "Short, fixed (0x2A)",
+          "2": "Windows default (2)"
+        },
+        "absent_label": "Not set (Windows default)"
+      },
+      "read": "HKLM\\...\\Control\\PriorityControl > Win32PrioritySeparation",
+      "apply": "Set Win32PrioritySeparation to 42 (0x2A) (administrator)",
+      "verify": "Read the value again",
+      "revert": "Write the recorded value back (the default is 2)",
+      "test": "Takes effect without a restart. Compare frame times before and after with the measuring guide; if two identical runs differ as much as the change does, it did nothing.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Community-reported. The bit layout (time-slice length, fixed or variable, foreground boost) is known, but no test proves a gain for games.",
+        "Fixed short slices can make background work such as downloads, encoding or antivirus scans a little slower while a game is open.",
+        "Undo it from the Changes page if the PC feels worse; the Kernel page's 'Reset to Windows default' also puts the value back."
+      ],
+      "source": "Win32PrioritySeparation bit fields (quantum length, fixed/variable, foreground boost), community-reported; not documented on Microsoft Learn"
+    },
+    {
+      "id": "guide.cpu-sets",
+      "kind": "guide",
+      "recommend": false,
+      "title": "CPU Sets: keep Windows off chosen cores",
+      "category": "Kernel & scheduler",
+      "description": "Lets you tell Windows to keep chosen processor cores free for a game. The app does not change this for you, because the system-wide setting is not documented and a wrong value can leave Windows with too few cores.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Use CPU Sets for one game only, with Process Lasso (free to try, made by Bitsum; download it only from bitsum.com). Do not set it for the whole system.",
+        "Step 1: install and open Process Lasso. Start your game and let it reach the main menu.",
+        "Step 2: find the game in the process list, right-click it and choose CPU Sets > Always. Tick the cores you want the game to use, then press OK. On a Ryzen X3D chip, pick the group that has the extra cache; on a hybrid Intel chip, pick the fast (performance) cores.",
+        "Step 3: play a normal session and compare frame times with and without the rule, using the measuring guide. If it is not clearly better than the difference between two identical runs, remove it.",
+        "To undo it: right-click the game > CPU Sets > Reset, or delete the rule under Options > CPU Limiter / Rules. Closing Process Lasso also stops it.",
+        "Keep it safe: never set CPU Sets on system processes, anti-cheat, drivers, or audio. Leave at least two cores free for Windows. Reserving too many cores can cause stutter and slow starts.",
+        "The app does not edit the system-wide registry value (ReservedCpuSets); Microsoft does not document it, and a wrong value is harder to undo."
+      ],
+      "source": "Microsoft Learn: CPU Sets (SetProcessDefaultCpuSets, SetSystemCpuSet). The system-wide registry value is not documented."
+    },
+    {
+      "id": "services.text-input-off",
+      "section": "services",
+      "where": "Services (services.msc) > Text Input Management Service > Startup type",
+      "open": "services.msc",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off the Text Input Management Service",
+      "category": "Services",
+      "description": "Stops the service that runs typing helpers: the on-screen and touch keyboard, emoji panel, voice typing, handwriting and some language input methods. Some players turn it off hoping for less background work; no test shows a frame-rate gain. Each switch remembers the startup type it had.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "service",
+      "provider": "service.start",
+      "args": {
+        "value": "4",
+        "services": [
+          {
+            "name": "TextInputManagementService",
+            "label": "Text Input Management Service",
+            "note": "Off = touch keyboard, emoji panel (Win+.), voice typing, handwriting and some input methods may stop working."
+          }
+        ]
+      },
+      "read": "The service's Start registry value",
+      "apply": "sc.exe config TextInputManagementService start= disabled (administrator)",
+      "verify": "Read the startup type again",
+      "revert": "sc.exe config with the recorded startup type",
+      "test": "services.msc shows the service as Disabled; after a restart it's not running.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Problems it can cause: the touch keyboard, emoji panel, voice typing and handwriting can stop working, and on some Windows 11 builds typing in the Start menu or search box can fail or lag.",
+        "Typing in normal programs with a physical keyboard usually still works, but language input methods that rely on it may not.",
+        "If typing misbehaves, undo it from the Changes page and restart. It does not turn a process into a keystroke logger or remove one; the 'tracking every keystroke' claim is not documented."
+      ],
+      "source": "Service name TextInputManagementService; effect on frame rate is not documented or measured"
+    },
+    {
+      "id": "guide.process-lasso",
+      "kind": "guide",
+      "recommend": false,
+      "title": "Process Lasso: set priorities and cores per program",
+      "category": "Kernel & scheduler",
+      "description": "A separate, paid program that sets each program's priority and which cores it may use. The app does not install or run it for you.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Download Process Lasso only from bitsum.com. It is a separate program; the app does not install or run it. Check the licence first, as the free version has limits.",
+        "Step 1: open it and leave Windows' own settings alone. Only change one program at a time.",
+        "Step 2 (priority): right-click your game > Priority class > Always > High. Do not use Realtime; it can freeze the whole PC. Avoid 'Idle' for programs you need, such as audio, overlays and anti-cheat.",
+        "Step 3 (optional): right-click a heavy background program (a browser or launcher) > Priority class > Always > Below normal, so it takes less processor time from the game.",
+        "Step 4: leave ProBalance on its default. Turn the memory-cleaning features off; trimming memory makes Windows reload it from disk, which tends to add stutter.",
+        "Step 5: test with a normal play session and compare frame times using the measuring guide. If there is no clear gain, remove the rules.",
+        "To undo it: right-click the program > Priority class > Reset, or delete the rule under Options. Uninstalling Process Lasso removes everything it changed.",
+        "Who it helps: mostly processors with two kinds of core groups (Ryzen X3D, hybrid Intel). On a normal processor, no test here shows a gain."
+      ],
+      "source": "Process Lasso by Bitsum (third-party, paid); uses documented Windows priority and CPU Set functions. Frame-rate gains are not measured here."
+    },
+    {
+      "id": "guide.clock-locking",
+      "kind": "guide",
+      "recommend": false,
+      "title": "Locking CPU and GPU clocks",
+      "category": "Overclocking",
+      "description": "Holding the processor or graphics card at one fixed speed instead of letting it rise and fall. It can make frame times steadier, but it adds heat and power use.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What it does: normally clocks go up and down with load, and each change can cause a tiny pause. Locking holds them still, which can make frame times steadier in some games. This is mostly useful when you are already overclocking, and you set it in your BIOS or the maker's own tool, not here.",
+        "How to do it safely: change one thing at a time, start with a small step, and test with a game and a stress test for at least half an hour before keeping it. Write down your starting values so you can go back.",
+        "Problems it can cause: higher idle heat and power use, shorter life if voltage is raised too, crashes or black screens if the speed is too high, and the processor may lose its ability to slow down and save power. Some graphics cards drop their clocks anyway when they get hot.",
+        "Do not combine it with a high voltage unless you have good cooling and know the safe limits for your chip. The app does not change clocks for you.",
+        "Undo it by resetting the BIOS or the tool to default settings."
+      ],
+      "source": "Maker overclocking guidance (AMD, Intel, NVIDIA tools); frame-time gains are not measured here"
+    },
+    {
+      "id": "guide.ram-overclocking",
+      "kind": "guide",
+      "recommend": false,
+      "title": "RAM overclocking: XMP / EXPO and manual timings",
+      "category": "Overclocking",
+      "description": "Making memory run faster than its default speed. Turning on XMP or EXPO is the simple, safe step; changing timings and voltages by hand is for experienced users.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Step 1, the safe one: open your BIOS and switch on XMP (Intel) or EXPO (AMD). It loads the speed and timings your memory was sold at. Save, restart, and confirm the speed in Task Manager > Performance > Memory.",
+        "Step 2, manual changes: only after step 1 is stable. Change one setting at a time, in small steps, and test each with a memory test for hours, not minutes. Keep a note of every value.",
+        "Problems it can cause: crashes, black screens, corrupted files and a Windows install that will not start. Errors can be silent, so a PC that 'seems fine' can still be corrupting data. Raising voltage adds heat and can shorten the life of the memory and the processor's memory controller.",
+        "It can void a warranty with some makers. Keep the Clear CMOS button or jumper in mind: it resets the BIOS to defaults if the PC will not start.",
+        "Do not copy someone else's voltages or timings; chips differ. The app does not change BIOS settings."
+      ],
+      "source": "Memory and motherboard maker documentation (XMP, EXPO); gains depend on the game and are not measured here"
+    },
+    {
+      "id": "guide.nvidia-registry-keys",
+      "kind": "guide",
+      "recommend": false,
+      "title": "NVIDIA driver registry keys: what they are and the risks",
+      "category": "Graphics",
+      "description": "Hidden NVIDIA driver settings in the registry. NVIDIA publishes the names, but not what each one does on Windows, so the app does not change them.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What they are: the NVIDIA driver reads extra settings from the registry, under the display-adapter class key (HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000, the number can differ). NVIDIA lists many of the names in its open-source kernel module code, in the file nvrm_registry.h.",
+        "Why the app does not change them: a name appearing in that file does not prove it does anything on Windows, and a wrong value can be ignored or can break the driver. Nothing here proves a frame-rate gain.",
+        "If you still try one: back up the key first (export it from regedit), change one value at a time, and test with a game. Spell the name exactly and use the right value type; a mistyped name does nothing.",
+        "Problems it can cause: black screens, driver resets, crashes in games, or no picture at start-up. To undo it, delete the value you added, or reinstall the driver with the clean option.",
+        "The settings in the NVIDIA Control Panel and NVIDIA's own switches in this app are the supported way to get the same results."
+      ],
+      "source": "NVIDIA open-gpu-kernel-modules (nvrm_registry.h) lists names; effects on Windows are not documented"
+    },
+    {
       "id": "windows.task-view-off",
       "section": "windows",
       "where": "Settings > Personalization > Taskbar > Task view",

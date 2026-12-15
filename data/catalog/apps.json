@@ -55,6 +55,7 @@
     {"id": "sordum.WindowsUpdateBlocker", "name": "Windows Update Blocker", "category": "Privacy & debloat", "description": "A switch that stops Windows Update for good, and turns it back on."},
     {"id": "MedalB.V.Medal", "name": "Medal", "category": "Video & sound", "description": "Game clip recorder and sharing."},
     {"id": "BitSum.ProcessLasso", "name": "Process Lasso", "category": "System & tools", "description": "Keeps game process priority and CPU affinity set for you."},
+    {"id": "WinsiderSS.SystemInformer", "name": "Process Hacker (System Informer)", "category": "System & tools", "description": "Process Hacker's current name: a detailed task manager that shows what every process, service and network connection is doing."},
     {"id": "WinDirStat.WinDirStat", "name": "WinDirStat", "category": "System & tools", "description": "Shows what is filling your drives."},
     {"id": "Microsoft.Sysinternals.Autoruns", "name": "Autoruns", "category": "System & tools", "description": "Every program that starts with Windows, in detail."},
     {"id": "OO-Software.ShutUp10", "name": "O&O ShutUp10++", "category": "Privacy & debloat", "description": "Free privacy tool: one switch per Windows telemetry and tracking setting."},
