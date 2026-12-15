@@ -78,7 +78,7 @@ Requires the .NET 10 SDK.
 ```
 dotnet build Tweaker.slnx
 dotnet test Tweaker.slnx
-dotnet publish src/Tweaker.Gui -c Release -r win-x64 -o publish/win-x64
+dotnet publish src/Tweaker.WinUI -c Release -r win-x64 -p:Platform=x64 -o publish/win-x64   # use win-arm64 / ARM64 for ARM
 dotnet publish src/Tweaker.Cli -c Release -r win-x64 -o publish/win-x64
 ```
 
@@ -87,7 +87,7 @@ dotnet publish src/Tweaker.Cli -c Release -r win-x64 -o publish/win-x64
 | `Tweaker.Core` | Models, health rules, tweak catalog and report formatting. No OS access. |
 | `Tweaker.Probes` | Read-only collectors. |
 | `Tweaker.Apply` | The only code that writes settings. |
-| `Tweaker.Gui` | WPF app, `PortOfTweaksUtil.exe`. |
+| `Tweaker.WinUI` | The app, `PortOfTweaksUtil.exe` (WinUI 3). Not in the solution file; publish it with the command above. |
 | `Tweaker.Cli` | Command-line app, `potu.exe`. |
 | `Tweaker.Tests` | xUnit tests. |
 

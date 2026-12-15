@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    The WinUI 3 version of the window, being built beside Tweaker.Gui until it can do everything that one does.
+    The app window (WinUI 3). It replaced the old WPF window.
       dotnet publish src/Tweaker.WinUI -c Release -r win-x64 -p:Platform=x64
   -->
   <PropertyGroup>
