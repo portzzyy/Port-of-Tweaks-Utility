@@ -202,6 +202,14 @@ public sealed partial class MainWindow : Window
         if (PageIntros.TryGetValue(Page, out var intro)) Note(intro);
         List.Items.Add(DeviceSelector());
         AddPageTools();
+        if (Page == "gpu" && _inventory is { } inv)
+        {
+            // Say plainly which card this PC has, so the NVIDIA / AMD / Intel labels on the cards make sense.
+            var cards = inv.Gpus.Where(g => g.IsPhysical).Select(g => g.Name).Where(n => !string.IsNullOrWhiteSpace(n)).ToList();
+            Note(cards.Count > 0
+                ? $"Your graphics card: {string.Join(" and ", cards)}. Only tweaks for this card are shown, and each one says which brand it is for."
+                : "No graphics card was detected, so only the tweaks that work on any card are shown.");
+        }
 
         if (ViewingOther && _otherRows is null) { Load(ReadOtherRowsAsync); Note("Reading…"); return; }
         var source = ViewingOther ? _otherRows! : _rows;
