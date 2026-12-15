@@ -49,32 +49,7 @@ public sealed partial class MainWindow : Window
             PlaySplash();
             if (_settings.ScanOnLaunch) await ScanAsync();
             else { BuildNavigation(); ShowPage(); }
-            await ShowWelcomeAsync();
         };
-    }
-
-    /// <summary>One short explanation the first time the app opens. Skipped on the test machines so it can't block the page test.</summary>
-    private async Task ShowWelcomeAsync()
-    {
-        if (_settings.WelcomeShown || Environment.GetEnvironmentVariable("GITHUB_ACTIONS") == "true") return;
-        _settings.WelcomeShown = true;
-        _settings.Save();
-        var points = new[]
-        {
-            "Nothing changes until you press a switch or a button. The first scan only reads your PC.",
-            "Every change is saved in a list on the Changes page, so you can undo it.",
-            "Each tweak says what it does, what problems it can cause, and how good the evidence is.",
-            "Tweaks marked Not recommended have no proof they help. They are there if you want to try them.",
-            "Change one thing at a time, then test a game before you keep it. The Guides page shows how to measure.",
-            "This app never turns off Windows Update, Defender, SmartScreen or other security features.",
-        };
-        var body = new StackPanel { Spacing = 8 };
-        foreach (var p in points) body.Children.Add(Line("•  " + p, "BodyTextBlockStyle"));
-        await new ContentDialog
-        {
-            XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme, Title = "Welcome to Port of Tweaks",
-            CloseButtonText = "Got it", Content = new ScrollViewer { Content = body },
-        }.ShowAsync();
     }
 
     private static StackPanel Brand()

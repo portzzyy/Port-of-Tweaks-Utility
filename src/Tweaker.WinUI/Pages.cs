@@ -122,6 +122,9 @@ public sealed partial class MainWindow
         var (verdict, chip) = _health.StabilityGate ? ("Fix stability first", "ChipRecommended")
             : serious == 0 ? ("Healthy", "ChipGood") : ("Needs attention", "ChipOptional");
 
+        var hello = Line($"Welcome, {Environment.UserName}", "TitleTextBlockStyle");
+        hello.Margin = new Thickness(0, 4, 0, 0);
+        List.Items.Add(hello);
         Heading2("Health check");
         var summary = Text(_health.StabilityGate ? "Fix stability before tuning" : serious == 0 ? "No problems found" : $"{serious} thing{(serious == 1 ? "" : "s")} worth a look",
             _health.StabilityGate
