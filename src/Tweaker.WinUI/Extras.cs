@@ -37,14 +37,25 @@ public sealed partial class MainWindow
         if (_settings.SkipIntro || Environment.GetCommandLineArgs().Contains(ReopenOptions)) { Splash.Visibility = Visibility.Collapsed; return; }
         SplashLogo.Source = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "port.png")));
 
-        // The glow takes the accent colour, faded out toward the edge.
         var accent = ((SolidColorBrush)Application.Current.Resources["AccentFillColorDefaultBrush"]).Color;
+        // The glow behind the boat takes the accent colour, faded out toward the edge. It is gone before the name appears.
         SplashGlow.Fill = new RadialGradientBrush
         {
             GradientStops =
             {
                 new GradientStop { Color = Windows.UI.Color.FromArgb(70, accent.R, accent.G, accent.B), Offset = 0 },
                 new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 1 },
+            },
+        };
+
+        // A faint wash of the accent rising from the bottom, so the backdrop is not flat.
+        SplashSky.Fill = new LinearGradientBrush
+        {
+            StartPoint = new Windows.Foundation.Point(0, 0), EndPoint = new Windows.Foundation.Point(0, 1),
+            GradientStops =
+            {
+                new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 0.3 },
+                new GradientStop { Color = Windows.UI.Color.FromArgb(34, accent.R, accent.G, accent.B), Offset = 1 },
             },
         };
 
@@ -70,6 +81,7 @@ public sealed partial class MainWindow
         Animate(SplashGlow, "Opacity", 0, 1, 0.7);
         Animate(SplashGlowScale, "ScaleX", 0.7, 1, 1.8, ease: Out());
         Animate(SplashGlowScale, "ScaleY", 0.7, 1, 1.8, ease: Out());
+        Animate(SplashGlow, "Opacity", 1, 0, 0.3, 1.2);
         Animate(SplashWaveBackShift, "X", 0, 300, 2.4);
         Animate(SplashWaveMidShift, "X", 0, -300, 2.0);
         Animate(SplashWaveFrontShift, "X", 0, 300, 1.6);
