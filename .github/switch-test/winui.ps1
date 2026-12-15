@@ -29,7 +29,12 @@ Start-Sleep 2; Shot 'splash'
 Start-Sleep 12; Shot 'home'
 $sel = [System.Windows.Automation.SelectionItemPattern]::Pattern
 $prop = New-Object System.Windows.Automation.PropertyCondition($A::IsSelectionItemPatternAvailableProperty, $true)
-$items = @($main.FindAll($Tree::Descendants, $prop))
+# The menu is built after the first scan, which is slow on the ARM runner: wait up to 90 s for it.
+foreach ($try in 1..30) {
+    $items = @($main.FindAll($Tree::Descendants, $prop))
+    if ($items.Count -ge 5 -or $app.HasExited) { break }
+    Start-Sleep 3
+}
 Write-Host "Selectable items: $($items.Count)"
 $n = 0
 foreach ($it in $items) {
