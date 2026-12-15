@@ -538,6 +538,23 @@ public sealed partial class MainWindow : Window
         await RunAsync($"Running: {Name(row)}", report => _engine.Apply(row.Definition, row.Target, _inventory!, report).Success);
     }
 
+    // After the engine has changed the setting, read it back and (on failure) rolled it back, say so in plain words.
+    private static string Outcome(string what, bool success)
+    {
+        (string From, string Ok, string Bad)[] map =
+        [
+            ("Switching on: ", "You switched on: ", "Couldn't switch on: "),
+            ("Switching off: ", "You switched off: ", "Couldn't switch off: "),
+            ("Running: ", "Done: ", "Didn't work: "),
+            ("Undoing: ", "Undone: ", "Couldn't undo: "),
+            ("Enabling at startup: ", "Enabled at startup: ", "Couldn't enable: "),
+            ("Disabling at startup: ", "Disabled at startup: ", "Couldn't disable: "),
+        ];
+        foreach (var (from, ok, bad) in map)
+            if (what.StartsWith(from, StringComparison.Ordinal)) return (success ? ok : bad) + what[from.Length..];
+        return success ? what + ": done" : what + ": failed";
+    }
+
     private async Task RunAsync(string what, Func<Action<EngineStep>, bool> job)
     {
         SetBusy(true);
@@ -564,7 +581,7 @@ public sealed partial class MainWindow : Window
 
         var notes = steps.Where(s => s.Kind is StepKind.Error or StepKind.Warning).Select(s => s.Text).ToList();
         if (notes.Count == 0 && steps.Count > 0) notes.Add(steps[^1].Text);
-        Show(success ? InfoBarSeverity.Success : InfoBarSeverity.Error, what, string.Join("\n", notes));
+        Show(success ? InfoBarSeverity.Success : InfoBarSeverity.Error, Outcome(what, success), string.Join("\n", notes));
         try { await ReadRowsAsync(); }
         catch (Exception ex) { Show(InfoBarSeverity.Error, "Couldn't re-read your settings", ex.Message); }
         finally { SetBusy(false); }
