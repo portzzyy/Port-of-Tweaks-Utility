@@ -97,7 +97,7 @@ public sealed partial class MainWindow
             var counts = $"{group.Count()} tweak{(group.Count() == 1 ? "" : "s")}";
             if (recommended > 0) counts += $" · {recommended} recommended";
             if (applied > 0) counts += $" · {applied} changed";
-            var header = new StackPanel { Padding = new Thickness(0, 4, 0, 4) };
+            var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(0, 0, 0, 0) };
             header.Children.Add(Line(group.Key, "BodyStrongTextBlockStyle"));
             header.Children.Add(Line(counts));
 
