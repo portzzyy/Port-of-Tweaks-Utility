@@ -17,7 +17,7 @@ public sealed partial class MainWindow
     [
         ("Updates and security", ["update.", "security."]),
         ("Gaming and capture", ["game-mode", "gamebar", "recording", "capture-", "game-dvr"]),
-        ("Mouse and keyboard", ["mouse", "keys-shortcut", "typing", "touch-keyboard"]),
+        ("Mouse and keyboard", ["mouse", "keys-shortcut", "typing", "touch-keyboard", "keyboard-fast", "cursor-blink"]),
         ("Accessibility", ["narrator", "magnifier"]),
         ("File Explorer", ["explorer", "show-file", "show-hidden"]),
         ("Search", ["search"]),

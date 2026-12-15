@@ -11116,6 +11116,273 @@
       "source": "Winaero Tweaker documentation"
     },
     {
+      "id": "guide.shutup10",
+      "kind": "guide",
+      "title": "Use O&O ShutUp10++ safely",
+      "category": "Privacy",
+      "description": "O&O ShutUp10++ is a free tool with one switch for each Windows privacy and tracking setting. It is a good second opinion on what this app changed.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What it does: it lists Windows privacy settings (telemetry, ads, location, app permissions) as on/off switches with a green, yellow or red mark for how safe each one is.",
+        "Install it from the Install apps page and open it. Before changing anything, open the Actions menu and make a restore point if Windows offers one.",
+        "Change one group at a time. Start with only the green (recommended) switches, then restart and check that Windows, your apps and your games still work.",
+        "Problems it can cause: turning off location, Store or app-permission switches can break maps, weather, the Store and some game launchers. Yellow and red switches are the ones most likely to cause trouble.",
+        "Leave alone any switch about Windows Update, Microsoft Defender or SmartScreen. This app never touches those and so should you.",
+        "To undo, use Actions > Undo all changes (or set the Windows default for a switch), then restart."
+      ],
+      "source": "O&O ShutUp10++ built-in descriptions; effects of each switch are not measured here"
+    },
+    {
+      "id": "guide.privacy-sexy",
+      "kind": "guide",
+      "title": "Use privacy.sexy without surprises",
+      "category": "Privacy",
+      "description": "privacy.sexy builds a privacy and cleanup script from a list of options. You can read every line of the script before it runs.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What it does: you pick options on the website or in the app, and it makes a script that changes the Windows settings you chose. Every option shows the exact commands it will run.",
+        "Install it from the Install apps page. Choose the 'Standard' set first, not 'Strict', and read the code panel before you run anything.",
+        "Make a restore point first, then run the script once and restart. Check that Windows, your apps and your games still work.",
+        "Problems it can cause: the Strict set can remove apps, stop services and block connections that some programs need. Pick options one by one if you are not sure.",
+        "Untick anything about Windows Update, Microsoft Defender, SmartScreen or security features. This app never touches those and so should you.",
+        "To undo, privacy.sexy can produce a matching revert script for the same options; run it, or restore your restore point."
+      ],
+      "source": "privacy.sexy documentation; script effects are not measured here"
+    },
+    {
+      "id": "guide.wpd",
+      "kind": "guide",
+      "title": "Use WPD (Windows Privacy Dashboard) safely",
+      "category": "Privacy",
+      "description": "WPD turns Windows telemetry, some services and some tracking connections off from one window. It changes more at once than most tools, so go slowly.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What it does: it has tabs for privacy settings, services, scheduled tasks and firewall rules, and can block connections that Windows uses to send data.",
+        "Install it from the Install apps page. Make a restore point first.",
+        "Only use the Privacy tab at first. Change a few things, restart, and check that Windows, your apps and your games still work.",
+        "Problems it can cause: blocking firewall rules or turning off services can break Windows Update, the Store, sign-in and some games and launchers. The firewall tab is the riskiest.",
+        "Leave alone anything about Windows Update, Microsoft Defender or SmartScreen. This app never touches those and so should you.",
+        "To undo, use the tool's own reset or undo option for what you changed, delete the firewall rules it added, or restore your restore point."
+      ],
+      "source": "WPD documentation; effects of each setting are not measured here"
+    },
+    {
+      "id": "windows.keyboard-fast-repeat",
+      "section": "windows",
+      "where": "Control Panel > Keyboard > Repeat delay / Repeat rate",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Short repeat delay and fastest repeat rate",
+      "category": "Windows Settings",
+      "description": "Makes a held key start repeating sooner and repeat faster. Applies after you sign out and back in.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKCU",
+        "key": "Control Panel\\Keyboard",
+        "values": {
+          "KeyboardDelay": "0",
+          "KeyboardSpeed": "31"
+        },
+        "applied_label": "Short delay, fast rate",
+        "default_label": "Not applied"
+      },
+      "read": "Control Panel > Keyboard > Character repeat",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Hold a key in a text box: it starts repeating quickly (after signing out and in).",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [
+        "Holding a key can type or move too fast to control. Set the old values back if so."
+      ],
+      "source": "Microsoft Learn: SystemParametersInfo SPI_SETKEYBOARDDELAY (0 = shortest) and SPI_SETKEYBOARDSPEED (31 = fastest)"
+    },
+    {
+      "id": "windows.cursor-blink-off",
+      "section": "windows",
+      "where": "Settings > Accessibility > Text cursor > Text cursor blink",
+      "open": "ms-settings:easeofaccess-cursor",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop the text cursor blinking",
+      "category": "Windows Settings",
+      "description": "Keeps the text cursor solid instead of blinking. Applies after you sign out and back in.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.multi",
+      "args": {
+        "hive": "HKCU",
+        "key": "Control Panel\\Desktop",
+        "values": {
+          "CursorBlinkRate": "-1"
+        },
+        "applied_label": "No blinking",
+        "default_label": "Not applied"
+      },
+      "read": "Settings > Accessibility > Text cursor",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The text cursor stays solid in Notepad (after signing out and in).",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Microsoft Learn: SetCaretBlinkTime / GetCaretBlinkTime (no blinking is the 'None' setting)"
+    },
+    {
+      "id": "windows.clipboard-history-off",
+      "section": "windows",
+      "where": "Settings > System > Clipboard > Clipboard history",
+      "open": "ms-settings:clipboard",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off local clipboard history",
+      "category": "Privacy",
+      "description": "Stops Windows keeping a list of things you copied (Win+V). Copy and paste still work for the last item.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Clipboard",
+        "name": "EnableClipboardHistory",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (Windows default: Off)"
+      },
+      "read": "Settings > System > Clipboard",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Press Win+V: it offers to turn clipboard history on instead of showing a list.",
+      "requires_reboot": false,
+      "requires_admin": false,
+      "side_effects": [],
+      "source": "Microsoft Learn: Policy CSP - Privacy (AllowClipboardHistory); Settings > System > Clipboard"
+    },
+    {
+      "id": "network.tunnels-off",
+      "section": "network",
+      "where": "Registry: HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters > DisabledComponents",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off IPv6 tunnels (Teredo, 6to4, ISATAP)",
+      "category": "Network",
+      "description": "Turns off the IPv6 tunnelling that carries IPv6 over IPv4. Normal IPv6 is left on. Restart to apply.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters",
+        "name": "DisabledComponents",
+        "value": 1,
+        "labels": {
+          "1": "Tunnels off",
+          "0": "Default"
+        },
+        "absent_label": "Not set (Windows default: all on)"
+      },
+      "read": "Registry value above",
+      "apply": "Write the value",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "After a restart, 'ipconfig' no longer lists Teredo, 6to4 or ISATAP tunnel adapters.",
+      "requires_reboot": true,
+      "requires_admin": true,
+      "side_effects": [
+        "Some Xbox and game-chat features use Teredo for peer-to-peer connections, and may report a stricter NAT type. Turn it off again if that happens.",
+        "This writes the whole DisabledComponents value; if you or another tool had set other bits there, they are replaced and restored on undo."
+      ],
+      "source": "Microsoft Learn: Configure IPv6 in Windows (DisabledComponents, bit 0 = disable all tunnel interfaces)"
+    },
+    {
+      "id": "guide.memory-compression-off",
+      "kind": "guide",
+      "recommend": false,
+      "title": "Memory compression and page combining (off)",
+      "category": "Memory",
+      "description": "Two Windows memory features you can turn off with PowerShell. Whether they help depends on your RAM; they are not proven to raise FPS.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What they do: memory compression packs rarely used memory so Windows can keep more in RAM. Page combining merges identical memory pages. Turning them off saves a little CPU work, but uses more RAM.",
+        "Check first: open an administrator PowerShell and run Get-MMAgent. It shows MemoryCompression and PageCombining as True or False.",
+        "To turn off: Disable-MMAgent -MemoryCompression and/or Disable-MMAgent -PageCombining, then restart.",
+        "Problems it can cause: with 8 GB of RAM or less (or a lot of programs open) Windows may swap to disk more, which makes stutter worse. Only try it with plenty of RAM, and measure before and after.",
+        "Undo: Enable-MMAgent -MemoryCompression and Enable-MMAgent -PageCombining, then restart.",
+        "This is not recommended by default: nobody has shown a reliable FPS gain, so only keep it if your own test shows one."
+      ],
+      "source": "Microsoft Learn: Disable-MMAgent / Enable-MMAgent / Get-MMAgent; gains are not measured here"
+    },
+    {
+      "id": "guide.fullscreen-optimizations",
+      "kind": "guide",
+      "recommend": false,
+      "title": "Disable fullscreen optimizations for one game",
+      "category": "Graphics",
+      "description": "A per-game compatibility option. Try it only if one game stutters or has input lag in fullscreen.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What it does: Windows runs 'fullscreen' games through its newer windowed path (fullscreen optimizations). Turning it off for one game makes Windows treat it as classic exclusive fullscreen.",
+        "How: right-click the game's .exe (not the shortcut) > Properties > Compatibility > tick 'Disable fullscreen optimizations' > Apply. Launch the game and test.",
+        "Problems it can cause: some games lose borderless features such as quick alt-tab, and Auto HDR or G-SYNC in windowed mode may stop working for that game. On Windows 11 the optimized path is often the better one.",
+        "Undo: untick the same box. Only change one game at a time and compare frame times before and after.",
+        "The app does not write this for you, because the setting is stored against each game's .exe path."
+      ],
+      "source": "Microsoft Learn: Compatibility properties for an app (Disable fullscreen optimizations); gains are not measured here"
+    },
+    {
       "id": "timers.tsc-sync-enhanced",
       "section": "timers",
       "where": "Command prompt (administrator): bcdedit /set {current} tscsyncpolicy enhanced",
