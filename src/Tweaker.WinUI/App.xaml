@@ -28,6 +28,7 @@
                     <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#D5D7DD" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
+            <x:Double x:Key="ExpanderMinHeight">40</x:Double>
 
             <!-- Built in XAML so the colours follow the theme chosen in Options; a brush looked up from code would not. -->
             <Style x:Key="CardStyle" TargetType="Border">
