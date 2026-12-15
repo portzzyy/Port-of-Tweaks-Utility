@@ -5784,6 +5784,32 @@
       "source": "NVIDIA and AMD Resizable BAR / Smart Access Memory documentation; per-game speed changes are not measured here"
     },
     {
+      "id": "guide.easy-overclocking",
+      "kind": "guide",
+      "recommend": false,
+      "title": "Easy overclocking: the safe order, with an AI helper",
+      "category": "Overclocking",
+      "description": "A step-by-step way to overclock without guessing. Start with the settings that are built to be safe, and only go further if you still want more.",
+      "evidence": "anecdotal",
+      "risk": 2,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What overclocking is: making a part run faster than the speed it was sold at. You can gain a few percent of speed, but you also get more heat and power use, and a chance of crashes if you push too far.",
+        "Step 1, free speed first: turn on XMP or EXPO for your memory (see the RAM guides) and make sure the cooling is good. For many PCs this is all you need.",
+        "Step 2, built-in boost: on AMD, Precision Boost Overdrive is made to be safe. On Intel, use the maker's default power profile. These let the chip boost itself within limits the maker chose.",
+        "Step 3, only if you want more: change one setting at a time, in small steps, in the BIOS or the maker's own tool (Ryzen Master, Intel XTU, MSI Afterburner).",
+        "Using an AI assistant: open the Hardware page, then tell the AI your exact CPU, graphics card, RAM, motherboard and cooler. Ask for cautious starting values and where each setting is in your BIOS menu. Treat the answer as a guess, not a rule: AI can be wrong or out of date.",
+        "Always check what the AI says against the maker's own limits (the CPU and GPU spec pages). Never accept a voltage above the maker's safe limit, and do not copy someone else's settings.",
+        "Test every step: run a stress test for at least 30 minutes, then play your games. Watch the temperatures and the Dashboard for WHEA errors. Any crash, error or reboot means go back one step.",
+        "Problems it can cause: crashes, black screens, corrupted files, shorter life with high voltage, and a lost warranty with some makers. Keep the Clear CMOS guide handy.",
+        "To undo: set the BIOS or the tool back to default or Auto, or clear CMOS. The app never changes clocks or voltages for you."
+      ],
+      "source": "AMD and Intel overclocking guidance; gains are not measured here"
+    },
+    {
       "id": "guide.ram-overclocking",
       "kind": "guide",
       "recommend": false,

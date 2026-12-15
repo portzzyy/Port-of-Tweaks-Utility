@@ -19,6 +19,9 @@ public sealed class UserSettings
 
     public bool SkipIntro { get; set; }
 
+    /// <summary>The first-run welcome has been shown once.</summary>
+    public bool WelcomeShown { get; set; }
+
     /// <summary>0 Windows settings only, 1 + BIOS guides, 2 + overclocking guides, 3 + firmware guides. Chosen on first run.</summary>
     public int RiskTolerance { get; set; }
 
