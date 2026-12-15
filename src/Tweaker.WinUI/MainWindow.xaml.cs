@@ -253,8 +253,13 @@ public sealed partial class MainWindow : Window
         // A graphics-card tweak says which cards it is for, so nobody has to guess from the title.
         if (vendor.Length > 0) text.Children.Add(Line($"{vendor.ToUpperInvariant()} GRAPHICS CARDS ONLY", "SectionText"));
         text.Children.Add(Line(Name(row), "BodyStrongTextBlockStyle"));
-        text.Children.Add(Line(row.ItemDescription));
-        text.Children.Add(StateLine(row));
+        var description = Line(row.ItemDescription);
+        description.MaxLines = 2;
+        description.TextTrimming = TextTrimming.CharacterEllipsis;
+        ToolTipService.SetToolTip(description, row.ItemDescription);
+        text.Children.Add(description);
+        var stateLine = StateLine(row);
+        text.Children.Add(stateLine);
         if (t.Open.Length > 0 && CanOpen(t.Open))
         {
             var open = new HyperlinkButton
@@ -296,13 +301,14 @@ public sealed partial class MainWindow : Window
         more.Click += async (_, _) => await DetailsAsync(row);
         var links = Row(more);
         links.Spacing = 16;
+        Grid.SetColumn(links, 2);
+        stateLine.Children.Add(links);
         if (!ViewingOther && row.Change is { CanUndo: true } change)
         {
             var undo = new HyperlinkButton { Content = "Didn't help? Undo it", Padding = new Thickness(0) };
             undo.Click += async (_, _) => await RunAsync($"Undoing: {Name(row)}", report => _engine.Undo(change, report).Success);
             links.Children.Add(undo);
         }
-        text.Children.Add(links);
         var card = Card(text, control);
         if (control is ToggleSwitch { IsOn: true }) card.Style = (Style)Application.Current.Resources["CardOnStyle"];
         card.Tag = $"{Name(row)} {row.ItemDescription} {t.Category}";
@@ -314,6 +320,7 @@ public sealed partial class MainWindow : Window
         var t = row.Definition;
         var lines = new[]
         {
+            row.ItemDescription,
             t.Where.Length > 0 ? $"Where: {t.Where}" : "",
             t.Apply.Length > 0 ? $"Changes: {t.Apply}" : "",
             t.Revert.Length > 0 ? $"Undo: {t.Revert}" : "",
@@ -344,6 +351,7 @@ public sealed partial class MainWindow : Window
         var line = new Grid { ColumnSpacing = 8 };
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         line.Children.Add(Line(label, style));
         var value = Line(row.State is RowState.NotApplicable or RowState.Unreadable ? row.Reason ?? "Doesn't apply to this PC." : $"Now: {row.Current}");
         var only = row.Definition.AppliesWhen;
