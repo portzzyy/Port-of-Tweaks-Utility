@@ -35,10 +35,10 @@ jobs:
           dotnet publish src/Tweaker.Gui -c Release -r ${{ matrix.rid }} -o out-gui
           ./.github/switch-test/ui.ps1
       - name: Open the WinUI app
-        if: ${{ always() && matrix.rid == 'win-x64' }}
+        if: always()
         shell: powershell
         run: |
-          dotnet publish src/Tweaker.WinUI -c Release -r win-x64 -p:Platform=x64 -o out-winui
+          dotnet publish src/Tweaker.WinUI -c Release -r ${{ matrix.rid }} -p:Platform=${{ matrix.rid == 'win-arm64' && 'ARM64' || 'x64' }} -o out-winui
           ./.github/switch-test/winui.ps1
       - uses: actions/upload-artifact@v4
         if: always()
