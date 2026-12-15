@@ -56,7 +56,7 @@ public sealed partial class MainWindow
                 GradientStops =
                 {
                     new GradientStop { Color = accent, Offset = 0 },
-                    new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 0.85 },
+                    new GradientStop { Color = Windows.UI.Color.FromArgb(0, accent.R, accent.G, accent.B), Offset = 0.2 },
                 },
             };
 
