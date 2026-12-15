@@ -115,6 +115,10 @@ public sealed partial class MainWindow : Window
                 : _rows.Count(r => r.Definition.Section == tag && r.Definition.Kind != TweakKind.Guide && r.State == RowState.Recommended);
             item.InfoBadge = count > 0 ? new InfoBadge { Value = count } : null;
         }
+        // The Changes entry shows how many changes this app has made that can still be undone.
+        var undoable = _engine.Changes().Count(c => c.State == ChangeState.Applied && c.CanUndo);
+        foreach (var item in Nav.FooterMenuItems.OfType<NavigationViewItem>().Where(i => i.Tag as string == ChangesPage))
+            item.InfoBadge = undoable > 0 ? new InfoBadge { Value = undoable } : null;
     }
 
     private void BuildNavigation()
@@ -582,6 +586,17 @@ public sealed partial class MainWindow : Window
         var notes = steps.Where(s => s.Kind is StepKind.Error or StepKind.Warning).Select(s => s.Text).ToList();
         if (notes.Count == 0 && steps.Count > 0) notes.Add(steps[^1].Text);
         Show(success ? InfoBarSeverity.Success : InfoBarSeverity.Error, Outcome(what, success), string.Join("\n", notes));
+        // A tweak that only takes full effect after a reboot gets a Restart button right on the result banner.
+        if (success && steps.Any(x => x.Kind == StepKind.Warning && x.Text.StartsWith("Restart Windows", StringComparison.Ordinal)))
+        {
+            var restart = new Button { Content = "Restart now" };
+            restart.Click += async (_, _) =>
+            {
+                if (_busy || !await AskAsync("Restart Windows?", "Windows restarts in 15 seconds. Save your work first. You can cancel by running shutdown /a.", "Restart")) return;
+                Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 15 /c \"Port of Tweaks Util: restarting to finish your changes\"") { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
+            };
+            Status.ActionButton = restart;
+        }
         try { await ReadRowsAsync(); }
         catch (Exception ex) { Show(InfoBarSeverity.Error, "Couldn't re-read your settings", ex.Message); }
         finally { SetBusy(false); }
@@ -627,6 +642,7 @@ public sealed partial class MainWindow : Window
 
     private void Show(InfoBarSeverity severity, string title, string message)
     {
+        Status.ActionButton = null;
         Status.Severity = severity;
         Status.Title = title;
         Status.Message = message;
