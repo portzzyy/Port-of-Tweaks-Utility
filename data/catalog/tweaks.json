@@ -5760,6 +5760,29 @@
       "source": "Maker overclocking guidance (AMD, Intel, NVIDIA tools); frame-time gains are not measured here"
     },
     {
+      "id": "guide.resizable-bar",
+      "kind": "guide",
+      "recommend": false,
+      "title": "Resizable BAR (lets the CPU see all of the graphics card's memory)",
+      "category": "Graphics",
+      "description": "A BIOS setting that lets the processor reach the whole graphics memory at once. Some games get faster, some get slower, so measure each one.",
+      "evidence": "anecdotal",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "What it does: normally the processor reads graphics memory in small 256 MB pieces. Resizable BAR lets it use the whole memory in one go. It is set in your BIOS, not in Windows.",
+        "How to turn it on: update your BIOS, then in the BIOS enable 'Above 4G Decoding' and 'Resizable BAR' (names vary by board). Your graphics card must support it and be using UEFI mode.",
+        "Check it worked: NVIDIA Control Panel > System Information shows 'Resizable BAR: Yes'. On AMD, Radeon Software shows 'Smart Access Memory: Enabled'.",
+        "Problems it can cause: some games run a little faster, others a little slower, so test the games you play with it on and off. A BIOS update can fail or reset your settings, so write them down first.",
+        "NVIDIA only enables it for games on its own list. Tools such as NVIDIA Profile Inspector can force it on for others, but that is not tested here, so only try it per game and compare frame times.",
+        "Undo it by turning both settings off in the BIOS."
+      ],
+      "source": "NVIDIA and AMD Resizable BAR / Smart Access Memory documentation; per-game speed changes are not measured here"
+    },
+    {
       "id": "guide.ram-overclocking",
       "kind": "guide",
       "recommend": false,
