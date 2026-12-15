@@ -566,6 +566,12 @@ public sealed partial class MainWindow
             var body = new StackPanel { Spacing = 6 };
             foreach (var (step, i) in g.Steps.Select((s, i) => (s, i))) body.Children.Add(Line($"{i + 1}. {step}", "BodyTextBlockStyle"));
             foreach (var link in g.Links) body.Children.Add(Link(link, link));
+            if (g.Open.Length > 0 && CanOpen(g.Open))
+            {
+                var open = new HyperlinkButton { Content = "Open in Windows", Padding = new Thickness(0) };
+                open.Click += (_, _) => Open(g.Open);
+                body.Children.Add(open);
+            }
             var text = Text(g.Title, g.Description);
             text.Children.Add(new Expander { Header = "Steps", Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left });
             Item($"{g.Title} {g.Description}", text);

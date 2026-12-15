@@ -1914,6 +1914,7 @@
     {
       "id": "guide.widgets-off",
       "kind": "guide",
+      "open": "ms-settings:taskbar",
       "title": "Turn off Widgets and its news feed",
       "category": "Windows Settings",
       "description": "Windows 11 refuses to let programs change the Widgets policy, so this one is done by hand.",
