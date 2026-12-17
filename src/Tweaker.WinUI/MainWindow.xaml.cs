@@ -578,26 +578,18 @@ public sealed partial class MainWindow : Window
             return rows;
         }
 
-        // Any colour at all. One picker shows at a time, so the box stays short.
-        var pickers = new List<ColorPicker>();
-        StackPanel Custom(string name, Func<string> current, Action<string> pick)
+        // Any colour at all. The picker opens beside the box, so the preview and "Use this theme" stay on screen.
+        Button Custom(string name, Func<string> current, Action<string> pick)
         {
-            var picker = new ColorPicker { IsAlphaEnabled = false, IsMoreButtonVisible = false, Visibility = Visibility.Collapsed };
-            pickers.Add(picker);
-            picker.ColorChanged += (_, e) => { pick($"#{e.NewColor.R:X2}{e.NewColor.G:X2}{e.NewColor.B:X2}"); Refresh(); };
-            var open = new Button { Content = name };
-            open.Click += (_, _) =>
+            var picker = new ColorPicker { IsAlphaEnabled = false, IsMoreButtonVisible = false, IsColorChannelTextInputVisible = false };
+            var beside = new Flyout
             {
-                var show = picker.Visibility == Visibility.Collapsed;
-                foreach (var other in pickers) other.Visibility = Visibility.Collapsed;
-                if (!show) return;
-                picker.Color = Accent.Parse(current()); // start from the colour already chosen
-                picker.Visibility = Visibility.Visible;
+                Content = new ScrollViewer { Content = picker },
+                Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Right,
             };
-            var panel = new StackPanel { Spacing = 8 };
-            panel.Children.Add(open);
-            panel.Children.Add(picker);
-            return panel;
+            beside.Opening += (_, _) => picker.Color = Accent.Parse(current()); // start from the colour already chosen
+            picker.ColorChanged += (_, e) => { pick($"#{e.NewColor.R:X2}{e.NewColor.G:X2}{e.NewColor.B:X2}"); Refresh(); };
+            return new Button { Content = name, Flyout = beside };
         }
 
         var use = new Button { Content = "Use this theme", HorizontalAlignment = HorizontalAlignment.Stretch };
