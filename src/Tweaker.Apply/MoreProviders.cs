@@ -100,7 +100,7 @@ public sealed class NetAdapterAdvancedProvider : ISettingProvider
 
     internal static string RunPowerShell(string script)
     {
-        var psi = new ProcessStartInfo("powershell.exe")
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("powershell.exe"))
         {
             RedirectStandardOutput = true,
             RedirectStandardError = true,

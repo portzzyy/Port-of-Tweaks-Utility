@@ -36,7 +36,7 @@ public sealed class ServiceStartProvider : ISettingProvider
             "2" => "auto", "2d" => "delayed-auto", "3" => "demand", "4" => "disabled",
             _ => throw new InvalidOperationException($"Unknown startup type '{value.Value}'."),
         };
-        using var p = Process.Start(new ProcessStartInfo("sc.exe")
+        using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("sc.exe"))
         {
             ArgumentList = { "config", s.Name, "start=", mode },
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
@@ -55,7 +55,7 @@ public sealed class ServiceStartProvider : ISettingProvider
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("sc.exe")
+            using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("sc.exe"))
             {
                 ArgumentList = { verb, service },
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,

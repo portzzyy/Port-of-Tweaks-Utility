@@ -35,7 +35,7 @@ public sealed partial class MainWindow
     private void PlaySplash()
     {
         if (_settings.SkipIntro || Environment.GetCommandLineArgs().Contains(ReopenOptions)) { Splash.Visibility = Visibility.Collapsed; return; }
-        SplashLogo.Source = new BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "port.png")));
+        SplashLogo.Source = new BitmapImage(new Uri(_iconPath));
 
         var accent = ((SolidColorBrush)Application.Current.Resources["AccentFillColorDefaultBrush"]).Color;
         // The glow behind the boat takes the accent colour, faded out toward the edge. It is gone before the name appears.
@@ -291,7 +291,7 @@ public sealed partial class MainWindow
         var family = Family(nvidia ? "NVIDIACorp.NVIDIAControlPanel" : "AdvancedMicroDevicesInc-2.AMDRadeonSoftware");
         var exe = Path.Combine(pf, nvidia ? @"NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe" : @"AMD\CNext\CNext\RadeonSoftware.exe");
         if (family is not null)
-            Process.Start(new ProcessStartInfo("explorer.exe", @"shell:AppsFolder\" + family + (nvidia ? "!NVIDIACorp.NVIDIAControlPanel" : "!AMDRadeonsoftwareUWP")) { UseShellExecute = false })?.Dispose();
+            Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("explorer.exe"), @"shell:AppsFolder\" + family + (nvidia ? "!NVIDIACorp.NVIDIAControlPanel" : "!AMDRadeonsoftwareUWP")) { UseShellExecute = false })?.Dispose();
         else if (File.Exists(exe)) Start(exe);
         else Show(InfoBarSeverity.Warning, "Not installed", nvidia ? "Get NVIDIA App from nvidia.com, or the Control Panel from the Microsoft Store." : "AMD Software comes with the latest driver from amd.com.");
     }
@@ -319,7 +319,7 @@ public sealed partial class MainWindow
 
     private static (int Code, string Output) PowerCfg(params string[] args)
     {
-        var psi = new ProcessStartInfo("powercfg.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("powercfg.exe")) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
         foreach (var a in args) psi.ArgumentList.Add(a);
         using var p = Process.Start(psi)!;
         var output = p.StandardOutput.ReadToEnd() + p.StandardError.ReadToEnd();
@@ -363,7 +363,7 @@ public sealed partial class MainWindow
             var dns = Choice($"DNS for {a.Alias}", names, index < 0 ? names.Count - 1 : index,
                 i => i < presets.Count ? Net("net.dns-ipv4", "DNS", presets[i].Servers, $"Set DNS to {presets[i].Name}") : Task.CompletedTask);
             var custom = new TextBox { PlaceholderText = "1.1.1.1, 1.0.0.1", Width = 200 };
-            var dnsText = Text("DNS", $"Now: {(a.Dns.Count > 0 ? string.Join(", ", a.Dns) : "none")}{(a.DnsIsAutomatic ? " (automatic)" : "")}");
+            var dnsText = Text("DNS", "The service that turns website names into addresses. A faster one loads pages sooner; it doesn't lower game ping.", $"Now: {(a.Dns.Count > 0 ? string.Join(", ", a.Dns) : "none")}{(a.DnsIsAutomatic ? " (automatic)" : "")}");
             dnsText.Children.Add(Row(dns, custom, Btn("Set custom", () =>
             {
                 if (NetIds.NormalizeDns(custom.Text) is { } v && v != "auto") return Net("net.dns-ipv4", "DNS", v, $"Set DNS to {v}");
@@ -375,7 +375,7 @@ public sealed partial class MainWindow
             var address = new TextBox { Text = a.Address ?? "", PlaceholderText = "Address", Width = 140 };
             var mask = new TextBox { Text = a.Prefix?.ToString() ?? "24", PlaceholderText = "Subnet", Width = 120 };
             var gateway = new TextBox { Text = a.Gateway ?? "", PlaceholderText = "Gateway (router)", Width = 140 };
-            var ipText = Text("IP address", a.Dhcp ? "Automatic (the router picks)" : $"Fixed: {a.Address}/{a.Prefix}, gateway {a.Gateway}");
+            var ipText = Text("IP address", "This PC's address on your network. Leave it automatic unless you need a fixed one; a wrong one cuts the connection.", a.Dhcp ? "Automatic (the router picks)" : $"Fixed: {a.Address}/{a.Prefix}, gateway {a.Gateway}");
             ipText.Children.Add(Row(address, mask, gateway));
             ipText.Children.Add(Row(Btn("Set fixed address", () =>
             {
@@ -407,7 +407,7 @@ public sealed partial class MainWindow
                             report => _engine.Apply(Def("net.adapter-option"),
                                 new TweakTarget(NetIds.PropertyTarget(a.Alias, p.Keyword), $"{a.Alias}: {p.DisplayName}"), _inventory!, report, SettingValue.Of(p.ValidRegistry[i])).Success))
                     : null;
-                var card = Card(Text(p.DisplayName, editable ? "" : $"{p.DisplayValue} (read only)"), control);
+                var card = Card(Text(p.DisplayName, Core.Presentation.SettingHelp.ForAdapterOption(p.DisplayName), editable ? "" : $"{p.DisplayValue} (read only)"), control);
                 card.Tag = $"{a.Alias} {p.DisplayName}";
                 options.Children.Add(card);
             }
@@ -462,7 +462,7 @@ public sealed partial class MainWindow
     private static void OpenFileLocation(string path)
     {
         var argument = File.Exists(path) ? $"/select,\"{path}\"" : Path.GetDirectoryName(path) is { } dir && Directory.Exists(dir) ? $"\"{dir}\"" : null;
-        if (argument is not null) Process.Start(new ProcessStartInfo("explorer.exe", argument) { UseShellExecute = false })?.Dispose();
+        if (argument is not null) Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("explorer.exe"), argument) { UseShellExecute = false })?.Dispose();
     }
 
     private static void OpenFolder(string path)
@@ -470,7 +470,7 @@ public sealed partial class MainWindow
         var dir = Directory.Exists(path) ? path : Path.GetDirectoryName(path);
         if (string.IsNullOrEmpty(dir)) return;
         Directory.CreateDirectory(dir);
-        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = false })?.Dispose();
+        Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("explorer.exe"), $"\"{dir}\"") { UseShellExecute = false })?.Dispose();
     }
 
     private static CheckBox Tick(string name, HashSet<string> set, string key)
@@ -517,6 +517,7 @@ public sealed partial class MainWindow
         {
             if (!await AskAsync("Reset the app's options?", "The app restarts to apply the colour.", "Reset")) return;
             (_settings.SkipIntro, _settings.ScanOnLaunch, _settings.DarkMode, _settings.RiskTolerance) = (false, true, true, 0);
+            _settings.Background = null;
             _settings.Save();
             ApplyTheme();
             SaveAccent(UserSettings.PortAccent);

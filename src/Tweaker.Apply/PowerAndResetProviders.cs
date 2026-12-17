@@ -41,7 +41,7 @@ public sealed partial class PowerSettingProvider : ISettingProvider
 
     private static string PowerCfg(string args)
     {
-        using var p = Process.Start(new ProcessStartInfo("powercfg.exe", args)
+        using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("powercfg.exe"), args)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         }) ?? throw new InvalidOperationException("Couldn't start powercfg.");
@@ -173,7 +173,7 @@ public sealed class HibernateProvider : ISettingProvider
     public void Write(TweakDefinition t, TweakTarget target, SettingValue value)
     {
         var arg = value.Value == "off" ? "/hibernate off" : value.Value == "on" ? "/hibernate on" : throw new InvalidOperationException("Hibernation is on or off.");
-        using var p = Process.Start(new ProcessStartInfo("powercfg.exe", arg)
+        using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("powercfg.exe"), arg)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         }) ?? throw new InvalidOperationException("Couldn't start powercfg.");
@@ -202,7 +202,7 @@ public sealed class PowerPlanProvider : ISettingProvider
 
     private static string PowerCfg(string args)
     {
-        using var p = Process.Start(new ProcessStartInfo("powercfg.exe", args)
+        using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("powercfg.exe"), args)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         }) ?? throw new InvalidOperationException("Couldn't start powercfg.");

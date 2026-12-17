@@ -109,7 +109,7 @@ public sealed class WlanReportAction : IActionProvider
     public string Run(Action<string> progress)
     {
         progress("netsh wlan show wlanreport");
-        var psi = new ProcessStartInfo("netsh.exe", "wlan show wlanreport")
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("netsh.exe"), "wlan show wlanreport")
         {
             UseShellExecute = true, Verb = ProcessElevator.IsProcessElevated() ? "" : "runas", WindowStyle = ProcessWindowStyle.Hidden,
         };

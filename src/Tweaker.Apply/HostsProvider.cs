@@ -46,7 +46,7 @@ public sealed class HostsFileProvider : ISettingProvider
     {
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("ipconfig.exe", "/flushdns")
+            using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("ipconfig.exe"), "/flushdns")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true });
             p?.WaitForExit(10_000);
         }

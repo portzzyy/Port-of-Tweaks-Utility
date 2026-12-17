@@ -223,7 +223,9 @@ public static class Cleaner
                 var r = Clean(adminOnly, includeAdminRoots: true, line => log("CLEAN " + line));
                 freed += r.BytesFreed; deleted += r.Deleted; skipped += r.Skipped;
             }
-            File.WriteAllText(resultFile, $"{freed},{deleted},{skipped}");
+            // Never overwrites: this runs as administrator and the path came from the command line.
+            using (var f = new FileStream(resultFile, FileMode.CreateNew, FileAccess.Write))
+                f.Write(System.Text.Encoding.UTF8.GetBytes($"{freed},{deleted},{skipped}"));
             log($"CLEAN elevated: {deleted} deleted, {skipped} skipped, {freed} bytes");
             return 0;
         }

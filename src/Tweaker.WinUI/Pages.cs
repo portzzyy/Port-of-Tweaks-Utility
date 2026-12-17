@@ -573,7 +573,7 @@ public sealed partial class MainWindow
         {
             var msi = d.MsiSupported == true;
             var warning = d.MsiSupported is null && d.MessageLimit is null ? "Its driver doesn't say it supports MSI mode. Turning it on may stop the device working." : "";
-            var text = Text(d.Name, d.PnpClass, warning);
+            var text = Text(d.Name, Core.Presentation.SettingHelp.ForDeviceClass(d.PnpClass) is { Length: > 0 } what ? what : d.PnpClass, warning);
 
             var priority = Choice($"Priority for {d.Name}", ["Default priority", "Low", "Normal", "High"], d.DevicePriority is int p and >= 1 and <= 3 ? p : 0,
                 i => DeviceChange(d.InstanceId, d.Name, "device.interrupt-priority", i == 0 ? SettingValue.Absent : SettingValue.Of(i.ToString()), "Interrupt priority"));
@@ -585,7 +585,7 @@ public sealed partial class MainWindow
         }
         Heading2("Turn devices off");
         foreach (var d in others)
-            Item($"{d.Name} {d.PnpClass}", Text(d.Name, d.PnpClass, d.Note), Switch(d.Enabled, d.Name,
+            Item($"{d.Name} {d.PnpClass}", Text(d.Name, Core.Presentation.SettingHelp.ForDeviceClass(d.PnpClass) is { Length: > 0 } use ? use : d.PnpClass, d.Note), Switch(d.Enabled, d.Name,
                 () => DeviceChange(d.InstanceId, d.Name, "device.enabled", SettingValue.Of(d.Enabled ? "Disabled" : "Enabled"), "Device")));
         CardsInColumns();
         ApplySearch();
@@ -897,7 +897,7 @@ public sealed partial class MainWindow
             Btn("JSON", () => Save("json", () => Json.Report(inventory, health))),
             Btn("Open folder", () =>
             {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{AppPaths.ReportFolder()}\"") { UseShellExecute = false })?.Dispose();
+                Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("explorer.exe"), $"\"{AppPaths.ReportFolder()}\"") { UseShellExecute = false })?.Dispose();
                 return Task.CompletedTask;
             })));
     }

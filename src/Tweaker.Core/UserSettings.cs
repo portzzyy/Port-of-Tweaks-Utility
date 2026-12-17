@@ -27,6 +27,11 @@ public sealed class UserSettings
 
     public bool DarkMode { get; set; } = true;
 
+    /// <summary>The theme's background colour as #RRGGBB; null until one is chosen.</summary>
+    public string? Background { get; set; }
+
+    public string Theme => Background ?? (DarkMode ? "#2B2D31" : "#F3F3F5");
+
     /// <summary>Accent colour as #RRGGBB.</summary>
     public string Accent { get; set; } = StartingAccent;
 

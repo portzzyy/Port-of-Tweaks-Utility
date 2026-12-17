@@ -66,7 +66,7 @@ public sealed class TcpGlobalProvider : ISettingProvider
             "ecn" => ["interface", "tcp", "set", "global", $"ecncapability={v}"],
             _ => ["interface", "tcp", "set", "global", $"{p}={v}"], // rss / rsc
         };
-        var psi = new ProcessStartInfo("netsh.exe")
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("netsh.exe"))
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         };
@@ -110,8 +110,9 @@ public sealed class NetworkRepairAction(string job) : IActionProvider
     {
         foreach (var c in Commands) progress(c);
         var needsAdmin = job != "flushdns";
-        var psi = new ProcessStartInfo("cmd.exe", "/c " + string.Join(" & ", Commands))
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("cmd.exe"), "/c " + string.Join(" & ", Commands))
         {
+            WorkingDirectory = Environment.SystemDirectory, // cmd looks here first for netsh and ipconfig
             UseShellExecute = needsAdmin, Verb = needsAdmin && !ProcessElevator.IsProcessElevated() ? "runas" : "",
             CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden,
         };

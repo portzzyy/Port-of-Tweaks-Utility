@@ -97,6 +97,9 @@ public sealed class ProcessElevator(string exePath) : IElevator
         catch (IOException) { /* the exit code still reports the failure */ }
     }
 
+    private static string Hash(string text) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+
     public bool IsElevated => IsProcessElevated();
 
     public static bool IsProcessElevated()
@@ -115,13 +118,14 @@ public sealed class ProcessElevator(string exePath) : IElevator
         {
             var file = Path.Combine(Path.GetTempPath(), $"potu-request-{Guid.NewGuid():N}.txt");
             File.WriteAllText(file, payload);
-            payload = "@" + file;
+            // The helper checks the hash, so the file can't be swapped while the admin prompt is up.
+            payload = $"@{file}|{Hash(payload)}";
         }
         try { StartHelper(payload, errorId); }
         finally
         {
             ReadCache.ClearAll();
-            if (payload.StartsWith('@') && File.Exists(payload[1..])) File.Delete(payload[1..]);
+            if (payload.StartsWith('@') && File.Exists(payload[1..payload.IndexOf('|')])) File.Delete(payload[1..payload.IndexOf('|')]);
         }
     }
 
@@ -166,9 +170,10 @@ public sealed class ProcessElevator(string exePath) : IElevator
         {
             if (payload.StartsWith('@'))
             {
-                var file = payload[1..];
-                var text = File.ReadAllText(file);
-                try { File.Delete(file); } catch { /* temp file */ }
+                var parts = payload[1..].Split('|');
+                var text = File.ReadAllText(parts[0]);
+                if (parts.Length != 2 || Hash(text) != parts[1]) throw new InvalidDataException("The request file was changed.");
+                try { File.Delete(parts[0]); } catch { /* temp file */ }
                 payload = text;
             }
             var req = JsonSerializer.Deserialize<Request>(Encoding.UTF8.GetString(Convert.FromBase64String(payload)))

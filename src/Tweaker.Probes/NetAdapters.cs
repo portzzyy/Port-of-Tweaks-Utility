@@ -27,7 +27,7 @@ public static class NetAdapters
 
     public static List<NetAdapterDetail> List()
     {
-        var psi = new ProcessStartInfo("powershell.exe")
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("powershell.exe"))
         {
             RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
         };

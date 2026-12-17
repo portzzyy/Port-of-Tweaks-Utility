@@ -33,6 +33,8 @@ public sealed partial class MainWindow : Window
     private IReadOnlyList<TweakRow> _rows = [];
     private bool _busy;
     private bool _offeredRestorePoint;
+    private readonly Image _brandIcon = new() { Width = 32, Height = 32 };
+    private string _iconPath = Path.Combine(AppContext.BaseDirectory, "port.png");
 
     public MainWindow()
     {
@@ -46,24 +48,50 @@ public sealed partial class MainWindow : Window
         ApplyTheme();
         Root.Loaded += async (_, _) =>
         {
+            await ThemeIconAsync();
+            RemoveContentLayer(Nav);
             PlaySplash();
             if (_settings.ScanOnLaunch) await ScanAsync();
             else { BuildNavigation(); ShowPage(); }
         };
     }
 
-    private static StackPanel Brand()
+    private StackPanel Brand()
     {
         var brand = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-        brand.Children.Add(new Image
-        {
-            Width = 32, Height = 32,
-            Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(Path.Combine(AppContext.BaseDirectory, "port.png"))),
-        });
+        _brandIcon.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(_iconPath));
+        brand.Children.Add(_brandIcon);
         var name = Line("Port of Tweaks", "BodyStrongTextBlockStyle");
         name.VerticalAlignment = VerticalAlignment.Center;
         brand.Children.Add(name);
         return brand;
+    }
+
+    private async Task ThemeIconAsync()
+    {
+        try
+        {
+            var (png, ico) = await Palette.IconAsync(_iconPath, _settings.Theme, Core.Product.DataFolder);
+            _iconPath = png;
+            _brandIcon.Source = new Microsoft.UI.Xaml.Media.Imaging.BitmapImage(new Uri(png));
+            AppWindow.SetIcon(ico);
+        }
+        catch (Exception ex)
+        {
+            using var log = new FileLog(); // the built-in icon stays
+            log.Write($"WARN theme icon: {ex.Message}");
+        }
+    }
+
+    /// <summary>The menu control draws a see-through white sheet behind each page, which made it a different shade.</summary>
+    private static void RemoveContentLayer(DependencyObject parent)
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Grid { Name: "ContentGrid" } grid) grid.Background = null;
+            else RemoveContentLayer(child);
+        }
     }
 
     private string Page => (Nav.SelectedItem as NavigationViewItem)?.Tag as string ?? "";
@@ -387,13 +415,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowOptions()
     {
-        var theme = new ToggleSwitch { IsOn = _settings.DarkMode, OnContent = "Dark", OffContent = "Light", MinWidth = 0 };
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(theme, "Dark mode");
-        theme.Toggled += (_, _) => { _settings.DarkMode = theme.IsOn; SaveTheme(); };
-        var themeText = new StackPanel();
-        themeText.Children.Add(Line("Theme", "BodyStrongTextBlockStyle"));
-        themeText.Children.Add(Line("Dark or light."));
-        List.Items.Add(Card(themeText, theme));
+        AddThemeOption();
 
         var swatches = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
         foreach (var hex in UserSettings.AccentPresets.Prepend(UserSettings.PortAccent))
@@ -436,10 +458,67 @@ public sealed partial class MainWindow : Window
         CardsInColumns();
     }
 
-    private void SaveTheme()
+    private void AddThemeOption()
     {
-        _settings.Save();
-        ApplyTheme();
+        var text = new StackPanel();
+        text.Children.Add(Line("Theme", "BodyStrongTextBlockStyle"));
+        text.Children.Add(Line("Colours the whole app and its icon. The app restarts to apply it."));
+        var presets = new StackPanel { Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
+        var line = new StackPanel();
+        foreach (var (name, hex) in Palette.Presets)
+        {
+            var chosen = string.Equals(hex, _settings.Theme, StringComparison.OrdinalIgnoreCase);
+            var back = Accent.Parse(hex);
+            var fill = new SolidColorBrush(back);
+            var ink = new SolidColorBrush(Palette.IsLight(back) ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
+            var button = new Button { Content = chosen ? $"\u2713 {name}" : name, Background = fill, Foreground = ink };
+            foreach (var key in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" }) button.Resources[key] = fill;
+            foreach (var key in new[] { "ButtonForegroundPointerOver", "ButtonForegroundPressed" }) button.Resources[key] = ink;
+            button.Click += (_, _) => SaveTheme(hex, _settings.Accent);
+            if (presets.Children.Count == 0 || line.Children.Count == 3)
+                presets.Children.Add(line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 });
+            button.Width = 130;
+            line.Children.Add(button);
+        }
+        text.Children.Add(presets);
+
+        var picker = new ColorPicker { Color = Accent.Parse(_settings.Theme), IsAlphaEnabled = false, IsMoreButtonVisible = false };
+        var use = new Button { Content = "Use this colour", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var choose = new StackPanel { Spacing = 12 };
+        choose.Children.Add(picker);
+        choose.Children.Add(use);
+        var flyout = new Flyout { Content = new ScrollViewer { Content = choose } };
+        use.Click += (_, _) =>
+        {
+            var c = picker.Color;
+            flyout.Hide();
+            SaveTheme($"#{c.R:X2}{c.G:X2}{c.B:X2}", _settings.Accent);
+        };
+
+        // A theme is two colours, so it can be shared as a short code.
+        var code = new TextBox { Text = $"{_settings.Theme} {_settings.Accent}", Width = 200 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(code, "Theme code");
+        var apply = new Button { Content = "Use this code" };
+        apply.Click += (_, _) =>
+        {
+            var parts = code.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 2 && parts.All(p => System.Text.RegularExpressions.Regex.IsMatch(p, "^#[0-9A-Fa-f]{6}$")))
+                SaveTheme(parts[0], parts[1]);
+            else Show(InfoBarSeverity.Warning, "Theme code", "It looks like #172033 #3B82F6: background first, then accent.");
+        };
+        var custom = Row(new Button { Content = "Make your own", Flyout = flyout }, code, apply);
+        custom.Margin = new Thickness(0, 12, 0, 0);
+        text.Children.Add(custom);
+        List.Items.Add(Card(text, null));
+    }
+
+    private void SaveTheme(string background, string accent)
+    {
+        if (_busy) return; // never restart in the middle of a change
+        _settings.Background = Palette.Readable(background);
+        _settings.DarkMode = !Palette.IsLight(Accent.Parse(_settings.Background));
+        // The off-white and charcoal accents can't be seen on the opposite kind of window.
+        SaveAccent(accent);
     }
 
     /// <summary>A new accent only shows after a restart, so restart straight away and come back to this page.</summary>
@@ -449,7 +528,7 @@ public sealed partial class MainWindow : Window
         _settings.Accent = hex;
         _settings.Save();
         var failed = Microsoft.Windows.AppLifecycle.AppInstance.Restart(ReopenOptions);
-        Show(InfoBarSeverity.Warning, "Accent colour saved", $"Close the app and open it again to see it. ({failed})");
+        Show(InfoBarSeverity.Warning, "Colours saved", $"Close the app and open it again to see it. ({failed})");
     }
 
     private void ApplyTheme()
@@ -459,7 +538,7 @@ public sealed partial class MainWindow : Window
         AppWindow.TitleBar.PreferredTheme = _settings.DarkMode
             ? Microsoft.UI.Windowing.TitleBarTheme.Dark : Microsoft.UI.Windowing.TitleBarTheme.Light;
         // The title bar takes the same flat colour as the window.
-        var back = Accent.Parse(_settings.DarkMode ? "#15171B" : "#F3F3F5");
+        var back = Accent.Parse(_settings.Theme);
         var fore = Accent.Parse(_settings.DarkMode ? "#EDEEF2" : "#22252B");
         var bar = AppWindow.TitleBar;
         bar.BackgroundColor = bar.ButtonBackgroundColor = bar.InactiveBackgroundColor = bar.ButtonInactiveBackgroundColor = back;
@@ -605,7 +684,7 @@ public sealed partial class MainWindow : Window
             restart.Click += async (_, _) =>
             {
                 if (_busy || !await AskAsync("Restart Windows?", "Windows restarts in 15 seconds. Save your work first. You can cancel by running shutdown /a.", "Restart")) return;
-                Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 15 /c \"Port of Tweaks Util: restarting to finish your changes\"") { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
+                Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("shutdown.exe"), "/r /t 15 /c \"Port of Tweaks Util: restarting to finish your changes\"") { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
             };
             Status.ActionButton = restart;
         }
@@ -676,10 +755,10 @@ public sealed partial class MainWindow : Window
                 // Registry Editor opens at the key it remembers; set that first (its own preference, nothing else).
                 using (var k = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Applets\Regedit"))
                     k.SetValue("LastKey", @"Computer\" + target["regedit:".Length..]);
-                Process.Start(new ProcessStartInfo("regedit.exe", "-m") { UseShellExecute = true })?.Dispose();
+                Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("regedit.exe"), "-m") { UseShellExecute = true })?.Dispose();
             }
-            else if (target == "control.exe folders") Process.Start(new ProcessStartInfo("control.exe", "folders") { UseShellExecute = true })?.Dispose();
-            else Process.Start(new ProcessStartInfo(target) { UseShellExecute = true })?.Dispose();
+            else if (target == "control.exe folders") Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("control.exe"), "folders") { UseShellExecute = true })?.Dispose();
+            else Process.Start(new ProcessStartInfo(target.EndsWith(".cpl", StringComparison.Ordinal) ? Core.SystemTool.At(target) : target) { UseShellExecute = true })?.Dispose();
         }
         catch { /* the page may not exist on this Windows version, or the admin prompt was declined */ }
     }

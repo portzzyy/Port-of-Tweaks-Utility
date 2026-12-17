@@ -20,7 +20,9 @@ public partial class App : Application
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
-        Accent.Apply(UserSettings.Load().Accent); // before any control is built
+        var settings = UserSettings.Load(); // colours are set before any control is built
+        Accent.Apply(settings.Accent);
+        Palette.Apply(settings.Theme);
         try
         {
             _window = new MainWindow();

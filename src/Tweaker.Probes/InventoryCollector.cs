@@ -314,7 +314,7 @@ public static class InventoryCollector
     /// <summary>Store apps for the current user, via the documented Get-AppxPackage cmdlet. Read-only.</summary>
     private static List<InstalledApp> InstalledApps()
     {
-        var psi = new ProcessStartInfo("powershell.exe")
+        var psi = new ProcessStartInfo(Tweaker.Core.SystemTool.At("powershell.exe"))
         {
             RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true,
         };

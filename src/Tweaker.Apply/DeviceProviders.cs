@@ -183,7 +183,7 @@ public sealed class DeviceEnabledProvider : ISettingProvider
         if (value.Value == "Disabled" && !DeviceRules.CanDisable(target.Id, cls))
             throw new InvalidOperationException($"This {cls} device is never turned off by this app.");
         var verb = value.Value == "Disabled" ? "/disable-device" : "/enable-device";
-        using var p = Process.Start(new ProcessStartInfo("pnputil.exe")
+        using var p = Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("pnputil.exe"))
         {
             ArgumentList = { verb, target.Id },
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,

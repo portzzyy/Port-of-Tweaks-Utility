@@ -57,7 +57,8 @@ public static class PciDevices
             {
                 if (a?.GetValue("DevicePriority") is int p) priority = p;
                 if (a?.GetValue("DevicePolicy") is int d) policy = d;
-                if (a?.GetValue("AssignmentSetOverride") is byte[] b && b.Length > 0)
+                var written = a?.GetValue("AssignmentSetOverride");
+                if ((written is int n ? BitConverter.GetBytes(n) : written is long big ? BitConverter.GetBytes(big) : written) is byte[] b && b.Length > 0)
                 {
                     var buf = new byte[8];
                     Array.Copy(b, buf, Math.Min(8, b.Length));
