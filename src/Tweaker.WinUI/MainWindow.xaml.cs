@@ -262,38 +262,25 @@ public sealed partial class MainWindow : Window
     private static string Name(TweakRow row) =>
         row.ItemTitle == row.Definition.Title && row.Target.Label.Length > 0 ? $"{row.ItemTitle} ({row.Target.Label})" : row.ItemTitle;
 
+    /// <summary>One line per tweak: its name and its switch. The rest is on hover and behind the info button.</summary>
     private Border TweakCard(TweakRow row)
     {
         var t = row.Definition;
-        var text = new StackPanel { Spacing = 2, HorizontalAlignment = HorizontalAlignment.Left };
         var vendor = t.AppliesWhen.Contains("gpu.nvidia") ? "NVIDIA" : t.AppliesWhen.Contains("gpu.amd") ? "AMD" : t.AppliesWhen.Contains("gpu.intel") ? "Intel" : "";
+
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         // A graphics-card tweak says which cards it is for, so nobody has to guess from the title.
-        if (vendor.Length > 0) text.Children.Add(Line($"{vendor.ToUpperInvariant()} GRAPHICS CARDS ONLY", "SectionText"));
-        text.Children.Add(Line(Name(row), "BodyStrongTextBlockStyle"));
-        var description = Line(row.ItemDescription);
-        description.MaxLines = Page is "registry_kernel" or "services" ? 2 : 3;
-        description.TextTrimming = TextTrimming.CharacterEllipsis;
-        ToolTipService.SetToolTip(description, row.ItemDescription);
-        text.Children.Add(description);
-        var stateLine = StateLine(row);
-        text.Children.Add(stateLine);
-        if (t.Open.Length > 0 && CanOpen(t.Open))
-        {
-            var open = new HyperlinkButton
-            {
-                Content = t.Open == "windowsdefender://threatsettings" ? "Open Tamper Protection setting" : "Open in Windows",
-                Padding = new Thickness(0),
-            };
-            open.Click += (_, _) => Open(t.Open);
-            text.Children.Add(open);
-        }
+        if (vendor.Length > 0 && !Name(row).Contains(vendor, StringComparison.OrdinalIgnoreCase))
+            text.Children.Add(Line($"{vendor} only", "ChipOff"));
+        text.Children.Add(Line(Name(row), "BodyTextBlockStyle"));
+        var (label, style) = State(row);
+        if (row.State is RowState.Recommended or RowState.Unreadable) text.Children.Add(Line(label, style));
 
         FrameworkElement? control = null;
         if (ViewingOther) { }
         else if (NeedsAdminRestart(row)) control = Btn("Restart as admin", RestartAsAdminAsync);
         else if (t.Kind == TweakKind.Action)
         {
-            text.Children.Add(Line("Runs once when you press the button. There is no switch to flip back."));
             if (row.State == RowState.Optional)
             {
                 var run = new Button { Content = "Run" };
@@ -304,32 +291,39 @@ public sealed partial class MainWindow : Window
         else if (row.CanToggle)
         {
             // On a service the switch means "turn this service off", so say that rather than On/Off.
-            var service = t.Target == "service";
             var toggle = new ToggleSwitch
             {
-                IsOn = row.IsOn, MinWidth = 0,
-                OnContent = service ? "Disabled" : "On", OffContent = service ? "Not changed" : "Off",
+                IsOn = row.IsOn, MinWidth = 0, MinHeight = 0, Height = 32,
+                OnContent = t.Target == "service" ? "Disabled" : "", OffContent = "",
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(toggle, Name(row));
             toggle.Toggled += async (_, _) => await OnToggleAsync(row); // added after IsOn is set, so it only sees the user
             control = toggle;
         }
-        var more = new HyperlinkButton { Content = "Details", Padding = new Thickness(0) };
-        more.Click += async (_, _) => await DetailsAsync(row);
-        var links = Row(more);
-        links.Spacing = 16;
-        links.VerticalAlignment = VerticalAlignment.Center;
-        Grid.SetColumn(links, 2);
-        stateLine.Children.Add(links);
-        if (!ViewingOther && row.Change is { CanUndo: true } change)
+        else control = Line(label, style);
+
+        var more = new Button
         {
-            var undo = new HyperlinkButton { Content = "Didn't help? Undo it", Padding = new Thickness(0) };
-            undo.Click += async (_, _) => await RunAsync($"Undoing: {Name(row)}", report => _engine.Undo(change, report).Success);
-            links.Children.Add(undo);
+            Content = new FontIcon { Glyph = "\uE946", FontSize = 13 }, Padding = new Thickness(6, 4, 6, 4),
+            Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent), BorderThickness = new Thickness(0),
+        };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(more, $"Details: {Name(row)}");
+        more.Click += async (_, _) => await DetailsAsync(row);
+        var right = Row(more);
+        right.Spacing = 4;
+        if (control is not null)
+        {
+            control.VerticalAlignment = VerticalAlignment.Center;
+            right.Children.Add(control);
         }
-        var card = Card(text, control);
+
+        var card = Card(text, right);
         if (control is ToggleSwitch { IsOn: true }) card.Style = (Style)Application.Current.Resources["CardOnStyle"];
         card.Tag = $"{Name(row)} {row.ItemDescription} {t.Category}";
+        ToolTipService.SetToolTip(card, new ToolTip
+        {
+            Content = new TextBlock { Text = $"{row.ItemDescription}\n\n{label} · {ValueText(row)}", TextWrapping = TextWrapping.Wrap, MaxWidth = 340 },
+        });
         return card;
     }
 
@@ -346,42 +340,38 @@ public sealed partial class MainWindow : Window
             t.SideEffects.Count > 0 ? "Heads up: " + string.Join(" ", t.SideEffects) : "",
             t.RequiresReboot ? "Needs a restart." : "",
             t.Source.Length > 0 ? $"Source: {t.Source}" : "",
+            $"{State(row).Label} · {ValueText(row)}",
         };
-        await new ContentDialog
+        var canOpen = t.Open.Length > 0 && CanOpen(t.Open);
+        var answer = await new ContentDialog
         {
+            PrimaryButtonText = !canOpen ? "" : t.Open == "windowsdefender://threatsettings" ? "Open Tamper Protection setting" : "Open in Windows",
             XamlRoot = Root.XamlRoot, RequestedTheme = Root.RequestedTheme, Title = Name(row), CloseButtonText = "Close",
             Content = new ScrollViewer { Content = new TextBlock { Text = string.Join("\n\n", lines.Where(l => l.Length > 0)), TextWrapping = TextWrapping.Wrap, IsTextSelectionEnabled = true } },
         }.ShowAsync();
+        if (answer == ContentDialogResult.Primary) Open(t.Open);
     }
 
-    /// <summary>A coloured state label in front of the current value.</summary>
-    private static Grid StateLine(TweakRow row)
+    /// <summary>What state a tweak is in, and the text colour that goes with it.</summary>
+    private static (string Label, string Style) State(TweakRow row) => row.State switch
     {
-        var (label, style) = row.State switch
-        {
-            RowState.Recommended => ("Recommended", "ChipRecommended"),
-            RowState.Applied => ("Changed by this app", "ChipApplied"),
-            RowState.AlreadyGood => ("Already set", "ChipGood"),
-            RowState.Optional => ("Optional", "ChipOptional"),
-            RowState.Unreadable => ("Couldn't read", "ChipOff"),
-            _ => ("Not for this PC", "ChipOff"),
-        };
-        var line = new Grid { ColumnSpacing = 8 };
-        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        line.Children.Add(Line(label, style));
-        var value = Line(row.State is RowState.NotApplicable or RowState.Unreadable ? row.Reason ?? "Doesn't apply to this PC." : $"Now: {row.Current}");
+        RowState.Recommended => ("Recommended", "ChipRecommended"),
+        RowState.Applied => ("Changed by this app", "ChipApplied"),
+        RowState.AlreadyGood => ("Already set", "ChipGood"),
+        RowState.Optional => ("Optional", "ChipOptional"),
+        RowState.Unreadable => ("Couldn't read", "ChipOff"),
+        _ => ("Not for this PC", "ChipOff"),
+    };
+
+    private static string ValueText(TweakRow row)
+    {
+        var value = row.State is RowState.NotApplicable or RowState.Unreadable ? row.Reason ?? "Doesn't apply to this PC." : $"Now: {row.Current}";
         var only = row.Definition.AppliesWhen;
-        if (only.Contains("windows11")) value.Text += " · Windows 11 only";
-        else if (only.Contains("windows10")) value.Text += " · Windows 10 only";
-        if (only.Contains("storage.ssd")) value.Text += " · for SSDs";
-        else if (only.Contains("storage.hdd")) value.Text += " · for hard drives";
-        Grid.SetColumn(value, 1);
-        value.VerticalAlignment = VerticalAlignment.Center;
-        ((FrameworkElement)line.Children[0]).VerticalAlignment = VerticalAlignment.Center;
-        line.Children.Add(value);
-        return line;
+        if (only.Contains("windows11")) value += " · Windows 11 only";
+        else if (only.Contains("windows10")) value += " · Windows 10 only";
+        if (only.Contains("storage.ssd")) value += " · for SSDs";
+        else if (only.Contains("storage.hdd")) value += " · for hard drives";
+        return value;
     }
 
     private static NavigationViewItem NavItem(string name, string tag, string glyph)

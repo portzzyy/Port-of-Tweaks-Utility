@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -104,114 +105,118 @@ public sealed partial class MainWindow
         return panel;
     }
 
-    /// <summary>One heading per topic. Inside: what you can change first, then what is already set or not for this PC.</summary>
+    private readonly Dictionary<string, string> _tab = [];
+
+    /// <summary>One button per group at the top, and only that group's tweaks below, so a page needs little or no scrolling.</summary>
     private void AddTopics(IReadOnlyList<TweakRow> rows, Func<TweakRow, bool> actionable)
     {
         var table = Page switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => [] };
-        var order = Page == "services" ? ServiceTopics.Select(x => x.Topic).ToList() : table.Select(x => x.Topic).ToList();
+        // Graphics reads NVIDIA then AMD, with the general groups under them.
+        var order = Page == "services" ? ServiceTopics.Select(x => x.Topic).ToList()
+            : Page == "gpu" ? ["NVIDIA", "AMD driver (test only)", "All GPUs", "Graphics scheduler"]
+            : table.Select(x => x.Topic).ToList();
         var groups = rows.GroupBy(r => Topic(r))
             .OrderBy(g => HeadingIndex(g.Key))
             .ThenBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
             .ToList();
-        var sections = new List<Expander>();
+
+        var page = Page;
+        if (!_tab.TryGetValue(page, out var current) || groups.All(g => g.Key != current)) current = groups[0].Key;
+        // A few groups make two wide columns of buttons; many wrap across the page.
+        var paired = groups.Count <= 4;
+        Panel tabs = paired ? new Grid { ColumnSpacing = 10, RowSpacing = 6 } : new WrapRow();
+        tabs.Tag = "tabs";
+        tabs.Margin = new Thickness(0, 0, 0, 10);
+        if (tabs is Grid pairs)
+        {
+            for (var i = 0; i < 2; i++) pairs.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            for (var i = 0; i < (groups.Count + 1) / 2; i++) pairs.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        }
+        var blocks = new List<CardColumns>();
 
         foreach (var group in groups)
         {
-            var key = $"{Page}/{group.Key}";
-            var panel = NewColumns();
-            foreach (var row in group.Where(actionable)) panel.Children.Add(TweakCard(row));
+            var block = NewColumns();
+            block.Tag = group.Key;
+            block.Visibility = group.Key == current ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var row in group.Where(actionable)) block.Children.Add(TweakCard(row));
+
             var rest = group.Where(r => !actionable(r)).ToList();
             if (rest.Count > 0)
             {
                 // Already set, or not for this PC: kept out of the way until asked for.
-                var restPanel = NewColumns();
-                foreach (var row in rest) restPanel.Children.Add(TweakCard(row));
-                panel.Children.Add(new Expander
+                var restLines = NewColumns();
+                foreach (var row in rest) restLines.Children.Add(TweakCard(row));
+                block.Children.Add(new Expander
                 {
-                    Header = $"Nothing to change ({rest.Count}): already set, or not for this PC",
-                    Content = restPanel,
+                    Header = Line($"Nothing to change ({rest.Count}): already set, or not for this PC"),
+                    Content = restLines,
                     Tag = "rest",
+                    MinHeight = 34,
+                    IsExpanded = _filter != "All",
                     HorizontalAlignment = HorizontalAlignment.Stretch,
                     HorizontalContentAlignment = HorizontalAlignment.Stretch,
                 });
             }
+            blocks.Add(block);
 
             var recommended = ViewingOther ? 0 : group.Count(r => r.State == RowState.Recommended);
-            var applied = ViewingOther ? 0 : group.Count(r => r.State == RowState.Applied);
-            var counts = $"{group.Count()} tweak{(group.Count() == 1 ? "" : "s")}";
-            if (recommended > 0) counts += $" · {recommended} recommended";
-            if (applied > 0) counts += $" · {applied} changed";
-            var header = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Padding = new Thickness(0, 0, 0, 0) };
-            header.Children.Add(Line(group.Key, "BodyStrongTextBlockStyle"));
-            header.Children.Add(Line(counts));
-
-            var section = new Expander
+            var tab = new ToggleButton
             {
-                Header = header,
-                Content = panel,
-                Tag = key,
-                // A page with one topic, or a picked filter, has nothing to hide.
-                IsExpanded = groups.Count == 1 || _filter != "All" || _openTopics.Contains(key),
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                Content = recommended > 0 ? $"{group.Key} ({recommended} recommended)" : $"{group.Key} ({group.Count()})",
+                IsChecked = group.Key == current,
+                Tag = group.Key,
             };
-            section.Expanding += (_, _) => { if (Search.Text.Length == 0) _openTopics.Add(key); };
-            section.Collapsed += (_, _) => { if (Search.Text.Length == 0) _openTopics.Remove(key); };
-            sections.Add(section);
+            tab.Click += (_, _) =>
+            {
+                _tab[page] = (string)tab.Tag;
+                Search.Text = "";
+                foreach (var other in tabs.Children.OfType<ToggleButton>()) other.IsChecked = other == tab;
+                foreach (var b in blocks) b.Visibility = (string)b.Tag == (string)tab.Tag ? Visibility.Visible : Visibility.Collapsed;
+            };
+            if (paired)
+            {
+                tab.HorizontalAlignment = HorizontalAlignment.Stretch;
+                Grid.SetColumn(tab, tabs.Children.Count % 2);
+                Grid.SetRow(tab, tabs.Children.Count / 2);
+            }
+            tabs.Children.Add(tab);
         }
 
-        if (sections.Count > 1)
-            List.Items.Add(Row(
-                Btn("Open all", () => { foreach (var s in sections) { s.IsExpanded = true; _openTopics.Add((string)s.Tag); } return Task.CompletedTask; }),
-                Btn("Close all", () => { foreach (var s in sections) { s.IsExpanded = false; _openTopics.Remove((string)s.Tag); } return Task.CompletedTask; })));
-        // Closed topics sit side by side, so the whole page fits without scrolling.
-        var heading = -1;
-        CardColumns? grid = null;
-        foreach (var section in sections)
-        {
-            var next = HeadingIndex(((string)section.Tag)[(Page.Length + 1)..]);
-            if (Page == "windows" && next != heading) { Heading2(WindowsHeadings[heading = next].Heading); grid = null; }
-            if (grid is null) List.Items.Add(grid = new CardColumns { ExpandersSpanAll = false, OpenSectionsSpanAll = true });
-            var owner = grid;
-            section.Expanding += (_, _) => owner.InvalidateMeasure();
-            section.Collapsed += (_, _) => owner.InvalidateMeasure();
-            grid.Children.Add(section);
-        }
+        if (groups.Count > 1) List.Items.Add(tabs);
+        foreach (var block in blocks) List.Items.Add(block);
     }
 
-    private IEnumerable<Expander> TopicSections =>
-        List.Items.OfType<CardColumns>().SelectMany(c => c.Children.OfType<Expander>()).Where(e => e.Tag is string);
-
-    /// <summary>Searching opens the topics that have a match and hides the rest.</summary>
+    /// <summary>Searching looks through every group; clearing the box goes back to the chosen one.</summary>
     private void SearchTopics(string q)
     {
-        foreach (var section in TopicSections)
+        bool Matches(FrameworkElement card)
         {
-            if (section.Tag is not string key || section.Content is not Panel panel) continue;
+            var match = q.Length == 0 || (card.Tag is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase));
+            card.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+            return match;
+        }
+
+        var tabs = List.Items.OfType<Panel>().Where(p => p.Tag as string == "tabs").SelectMany(p => p.Children.OfType<ToggleButton>()).ToList();
+        var chosen = tabs.FirstOrDefault(b => b.IsChecked == true)?.Tag as string;
+        foreach (var block in List.Items.OfType<CardColumns>())
+        {
+            if (block.Tag is not string key) continue;
             var any = false;
-            foreach (var child in panel.Children.OfType<FrameworkElement>())
+            foreach (var part in block.Children.OfType<FrameworkElement>())
             {
-                if (child is Expander { Tag: "rest", Content: Panel restPanel } rest)
+                if (part is Expander { Tag: "rest", Content: Panel restLines } rest)
                 {
-                    var restAny = false;
-                    foreach (var card in restPanel.Children.OfType<Border>())
-                    {
-                        var m = q.Length == 0 || (card.Tag is string t && t.Contains(q, StringComparison.OrdinalIgnoreCase));
-                        card.Visibility = m ? Visibility.Visible : Visibility.Collapsed;
-                        restAny |= m;
-                    }
-                    rest.Visibility = restAny ? Visibility.Visible : Visibility.Collapsed;
-                    if (q.Length > 0) rest.IsExpanded = restAny;
-                    any |= restAny;
-                    continue;
+                    var found = false;
+                    foreach (var card in restLines.Children.OfType<Border>()) found |= Matches(card);
+                    rest.Visibility = found ? Visibility.Visible : Visibility.Collapsed;
+                    rest.IsExpanded = found && (q.Length > 0 || _filter != "All");
+                    any |= found;
                 }
-                var match = q.Length == 0 || (child is Border { Tag: string s } && s.Contains(q, StringComparison.OrdinalIgnoreCase));
-                child.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
-                any |= match;
+                else any |= Matches(part);
             }
-            section.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
-            if (q.Length > 0) section.IsExpanded = any;
-            else section.IsExpanded = _filter != "All" || _openTopics.Contains(key) || TopicSections.Count() == 1;
+            var visible = q.Length > 0 ? any : chosen is null || key == chosen;
+            block.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
         }
     }
 

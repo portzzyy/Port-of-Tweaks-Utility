@@ -32,9 +32,9 @@
 
             <!-- Built in XAML so the colours follow the theme chosen in Options; a brush looked up from code would not. -->
             <Style x:Key="CardStyle" TargetType="Border">
-                <Setter Property="Padding" Value="18,14" />
-                <Setter Property="Margin" Value="0,0,0,8" />
-                <Setter Property="CornerRadius" Value="14" />
+                <Setter Property="Padding" Value="12,2" />
+                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="CornerRadius" Value="6" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="Background" Value="{ThemeResource PortCardBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource PortStrokeBrush}" />

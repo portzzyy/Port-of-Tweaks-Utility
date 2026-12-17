@@ -227,6 +227,11 @@ public sealed partial class MainWindow
             buttons.Add(ToolButton("Display Driver Uninstaller", "Wagnardsoft.DisplayDriverUninstaller", "Display Driver Uninstaller.exe"));
         }
         if (Page == "gpu")
+        {
+            buttons.Add(Btn("NVIDIA drivers", () => { Open("https://www.nvidia.com/drivers"); return Task.CompletedTask; }));
+            buttons.Add(Btn("AMD drivers", () => { Open("https://www.amd.com/en/support"); return Task.CompletedTask; }));
+        }
+        if (Page == "gpu")
             buttons.Add(Btn("Clean install and driver guides", () =>
             {
                 Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First(i => (string)i.Tag == "guides");
