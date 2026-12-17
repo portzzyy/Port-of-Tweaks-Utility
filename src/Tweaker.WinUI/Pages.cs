@@ -623,7 +623,7 @@ public sealed partial class MainWindow
         // One collapsed section per group, and one collapsed row per guide, so the page is a short list instead of a long scroll.
         foreach (var group in shown.GroupBy(g => GroupOf(g.Category)))
         {
-            var guides = new StackPanel { Spacing = 4 };
+            var guides = new CardColumns { ExpandersSpanAll = false };
             foreach (var g in group)
             {
                 var body = new StackPanel { Spacing = 6 };
@@ -636,14 +636,14 @@ public sealed partial class MainWindow
                     open.Click += (_, _) => Open(g.Open);
                     body.Children.Add(open);
                 }
-                guides.Children.Add(new Expander { Header = g.Title, Content = body, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left });
+                guides.Children.Add(new Expander { Header = Line(g.Title, "BodyStrongTextBlockStyle"), Content = body, Margin = new Thickness(0, 0, 0, 8), VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left });
             }
             var section = new Expander
             {
                 Header = $"{groups[group.Key]} ({group.Count()})",
                 Content = guides,
                 HorizontalAlignment = HorizontalAlignment.Stretch,
-                HorizontalContentAlignment = HorizontalAlignment.Left,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
             };
             Item(string.Join(' ', group.Select(g => $"{g.Title} {g.Description}")), section);
         }

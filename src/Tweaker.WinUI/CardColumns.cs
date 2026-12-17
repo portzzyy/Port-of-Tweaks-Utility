@@ -15,6 +15,9 @@ public sealed partial class CardColumns : Panel
     /// <summary>Width from which there are three columns. Pages with long lists of small cards lower it.</summary>
     public double ThreeColumnsFrom { get; set; } = 1150;
 
+    /// <summary>A nested section takes the whole width. Off where the sections themselves are the cards (Guides).</summary>
+    public bool ExpandersSpanAll { get; set; } = true;
+
     protected override Size MeasureOverride(Size availableSize) => new(Finite(availableSize.Width), Layout(Finite(availableSize.Width), false));
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -38,14 +41,14 @@ public sealed partial class CardColumns : Panel
             if (row.Count == 0) return;
             var height = row.Max(c => c.DesiredSize.Height);
             if (arrange)
-                for (var i = 0; i < row.Count; i++) row[i].Arrange(new Rect(i * (columnWidth + Gap), y, columnWidth, height));
+                for (var i = 0; i < row.Count; i++) row[i].Arrange(new Rect(i * (columnWidth + Gap), y, columnWidth, row[i] is Expander ? row[i].DesiredSize.Height : height));
             y += height;
             row.Clear();
         }
 
         foreach (var child in Children.Where(c => c.Visibility == Visibility.Visible))
         {
-            var whole = child is Expander;
+            var whole = ExpandersSpanAll && child is Expander;
             if (whole) Flush();
             if (!arrange) child.Measure(new Size(whole ? width : columnWidth, double.PositiveInfinity));
             if (whole)
