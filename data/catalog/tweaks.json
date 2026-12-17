@@ -8069,6 +8069,47 @@
       "source": "Chrome Enterprise policy list: StartupBoostEnabled"
     },
     {
+      "id": "browser.chrome-background-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Chrome running in the background after you close it",
+      "category": "Chrome",
+      "description": "Closes Chrome fully when you close the last window.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "BackgroundModeEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Chrome extensions and web apps that need to run in the background stop doing so."
+      ],
+      "source": "Chromium policy list: BackgroundModeEnabled"
+    },
+    {
       "id": "browser.brave-background-off",
       "section": "browser",
       "where": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BackgroundModeEnabled",
@@ -8118,7 +8159,7 @@
       "recommend": false,
       "title": "Turn off Brave usage reporting",
       "category": "Brave",
-      "description": "Stops Brave sending usage reports.",
+      "description": "Stops Brave sending usage reports. Brave may ignore this on a home PC; check brave://policy.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -8149,6 +8190,88 @@
         "Chrome extensions and web apps that need to run in the background stop doing so."
       ],
       "source": "Chromium policy list: MetricsReportingEnabled (applies to Brave)"
+    },
+    {
+      "id": "browser.brave-rewards-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BraveRewardsDisabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Brave Rewards",
+      "category": "Brave",
+      "description": "Removes the ads-for-tokens feature from Brave.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveRewardsDisabled",
+        "value": 1,
+        "labels": {
+          "1": "Off",
+          "0": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BraveRewardsDisabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Rewards, its tips and its ads are unavailable."
+      ],
+      "source": "Brave policy definition: BraveRewardsDisabled (brave-core)"
+    },
+    {
+      "id": "browser.brave-wallet-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BraveWalletDisabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off Brave Wallet",
+      "category": "Brave",
+      "description": "Removes the built-in crypto wallet from Brave.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\BraveSoftware\\Brave",
+        "name": "BraveWalletDisabled",
+        "value": 1,
+        "labels": {
+          "1": "Off",
+          "0": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave > BraveWalletDisabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "The change shows after you sign out and back in.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "The wallet and web3 sites that need it stop working. Move or back up anything in the wallet first."
+      ],
+      "source": "Brave policy definition: BraveWalletDisabled (brave-core)"
     },
     {
       "id": "browser.firefox-telemetry-off",
