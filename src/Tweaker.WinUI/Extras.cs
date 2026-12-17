@@ -389,6 +389,9 @@ public sealed partial class MainWindow
             }), Btn("Automatic", () => Net("net.ipv4-address", "IPv4", "dhcp", "Use an automatic address"))));
             Item($"{a.Alias} IP address", ipText);
 
+            // An adapter has dozens of options, so they sit side by side.
+            var options = new CardColumns { ThreeColumnsFrom = 1500 };
+            List.Items.Add(options);
             foreach (var p in a.Properties.OrderBy(p => p.DisplayName))
             {
                 var editable = p.ValidRegistry.Count > 1 && p.ValidRegistry.Count == p.ValidDisplay.Count
@@ -399,7 +402,9 @@ public sealed partial class MainWindow
                             report => _engine.Apply(Def("net.adapter-option"),
                                 new TweakTarget(NetIds.PropertyTarget(a.Alias, p.Keyword), $"{a.Alias}: {p.DisplayName}"), _inventory!, report, SettingValue.Of(p.ValidRegistry[i])).Success))
                     : null;
-                Item($"{a.Alias} {p.DisplayName}", Text(p.DisplayName, editable ? "" : $"{p.DisplayValue} (read only)"), control);
+                var card = Card(Text(p.DisplayName, editable ? "" : $"{p.DisplayValue} (read only)"), control);
+                card.Tag = $"{a.Alias} {p.DisplayName}";
+                options.Children.Add(card);
             }
         }
         ApplySearch();

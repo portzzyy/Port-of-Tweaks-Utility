@@ -103,7 +103,7 @@ public sealed partial class MainWindow
     {
         var q = Search.Text.Trim();
         SearchTopics(q);
-        foreach (var card in List.Items.OfType<Border>())
+        foreach (var card in List.Items.OfType<Border>().Concat(List.Items.OfType<CardColumns>().SelectMany(c => c.Children.OfType<Border>())))
             if (card.Tag is string s)
                 card.Visibility = q.Length == 0 || s.Contains(q, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
     }

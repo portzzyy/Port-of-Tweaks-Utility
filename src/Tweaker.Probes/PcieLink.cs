@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
@@ -17,24 +18,32 @@ public static partial class PcieLink
         1 => "1.0", 2 => "2.0", 3 => "3.0", 4 => "4.0", 5 => "5.0", 6 => "6.0", _ => null,
     };
 
+    // Asked from Windows' device manager directly: starting PowerShell for these four numbers took about two seconds.
+    [DllImport("cfgmgr32.dll", EntryPoint = "CM_Locate_DevNodeW", CharSet = CharSet.Unicode)]
+    private static extern int LocateDevNode(out uint devInst, string deviceId, int flags);
+
+    [DllImport("cfgmgr32.dll", EntryPoint = "CM_Get_DevNode_PropertyW")]
+    private static extern int GetDevNodeProperty(uint devInst, in PropertyKey key, out uint type, out int value, ref int size, int flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PropertyKey(uint id)
+    {
+        public Guid Category = new("3ab22e31-8264-4b4e-9af5-a8d2d8e33e62"); // DEVPKEY_PciDevice_*
+        public uint Id = id;
+    }
+
     public static string? Read(string pnpDeviceId)
     {
         if (!SafeId().IsMatch(pnpDeviceId)) return null;
-        var script =
-            "$id='" + pnpDeviceId + "'; foreach($k in 'CurrentLinkSpeed','CurrentLinkWidth','MaxLinkSpeed','MaxLinkWidth'){ " +
-            "$v=(Get-PnpDeviceProperty -InstanceId $id -KeyName ('DEVPKEY_PciDevice_'+$k) -ErrorAction SilentlyContinue).Data; \"$k=$v\" }";
         try
         {
-            using var p = Process.Start(new ProcessStartInfo("powershell.exe")
+            if (LocateDevNode(out var node, pnpDeviceId, 0) != 0) return null;
+            int? Get(uint id)
             {
-                ArgumentList = { "-NoProfile", "-NonInteractive", "-Command", script },
-                UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
-            });
-            if (p is null) return null;
-            var output = p.StandardOutput.ReadToEnd();
-            if (!p.WaitForExit(8_000)) { try { p.Kill(true); } catch { } return null; }
-            int? Get(string key) => Regex.Match(output, key + @"=(\d+)") is { Success: true } m ? int.Parse(m.Groups[1].Value) : null;
-            var (cs, cw, ms, mw) = (Get("CurrentLinkSpeed"), Get("CurrentLinkWidth"), Get("MaxLinkSpeed"), Get("MaxLinkWidth"));
+                var size = sizeof(int);
+                return GetDevNodeProperty(node, new PropertyKey(id), out _, out var v, ref size, 0) == 0 ? v : null;
+            }
+            var (cs, cw, ms, mw) = (Get(9), Get(10), Get(11), Get(12));
             if (Gen(cs) is not { } now || cw is null) return null;
             var max = Gen(ms) is { } g && mw is int w ? $" (max PCIe {g} x{w})" : "";
             return $"PCIe {now} x{cw}{max}";

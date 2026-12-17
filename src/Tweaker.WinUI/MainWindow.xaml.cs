@@ -80,6 +80,11 @@ public sealed partial class MainWindow : Window
                 var inventory = InventoryCollector.Collect(log.Write);
                 return (inventory, Tweaker.Core.Health.HealthEngine.Evaluate(inventory));
             });
+            // The health check is ready now, so show it while the current settings are still being read.
+            BuildNavigation();
+            UpdateBadges();
+            ShowPage();
+            Show(InfoBarSeverity.Informational, "Reading your current settings", "The Dashboard is ready. The tweak pages fill in in a moment.");
             await ReadRowsAsync();
             Status.IsOpen = false;
             if (_engine.Incomplete().Count is var cut and > 0)
@@ -214,7 +219,7 @@ public sealed partial class MainWindow : Window
         if (ViewingOther && _otherRows is null) { Load(ReadOtherRowsAsync); Note("Reading…"); return; }
         var source = ViewingOther ? _otherRows! : _rows;
         var rows = source.Where(r => r.Definition.Section == Page && r.Definition.Kind != TweakKind.Guide && r.Definition.Target != "startup").ToList();
-        if (rows.Count == 0) return;
+        if (rows.Count == 0) { if (_busy && _rows.Count == 0) Note("Still reading your settings. This page fills in by itself."); return; }
         if (ViewingOther)
             Note($"This PC is a {(IsLaptop ? "laptop" : "desktop")}, so the {(ViewingLaptop ? "laptop" : "desktop")} list is for looking only. Switch back to make changes.");
         List.Items.Add(Selector(_filter, v => { _filter = v; ShowPage(); }, "All", "To do", "Applied", "Already set"));
