@@ -128,10 +128,18 @@ public sealed partial class MainWindow
 
     private void OnSearch(object sender, TextChangedEventArgs e) => ApplySearch();
 
+    private readonly List<(FrameworkElement Line, Panel Tiles)> _appRows = [];
+
     private void ApplySearch()
     {
         var q = Search.Text.Trim();
         SearchTopics(q);
+        foreach (var (line, tiles) in _appRows)
+        {
+            foreach (var tile in tiles.Children.OfType<FrameworkElement>())
+                tile.Visibility = q.Length == 0 || ((string)tile.Tag).Contains(q, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
+            line.Visibility = tiles.Children.Any(c => c.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+        }
         var framed = List.Items.OfType<Border>().Select(b => b.Child).OfType<Panel>().Where(p => p is StackPanel or CardColumns);
         foreach (var card in List.Items.OfType<Border>().Concat(framed.Concat(List.Items.OfType<CardColumns>()).SelectMany(p => p.Children.OfType<Border>())).ToList())
             if (card.Tag is string s)
@@ -473,20 +481,15 @@ public sealed partial class MainWindow
 
     // ---------- Install apps ----------
 
-    private Border AppTile(AppEntry a, Winget winget, bool has)
+    /// <summary>One app: click to pick it. A tick at the end means it's already installed.</summary>
+    private Microsoft.UI.Xaml.Controls.Primitives.ToggleButton AppTile(AppEntry a, bool has)
     {
-        var name = new TextBlock { Text = a.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
-        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        text.Children.Add(name);
-        if (has) text.Children.Add(Line("Installed"));
-
         // A light plate, so dark logos show on the dark theme.
         var image = AppIcon(a.Id);
-        image.Width = image.Height = 22;
-        image.VerticalAlignment = VerticalAlignment.Center;
+        image.Width = image.Height = 16;
         var plate = new Border
         {
-            Width = 28, Height = 28, CornerRadius = new CornerRadius(6), VerticalAlignment = VerticalAlignment.Center,
+            Width = 22, Height = 22, CornerRadius = new CornerRadius(5), VerticalAlignment = VerticalAlignment.Center,
             Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 236, 236, 240)),
             Child = image,
         };
@@ -499,35 +502,33 @@ public sealed partial class MainWindow
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
             };
 
-        var tick = Tick(a.Name, _pickedApps, a.Id);
-        var verb = has ? "Uninstall" : "Install";
-        var button = Btn(verb, async () =>
+        var grid = new Grid { ColumnSpacing = 8 };
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.Children.Add(plate);
+        var name = Trimmed(a.Name);
+        name.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(name, 1);
+        grid.Children.Add(name);
+        if (has)
         {
-            if (_busy || !await AskAsync($"{verb} {a.Name}?", "winget gets it from the publisher and checks the download.", verb)) return;
-            await RunAsync($"{verb}ing {a.Name}", report =>
-            {
-                void Out(string line) => Say(report, StepKind.Working, line);
-                var code = has ? winget.Uninstall(a.Id, Out) : winget.Install(a.Id, Out);
-                Say(report, code == 0 ? StepKind.Done : StepKind.Error, code == 0 ? $"{a.Name}: done." : $"{a.Name}: winget exit code {code}.");
-                _installedApps = null; // ask again next time the page is drawn
-                return code == 0;
-            });
-        });
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"{verb} {a.Name}");
-
-        var grid = new Grid { ColumnSpacing = 8, MinHeight = 38 };
-        foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
-            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
-        var column = 0;
-        foreach (var part in new FrameworkElement[] { plate, text, tick, button })
-        {
-            part.VerticalAlignment = VerticalAlignment.Center;
-            Grid.SetColumn(part, column++);
-            grid.Children.Add(part);
+            var mark = new FontIcon { Glyph = "\uE73E", FontSize = 12 };
+            Grid.SetColumn(mark, 2);
+            grid.Children.Add(mark);
         }
-        var card = new Border { Child = grid, Style = (Style)Application.Current.Resources["CardStyle"], Tag = $"{a.Name} {a.Description} {a.Category}" };
-        ToolTipService.SetToolTip(card, a.Description);
-        return card;
+
+        var tile = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton
+        {
+            Content = grid, IsChecked = _pickedApps.Contains(a.Id), Padding = new Thickness(5, 1, 7, 2), Margin = new Thickness(0, 1, 0, 1), MinHeight = 0,
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            Tag = $"{a.Name} {a.Description} {a.Category}",
+        };
+        tile.Checked += (_, _) => _pickedApps.Add(a.Id);
+        tile.Unchecked += (_, _) => _pickedApps.Remove(a.Id);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(tile, has ? $"{a.Name}, installed" : a.Name);
+        ToolTipService.SetToolTip(tile, $"{a.Name}{(has ? " (installed)" : "")}\n{a.Description}");
+        return tile;
     }
 
     private async Task ShowAppsAsync()
@@ -549,29 +550,36 @@ public sealed partial class MainWindow
         List.Items.Add(Row(
             Btn("Install selected", () => AppBatchAsync(winget, catalog.Where(a => _pickedApps.Contains(a.Id) && !_installedApps!.Contains(a.Id)).ToList(), install: true)),
             Btn("Uninstall selected", () => AppBatchAsync(winget, catalog.Where(a => _pickedApps.Contains(a.Id) && _installedApps!.Contains(a.Id)).ToList(), install: false)),
-            Btn("Clear", () => { _pickedApps.Clear(); ShowPage(); return Task.CompletedTask; })));
-        // Categories side by side, like the tweak pages: heading on top, its apps under it.
-        var columns = new GroupColumns { ThreeColumnsFrom = 900 };
-        List.Items.Add(columns);
+            Btn("Clear", () => { _pickedApps.Clear(); ShowPage(); return Task.CompletedTask; }),
+            new TextBlock { Text = "Click apps to pick them. A tick means you have it.", VerticalAlignment = VerticalAlignment.Center }));
+        // One row per category, so the whole list fits with little or no scrolling.
+        _appRows.Clear();
+        var rows = new StackPanel();
         foreach (var group in catalog.GroupBy(a => a.Category))
         {
-            var title = Line(group.Key, "GroupTitle");
-            title.VerticalAlignment = VerticalAlignment.Center;
-            var all = new HyperlinkButton { Content = "Select all", Padding = new Thickness(6, 2, 6, 2) };
+            var all = new HyperlinkButton
+            {
+                Content = new TextBlock { Text = group.Key, TextWrapping = TextWrapping.Wrap, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
+                Padding = new Thickness(2), VerticalAlignment = VerticalAlignment.Center,
+            };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, $"Select all {group.Key}");
+            ToolTipService.SetToolTip(all, $"Select all {group.Key}");
             all.Click += (_, _) => { _pickedApps.UnionWith(group.Select(a => a.Id)); ShowPage(); };
-            var heading = Row(title, all);
-            heading.Margin = new Thickness(2, 4, 0, 4);
 
-            var tiles = new StackPanel();
+            var tiles = new CardColumns { MinColumnWidth = 150 };
             foreach (var a in group.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
-                tiles.Children.Add(AppTile(a, winget, _installedApps.Contains(a.Id)));
+                tiles.Children.Add(AppTile(a, _installedApps.Contains(a.Id)));
 
-            var block = Boxed(new StackPanel());
-            block.Children.Add(heading);
-            block.Children.Add(tiles);
-            columns.Children.Add(block);
+            var line = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 1, 0, 1) };
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            line.Children.Add(all);
+            Grid.SetColumn(tiles, 1);
+            line.Children.Add(tiles);
+            rows.Children.Add(line);
+            _appRows.Add((line, tiles));
         }
+        List.Items.Add(Frame(rows));
         ApplySearch();
     }
 

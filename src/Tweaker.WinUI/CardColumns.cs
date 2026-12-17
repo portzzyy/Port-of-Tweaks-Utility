@@ -24,6 +24,9 @@ public sealed partial class CardColumns : Panel
     /// <summary>Tallest a row gets when filling.</summary>
     public double MaxFilledRow { get; set; } = 96;
 
+    /// <summary>Set for small tiles: as many columns as fit at this width.</summary>
+    public double MinColumnWidth { get; set; }
+
     /// <summary>One card per line at any width.</summary>
     public bool OneColumn { get; set; }
 
@@ -46,7 +49,7 @@ public sealed partial class CardColumns : Panel
     /// <summary>Walks the rows once; measures, or places when <paramref name="arrange"/> is set. Returns the height used.</summary>
     private double Layout(double width, bool arrange)
     {
-        var columns = OneColumn ? 1 : width >= FourColumnsFrom ? 4 : width >= ThreeColumnsFrom ? 3 : width >= TwoColumnsFrom ? 2 : 1;
+        var columns = OneColumn ? 1 : MinColumnWidth > 0 ? Math.Max(1, (int)((width + Gap) / (MinColumnWidth + Gap))) : width >= FourColumnsFrom ? 4 : width >= ThreeColumnsFrom ? 3 : width >= TwoColumnsFrom ? 2 : 1;
         var columnWidth = Math.Max(0, (width - Gap * (columns - 1)) / columns);
         var row = new List<UIElement>();
         double y = 0;
