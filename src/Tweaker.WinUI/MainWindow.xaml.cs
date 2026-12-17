@@ -518,19 +518,6 @@ public sealed partial class MainWindow : Window
         }
         text.Children.Add(presets);
 
-        var picker = new ColorPicker { Color = Accent.Parse(_settings.Theme), IsAlphaEnabled = false, IsMoreButtonVisible = false };
-        var use = new Button { Content = "Use this colour", HorizontalAlignment = HorizontalAlignment.Stretch };
-        var choose = new StackPanel { Spacing = 12 };
-        choose.Children.Add(picker);
-        choose.Children.Add(use);
-        var flyout = new Flyout { Content = new ScrollViewer { Content = choose } };
-        use.Click += (_, _) =>
-        {
-            var c = picker.Color;
-            flyout.Hide();
-            SaveTheme($"#{c.R:X2}{c.G:X2}{c.B:X2}", _settings.Accent);
-        };
-
         // A theme is two colours, so it can be shared as a short code.
         var code = new TextBox { Text = $"{_settings.Theme} {_settings.Accent}", Width = 200 };
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(code, "Theme code");
@@ -542,10 +529,70 @@ public sealed partial class MainWindow : Window
                 SaveTheme(parts[0], parts[1]);
             else Show(InfoBarSeverity.Warning, "Theme code", "It looks like #172033 #3B82F6: background first, then accent.");
         };
-        var custom = Row(new Button { Content = "Make your own", Flyout = flyout }, code, apply);
+        var share = new Button { Content = "Share or paste", Flyout = new Flyout { Content = Row(code, apply) } };
+        var custom = Row(new Button { Content = "Make your own", Flyout = ThemeMaker() }, share);
         custom.Margin = new Thickness(0, 12, 0, 0);
         text.Children.Add(custom);
         List.Items.Add(Card(text, null));
+    }
+
+    /// <summary>Two taps and a preview: pick a background, pick a highlight, then use it.</summary>
+    private Flyout ThemeMaker()
+    {
+        var back = _settings.Theme;
+        var accent = _settings.Accent;
+
+        var sample = new TextBlock { Text = "Sample setting" };
+        var dot = new Border { Width = 40, Height = 20, CornerRadius = new CornerRadius(10) };
+        var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
+        row.Children.Add(sample);
+        row.Children.Add(dot);
+        var card = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(16, 10, 16, 10), Child = row };
+        var preview = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(12), Child = card };
+        void Refresh()
+        {
+            var colour = Accent.Parse(Palette.Readable(back));
+            preview.Background = new SolidColorBrush(colour);
+            card.Background = new SolidColorBrush(Palette.CardOf(colour));
+            sample.Foreground = new SolidColorBrush(Palette.IsLight(colour) ? Microsoft.UI.Colors.Black : Microsoft.UI.Colors.White);
+            // The icon's off-white highlight turns charcoal on a light window, so the preview does too.
+            var hidden = Palette.IsLight(colour) && accent == UserSettings.PortAccent;
+            dot.Background = new SolidColorBrush(Accent.Parse(hidden ? "#22252B" : accent));
+        }
+
+        StackPanel Swatches(IEnumerable<string> colours, string kind, Action<string> pick)
+        {
+            var rows = new StackPanel { Spacing = 6 };
+            var line = new StackPanel();
+            foreach (var hex in colours)
+            {
+                if (rows.Children.Count == 0 || line.Children.Count == 6)
+                    rows.Children.Add(line = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 });
+                var fill = new SolidColorBrush(Accent.Parse(hex));
+                var swatch = new Button { Width = 34, Height = 34, Padding = new Thickness(0), Background = fill };
+                foreach (var key in new[] { "ButtonBackgroundPointerOver", "ButtonBackgroundPressed" }) swatch.Resources[key] = fill;
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(swatch, $"{kind} {hex}");
+                swatch.Click += (_, _) => { pick(hex); Refresh(); };
+                line.Children.Add(swatch);
+            }
+            return rows;
+        }
+
+        var use = new Button { Content = "Use this theme", HorizontalAlignment = HorizontalAlignment.Stretch };
+        var maker = new StackPanel { Spacing = 8 };
+        maker.Children.Add(Line("1. Pick a background", "BodyStrongTextBlockStyle"));
+        maker.Children.Add(Swatches(
+            ["#0E0F12", "#1E2430", "#122A45", "#0F2E22", "#2E1A1A", "#2D1B36",
+             "#33261A", "#1A1F3A", "#F3F3F5", "#EAF1FB", "#EDF7F0", "#FBF0F3"], "Background", hex => back = hex));
+        maker.Children.Add(Line("2. Pick a highlight", "BodyStrongTextBlockStyle"));
+        maker.Children.Add(Swatches(UserSettings.AccentPresets.Prepend(UserSettings.PortAccent), "Highlight", hex => accent = hex));
+        maker.Children.Add(preview);
+        maker.Children.Add(use);
+        Refresh();
+
+        var flyout = new Flyout { Content = new ScrollViewer { Content = maker } };
+        use.Click += (_, _) => { flyout.Hide(); SaveTheme(back, accent); };
+        return flyout;
     }
 
     private void SaveTheme(string background, string accent)

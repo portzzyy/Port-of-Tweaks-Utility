@@ -36,12 +36,14 @@ internal static class Palette
         return $"#{c.R:X2}{c.G:X2}{c.B:X2}";
     }
 
+    public static Color CardOf(Color back) => IsLight(back) ? Mix(back, 255, 0.8) : Mix(back, 255, 0.045);
+
     /// <summary>Recolours the shared brushes. Call before any control is built.</summary>
     public static void Apply(string hex)
     {
         var back = Accent.Parse(hex);
         var light = IsLight(back);
-        var card = light ? Mix(back, 255, 0.8) : Mix(back, 255, 0.045);
+        var card = CardOf(back);
         var line = light ? Mix(back, 0, 0.12) : Mix(back, 255, 0.13);
         var theme = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[light ? "Light" : "Dark"];
         void Set(string key, Color color) => ((SolidColorBrush)theme[key]).Color = color;
