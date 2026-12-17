@@ -8028,6 +8028,260 @@
       "source": "Chrome Enterprise policy list: StartupBoostEnabled"
     },
     {
+      "id": "browser.edge-sleeping-tabs-on",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > SleepingTabsEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Keep Edge sleeping tabs on",
+      "category": "Edge",
+      "description": "Puts tabs you aren't using to sleep, which saves memory and processor time. Edge already does this unless someone turned it off.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "SleepingTabsEnabled",
+        "value": 1,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > SleepingTabsEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Close the browser completely and open it again.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "A sleeping tab can take a moment to wake, or reload.",
+        "Edge shows 'Managed by your organization', and the matching option in its settings is locked."
+      ],
+      "source": "Microsoft Learn: Microsoft Edge policy SleepingTabsEnabled"
+    },
+    {
+      "id": "browser.edge-preload-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > NetworkPredictionOptions",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Edge preloading pages",
+      "category": "Edge",
+      "description": "Stops Edge looking up and connecting to pages before you click them. Less background network use.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "NetworkPredictionOptions",
+        "value": 2,
+        "labels": {
+          "0": "Preload",
+          "1": "Preload",
+          "2": "Off"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > NetworkPredictionOptions",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Close the browser completely and open it again.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Pages can open a little slower.",
+        "Edge shows 'Managed by your organization', and the matching option in its settings is locked."
+      ],
+      "source": "Microsoft Learn: Microsoft Edge policy NetworkPredictionOptions"
+    },
+    {
+      "id": "browser.edge-graphics-acceleration-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > HardwareAccelerationModeEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Microsoft\\Edge",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off graphics acceleration in Edge",
+      "category": "Edge",
+      "description": "A fix to try if Edge stutters or glitches while a game is running. Leave it on otherwise.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Microsoft\\Edge",
+        "name": "HardwareAccelerationModeEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge > HardwareAccelerationModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Close the browser completely and open it again.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Video and scrolling can get worse and use more processor time.",
+        "Edge shows 'Managed by your organization', and the matching option in its settings is locked."
+      ],
+      "source": "Microsoft Learn: Microsoft Edge policy HardwareAccelerationModeEnabled"
+    },
+    {
+      "id": "browser.chrome-memory-saver-on",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > HighEfficiencyModeEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn on Chrome Memory Saver",
+      "category": "Chrome",
+      "description": "Frees memory from tabs you haven't used for a while.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "HighEfficiencyModeEnabled",
+        "value": 1,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > HighEfficiencyModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Close the browser completely and open it again.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "A freed tab reloads when you go back to it, so unsaved typing on it can be lost.",
+        "Chrome shows 'Managed by your organization', and the matching option in its settings is locked."
+      ],
+      "source": "Chromium policy list: HighEfficiencyModeEnabled"
+    },
+    {
+      "id": "browser.chrome-preload-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > NetworkPredictionOptions",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Stop Chrome preloading pages",
+      "category": "Chrome",
+      "description": "Stops Chrome looking up and connecting to pages before you click them. Less background network use.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "NetworkPredictionOptions",
+        "value": 2,
+        "labels": {
+          "0": "Preload",
+          "1": "Preload",
+          "2": "Off"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > NetworkPredictionOptions",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Close the browser completely and open it again.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Pages can open a little slower.",
+        "Chrome shows 'Managed by your organization', and the matching option in its settings is locked."
+      ],
+      "source": "Chromium policy list: NetworkPredictionOptions"
+    },
+    {
+      "id": "browser.chrome-graphics-acceleration-off",
+      "section": "browser",
+      "where": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > HardwareAccelerationModeEnabled",
+      "open": "regedit:HKEY_LOCAL_MACHINE\\SOFTWARE\\Policies\\Google\\Chrome",
+      "kind": "setting",
+      "recommend": false,
+      "title": "Turn off graphics acceleration in Chrome",
+      "category": "Chrome",
+      "description": "A fix to try if Chrome stutters or glitches while a game is running. Leave it on otherwise.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "target": "none",
+      "provider": "registry.dword",
+      "args": {
+        "hive": "HKLM",
+        "key": "SOFTWARE\\Policies\\Google\\Chrome",
+        "name": "HardwareAccelerationModeEnabled",
+        "value": 0,
+        "labels": {
+          "0": "Off",
+          "1": "On"
+        },
+        "absent_label": "Not set (browser default)"
+      },
+      "read": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > HardwareAccelerationModeEnabled",
+      "apply": "Write the value (administrator)",
+      "verify": "Read it back",
+      "revert": "Write the recorded value back, or delete it if it didn't exist",
+      "test": "Close the browser completely and open it again.",
+      "requires_reboot": false,
+      "requires_admin": true,
+      "side_effects": [
+        "Video and scrolling can get worse and use more processor time.",
+        "Chrome shows 'Managed by your organization', and the matching option in its settings is locked."
+      ],
+      "source": "Chromium policy list: HardwareAccelerationModeEnabled"
+    },
+    {
       "id": "browser.chrome-background-off",
       "section": "browser",
       "where": "Registry: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
