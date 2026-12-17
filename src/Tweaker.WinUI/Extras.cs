@@ -243,7 +243,10 @@ public sealed partial class MainWindow
                     return code == 0;
                 })));
         }
-        if (buttons.Count > 0) List.Items.Add(Row([.. buttons]));
+        if (buttons.Count == 0) return;
+        var tools = new WrapRow();
+        foreach (var b in buttons) tools.Children.Add(b);
+        List.Items.Add(tools);
     }
 
     private Task InstallAsync(string name, string id) =>

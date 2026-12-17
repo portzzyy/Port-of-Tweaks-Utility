@@ -313,6 +313,7 @@ public sealed partial class MainWindow : Window
         more.Click += async (_, _) => await DetailsAsync(row);
         var links = Row(more);
         links.Spacing = 16;
+        links.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(links, 2);
         stateLine.Children.Add(links);
         if (!ViewingOther && row.Change is { CanUndo: true } change)
@@ -372,6 +373,8 @@ public sealed partial class MainWindow : Window
         if (only.Contains("storage.ssd")) value.Text += " · for SSDs";
         else if (only.Contains("storage.hdd")) value.Text += " · for hard drives";
         Grid.SetColumn(value, 1);
+        value.VerticalAlignment = VerticalAlignment.Center;
+        ((FrameworkElement)line.Children[0]).VerticalAlignment = VerticalAlignment.Center;
         line.Children.Add(value);
         return line;
     }
