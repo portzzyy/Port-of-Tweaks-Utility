@@ -158,24 +158,37 @@ public static class Cleaner
                 try
                 {
                     var len = f.Length;
-                    if (f.IsReadOnly) f.IsReadOnly = false;
-                    f.Delete();
+                    // Shared folders: delete only what is really there, never through a junction slipped in since.
+                    if (root.NeedsAdmin)
+                    {
+                        if (!ExactDelete.TryDelete(f.FullName)) { skipped++; continue; }
+                    }
+                    else
+                    {
+                        if (f.IsReadOnly) f.IsReadOnly = false;
+                        f.Delete();
+                    }
                     freed += len; deleted++;
                 }
                 catch { skipped++; } // in use, or permission denied: leave it
             }
-            if (root.Recursive && root.Pattern == "*") RemoveEmptyFolders(root.Path);
+            if (root.Recursive && root.Pattern == "*") RemoveEmptyFolders(root.Path, root.NeedsAdmin);
         }
         return new(freed, deleted, skipped);
     }
 
-    private static void RemoveEmptyFolders(string root)
+    private static void RemoveEmptyFolders(string root, bool shared)
     {
         var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint, IgnoreInaccessible = true };
         // Deepest first, so parents empty out after their children. The root itself always stays.
         foreach (var d in Directory.EnumerateDirectories(root, "*", options).OrderByDescending(d => d.Length).ToList())
         {
-            try { if (!Directory.EnumerateFileSystemEntries(d).Any()) Directory.Delete(d); }
+            try
+            {
+                if (Directory.EnumerateFileSystemEntries(d).Any()) continue;
+                if (shared) ExactDelete.TryDelete(d);
+                else Directory.Delete(d);
+            }
             catch { /* in use or not allowed */ }
         }
     }

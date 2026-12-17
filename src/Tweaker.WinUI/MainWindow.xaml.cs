@@ -856,6 +856,9 @@ public sealed partial class MainWindow : Window
                     k.SetValue("LastKey", @"Computer\" + target["regedit:".Length..]);
                 Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("regedit.exe"), "-m") { UseShellExecute = true })?.Dispose();
             }
+            // As administrator, hand web links to Explorer so the browser doesn't run as administrator too.
+            else if (target.StartsWith("https://", StringComparison.Ordinal) && ProcessElevator.IsProcessElevated())
+                Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("explorer.exe"), $"\"{target}\"") { UseShellExecute = false })?.Dispose();
             else if (target == "control.exe folders") Process.Start(new ProcessStartInfo(Tweaker.Core.SystemTool.At("control.exe"), "folders") { UseShellExecute = true })?.Dispose();
             else Process.Start(new ProcessStartInfo(target.EndsWith(".cpl", StringComparison.Ordinal) ? Core.SystemTool.At(target) : target) { UseShellExecute = true })?.Dispose();
         }

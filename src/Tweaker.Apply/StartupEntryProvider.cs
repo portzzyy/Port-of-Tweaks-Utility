@@ -25,7 +25,7 @@ public sealed class StartupEntryProvider : ISettingProvider
             throw new InvalidDataException($"Bad startup target '{target.Id}'.");
         if (p[1] == "Run32" && p[0] != "HKLM") throw new InvalidDataException("Run32 only exists for all users.");
         if (TweakCatalog.IsForbidden(p[2])) throw new InvalidOperationException("Security and anti-cheat startup entries are never changed.");
-        if (p[1] == "StartupFolder" && (p[2].Contains('\\') || p[2].Contains('/') || p[2].Contains("..")))
+        if (p[1] == "StartupFolder" && (p[2].Contains('\\') || p[2].Contains('/') || p[2].Contains(':') || p[2].Contains("..")))
             throw new InvalidDataException("Bad startup file name.");
         return new Loc(p[0], p[1], p[2]);
     }

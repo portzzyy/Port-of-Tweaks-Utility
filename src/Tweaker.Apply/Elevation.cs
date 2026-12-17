@@ -160,6 +160,25 @@ public sealed class ProcessElevator(string exePath) : IElevator
     }
 
     /// <summary>
+    /// Reads "@file|hash" and removes the file. The path comes from the command line and this runs as administrator, so
+    /// only a file named the way this app names its requests is touched: otherwise the delete could be aimed anywhere.
+    /// </summary>
+    public static string TakeRequestFile(string payload)
+    {
+        var parts = payload[1..].Split('|');
+        if (parts.Length != 2 || !IsRequestFileName(Path.GetFileName(parts[0]))) throw new InvalidDataException("Not a request file.");
+        var text = File.ReadAllText(parts[0]);
+        if (Hash(text) != parts[1]) throw new InvalidDataException("The request file was changed.");
+        try { File.Delete(parts[0]); } catch { /* temp file */ }
+        return text;
+    }
+
+    private static bool IsRequestFileName(string name) =>
+        name.Length == "potu-request-".Length + 32 + ".txt".Length
+        && name.StartsWith("potu-request-", StringComparison.Ordinal) && name.EndsWith(".txt", StringComparison.Ordinal)
+        && name.AsSpan(13, 32).IndexOfAnyExcept("0123456789abcdef") < 0;
+
+    /// <summary>
     /// Runs inside the elevated helper process. Only writes catalog entries that are shipped and marked
     /// requires_admin; the key and value name always come from the built-in catalog, never from the caller.
     /// </summary>
@@ -170,11 +189,7 @@ public sealed class ProcessElevator(string exePath) : IElevator
         {
             if (payload.StartsWith('@'))
             {
-                var parts = payload[1..].Split('|');
-                var text = File.ReadAllText(parts[0]);
-                if (parts.Length != 2 || Hash(text) != parts[1]) throw new InvalidDataException("The request file was changed.");
-                try { File.Delete(parts[0]); } catch { /* temp file */ }
-                payload = text;
+                payload = TakeRequestFile(payload);
             }
             var req = JsonSerializer.Deserialize<Request>(Encoding.UTF8.GetString(Convert.FromBase64String(payload)))
                       ?? throw new InvalidDataException("Empty request.");
