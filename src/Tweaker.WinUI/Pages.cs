@@ -410,7 +410,7 @@ public sealed partial class MainWindow
         });
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"{verb} {a.Name}");
 
-        var grid = new Grid { ColumnSpacing = 10, MinHeight = 38 };
+        var grid = new Grid { ColumnSpacing = 8, MinHeight = 38 };
         foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
         var column = 0;
@@ -445,22 +445,27 @@ public sealed partial class MainWindow
             Btn("Install selected", () => AppBatchAsync(winget, catalog.Where(a => _pickedApps.Contains(a.Id) && !_installedApps!.Contains(a.Id)).ToList(), install: true)),
             Btn("Uninstall selected", () => AppBatchAsync(winget, catalog.Where(a => _pickedApps.Contains(a.Id) && _installedApps!.Contains(a.Id)).ToList(), install: false)),
             Btn("Clear", () => { _pickedApps.Clear(); ShowPage(); return Task.CompletedTask; })));
+        // Categories side by side, like the tweak pages: heading on top, its apps under it.
+        var columns = new GroupColumns { ThreeColumnsFrom = 900 };
+        List.Items.Add(columns);
         foreach (var group in catalog.GroupBy(a => a.Category))
         {
-            // Three tiles across: heading and "Select all" share a line, the description is on hover.
             var title = Line(group.Key, "BodyStrongTextBlockStyle");
             title.VerticalAlignment = VerticalAlignment.Center;
             var all = new HyperlinkButton { Content = "Select all", Padding = new Thickness(6, 2, 6, 2) };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, $"Select all {group.Key}");
             all.Click += (_, _) => { _pickedApps.UnionWith(group.Select(a => a.Id)); ShowPage(); };
             var heading = Row(title, all);
-            heading.Margin = new Thickness(2, 4, 0, 0);
-            List.Items.Add(heading);
+            heading.Margin = new Thickness(2, 4, 0, 4);
 
-            var tiles = new CardColumns { ThreeColumnsFrom = 900 };
-            List.Items.Add(tiles);
+            var tiles = new StackPanel();
             foreach (var a in group.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
                 tiles.Children.Add(AppTile(a, winget, _installedApps.Contains(a.Id)));
+
+            var block = new StackPanel();
+            block.Children.Add(heading);
+            block.Children.Add(tiles);
+            columns.Children.Add(block);
         }
         ApplySearch();
     }
@@ -518,7 +523,22 @@ public sealed partial class MainWindow
         foreach (var d in others)
             Item($"{d.Name} {d.PnpClass}", Text(d.Name, d.PnpClass, d.Note), Switch(d.Enabled, d.Name,
                 () => DeviceChange(d.InstanceId, d.Name, "device.enabled", SettingValue.Of(d.Enabled ? "Disabled" : "Enabled"), "Device")));
+        CardsInColumns();
         ApplySearch();
+    }
+
+    /// <summary>Puts each run of cards side by side, so a long page scrolls half as far.</summary>
+    private void CardsInColumns()
+    {
+        CardColumns? columns = null;
+        for (var i = 0; i < List.Items.Count; i++)
+        {
+            if (List.Items[i] is not Border card) { columns = null; continue; }
+            List.Items.RemoveAt(i);
+            if (columns is null) List.Items.Insert(i, columns = new CardColumns());
+            else i--;
+            columns.Children.Add(card);
+        }
     }
 
     private static ComboBox Choice(string name, IReadOnlyList<string> items, int selected, Func<int, Task> picked)

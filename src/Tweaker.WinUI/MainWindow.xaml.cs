@@ -428,6 +428,7 @@ public sealed partial class MainWindow : Window
         accentText.Children.Add(new Button { Content = "Custom colour", Flyout = flyout, Margin = new Thickness(0, 12, 0, 0) });
         List.Items.Add(Card(accentText, null));
         AddMoreOptions();
+        CardsInColumns();
     }
 
     private void SaveTheme()

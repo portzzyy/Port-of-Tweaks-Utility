@@ -73,10 +73,13 @@ public sealed partial class GroupColumns : Panel
 {
     private const double Gap = 16;
 
-    /// <summary>Deal the groups left, right, left, right instead, so each keeps its side.</summary>
-    public bool Alternate { get; set; }
+    /// <summary>Deal the groups in turn instead, so each keeps its column when one is opened.</summary>
+    public bool Fixed { get; set; }
 
     public int MaxColumns { get; set; } = 3;
+
+    /// <summary>Width from which there are three columns.</summary>
+    public double ThreeColumnsFrom { get; set; } = 1100;
 
     protected override Size MeasureOverride(Size availableSize)
     {
@@ -92,14 +95,14 @@ public sealed partial class GroupColumns : Panel
 
     private double Layout(double width, bool arrange)
     {
-        var count = Math.Min(MaxColumns, width >= 1100 && !Alternate ? 3 : width >= 640 ? 2 : 1);
+        var count = Math.Min(MaxColumns, width >= ThreeColumnsFrom ? 3 : width >= 640 ? 2 : 1);
         var columnWidth = Math.Max(0, (width - Gap * (count - 1)) / count);
         var heights = new double[count];
         var n = 0;
         foreach (var child in Children.Where(c => c.Visibility == Visibility.Visible))
         {
             if (!arrange) child.Measure(new Size(columnWidth, double.PositiveInfinity));
-            var column = Alternate ? n++ % count : Array.IndexOf(heights, heights.Min());
+            var column = Fixed ? n++ % count : Array.IndexOf(heights, heights.Min());
             if (arrange) child.Arrange(new Rect(column * (columnWidth + Gap), heights[column], columnWidth, child.DesiredSize.Height));
             heights[column] += child.DesiredSize.Height;
         }
