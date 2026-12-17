@@ -10,13 +10,16 @@ namespace Tweaker.WinUI;
 /// </summary>
 public sealed partial class CardColumns : Panel
 {
-    private const double Gap = 10, TwoColumnsFrom = 700;
+    private const double Gap = 10, TwoColumnsFrom = 700, MaxFilledRow = 96;
 
     /// <summary>Width from which there are three columns. Pages with long lists of small cards lower it.</summary>
     public double ThreeColumnsFrom { get; set; } = 1150;
 
     /// <summary>Width from which there are four. Only pages of one-line tiles ask for it.</summary>
     public double FourColumnsFrom { get; set; } = double.PositiveInfinity;
+
+    /// <summary>Height to fill: a short list gets taller rows instead of leaving the page half empty.</summary>
+    public double FillHeight { get; set; }
 
     /// <summary>A nested section takes the whole width. Off where the sections themselves are the cards (Guides).</summary>
     public bool ExpandersSpanAll { get; set; } = true;
@@ -41,11 +44,14 @@ public sealed partial class CardColumns : Panel
         var columnWidth = Math.Max(0, (width - Gap * (columns - 1)) / columns);
         var row = new List<UIElement>();
         double y = 0;
+        var rows = (Children.Count(c => c.Visibility == Visibility.Visible) + columns - 1) / columns;
+        // Capped, so a search that leaves two cards doesn't blow them up.
+        var shortest = rows > 0 ? Math.Min(MaxFilledRow, Math.Floor(FillHeight / rows)) : 0;
 
         void Flush()
         {
             if (row.Count == 0) return;
-            var height = row.Max(c => c.DesiredSize.Height);
+            var height = Math.Max(shortest, row.Max(c => c.DesiredSize.Height));
             if (arrange)
                 for (var i = 0; i < row.Count; i++) row[i].Arrange(new Rect(i * (columnWidth + Gap), y, columnWidth, row[i] is Expander ? row[i].DesiredSize.Height : height));
             y += height;

@@ -283,12 +283,30 @@ public sealed partial class MainWindow
             text.Children.Add(use);
             var icon = FileIcon(a.Path);
             icon.Width = icon.Height = 22;
+            icon.VerticalAlignment = VerticalAlignment.Center; // the tiles are tall enough for it to show
             var card = Card(WithIcon(icon, text), Row([.. buttons]));
             card.Tag = $"{a.Name} {a.ProcessName}";
             ToolTipService.SetToolTip(card, $"{a.ProcessName}.exe{(a.Note is { Length: > 0 } n ? "\n" + n : "")}");
             tiles.Children.Add(card);
         }
         ApplySearch();
+        FillPage(tiles);
+    }
+
+    /// <summary>Stretches the tiles down to the bottom of the window, and again when the window is resized.</summary>
+    private void FillPage(CardColumns tiles)
+    {
+        void Fill()
+        {
+            var top = tiles.TransformToVisual(List).TransformPoint(default).Y;
+            var height = List.ActualHeight - top - 12; // the frame's bottom padding and border
+            if (top < 0 || height <= 0 || Math.Abs(height - tiles.FillHeight) < 1) return; // scrolled, or nothing new
+            tiles.FillHeight = height;
+            tiles.InvalidateMeasure();
+        }
+        void Resized(object sender, SizeChangedEventArgs e) => Fill();
+        tiles.Loaded += (_, _) => { List.SizeChanged += Resized; Fill(); };
+        tiles.Unloaded += (_, _) => List.SizeChanged -= Resized;
     }
 
     // ---------- Startup ----------
