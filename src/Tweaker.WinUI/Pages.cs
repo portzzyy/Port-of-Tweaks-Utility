@@ -140,7 +140,7 @@ public sealed partial class MainWindow
         var summary = Text(_health.StabilityGate ? "Fix stability before tuning" : serious == 0 ? "No problems found" : $"{serious} thing{(serious == 1 ? "" : "s")} worth a look",
             _health.StabilityGate
                 ? "This PC has crashes, hardware errors or a failing drive. Put any overclock or XMP/EXPO profile back to stock and work through the items below first."
-                : $"Checked at {_inventory.CollectedAt:HH:mm}: crashes and hardware errors, drives and RAM speed. Scanning only reads; nothing is changed.");
+                : $"Checked at {_inventory.CollectedAt:HH:mm}: crashes, hardware errors, drivers, devices, drives and RAM. Scanning only reads; nothing is changed.");
         summary.Children.Insert(0, Line(verdict, chip));
         Item("", summary, Row(Btn("Scan again", ScanAsync), Btn("Copy specs", () => { CopySpecs(); return Task.CompletedTask; })));
         foreach (var f in worth)
@@ -162,8 +162,12 @@ public sealed partial class MainWindow
             !known ? "Couldn't be read" : found.Any(id => prefixes.Any(p => id.StartsWith(p, StringComparison.Ordinal))) ? "See above" : "OK";
         (string Area, string Result)[] checks =
         [
-            ("Blue screens, hardware errors and unexpected shutdowns", Result(inv.Events is not null, "stability.", "events.")),
-            ("Drive health and free space", Result(inv.Disks.Count > 0 || inv.Volumes.Count > 0, "storage.")),
+            ("Blue screens, hardware errors and unexpected shutdowns", Result(inv.Events is not null, "stability.whea", "stability.bugchecks", "stability.unexpected", "events.")),
+            ("Graphics driver freezes", Result(inv.Events is not null, "stability.display-resets")),
+            ("Programs that keep crashing", Result(inv.Events is not null, "stability.app-crashes")),
+            ("Devices with errors", Result(inv.DeviceProblems is not null, "devices.")),
+            ("Drive health, errors and free space", Result(inv.Disks.Count > 0 || inv.Volumes.Count > 0, "storage.")),
+            ("Time since last restart", Result(inv.UptimeDays is not null, "system.")),
             ("Memory speed, channels and amount", Result(inv.Memory?.Modules.Count > 0, "memory.")),
             ("Processor and power plan", Result(inv.Cpu is not null, "cpu.", "power.")),
             ("Monitor refresh rate", Result(inv.Displays.Count > 0, "display.")),
@@ -173,7 +177,9 @@ public sealed partial class MainWindow
             ("Network link", Result(inv.NetworkAdapters.Count > 0, "network.")),
             ("Startup and background programs", Result(true, "startup.", "software.")),
         ];
-        List.Items.Add(Fold($"What was checked ({checks.Length})", checks.Select(c => Text(c.Area, c.Result))));
+        var grid = new CardColumns { ThreeColumnsFrom = 900 };
+        foreach (var c in checks) grid.Children.Add(Text(c.Area, c.Result));
+        List.Items.Add(Fold($"What was checked ({checks.Length})", [grid]));
     }
 
     private static Expander Fold(string title, IEnumerable<UIElement> rows)

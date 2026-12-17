@@ -31,6 +31,7 @@ public static class HealthEngine
         Os(inv, f);
         Gaming(inv, f);
         Network(inv, f);
+        Devices(inv, f);
         Probes(inv, f);
 
         return new HealthReport(f);
@@ -267,6 +268,50 @@ public static class HealthEngine
             f.Add(new("network.wifi-only", Severity.Info, "Connected over Wi-Fi only",
                 "Wi-Fi adds more delay and more delay spikes than a cable.",
                 "Use an Ethernet cable for online games if you can."));
+    }
+
+    private static void Devices(SystemInventory inv, List<Finding> f)
+    {
+        if (inv.DeviceProblems is { Count: > 0 } broken)
+            f.Add(new("devices.problem", Severity.Warning, $"{Count(broken.Count, "device")} not working properly",
+                string.Join("\n", broken.Select(d => $"{d.Name} (Device Manager code {d.Code})")),
+                "Open Device Manager, check the marked devices and install the driver from your PC or board maker."));
+
+        if (inv.Events is { } e)
+        {
+            if (e.DisplayDriverResets > 0)
+                f.Add(new("stability.display-resets", Severity.Warning,
+                    $"The graphics driver stopped and recovered {Count(e.DisplayDriverResets, "time")} in the last {e.LookbackDays} days",
+                    "Shows up as a black flash, a freeze or a game closing. Unstable graphics overclocks, heat, power and driver faults cause it.",
+                    "Remove any graphics card overclock, check temperatures, then reinstall the graphics driver."));
+
+            if (e.DiskErrors > 0)
+                f.Add(new("storage.disk-errors", Severity.Warning,
+                    $"{Count(e.DiskErrors, "drive read or write error")} in the last {e.LookbackDays} days",
+                    "Windows logged bad blocks or paging errors. A failing drive, cable or port can cause these.",
+                    "Back up anything important, then check the drive with its maker's tool."));
+
+            var repeat = (e.AppCrashes ?? []).Where(c => c.Count >= 3).Take(3).ToList();
+            if (repeat.Count > 0)
+                f.Add(new("stability.app-crashes", Severity.Info, "Some programs keep crashing",
+                    string.Join("\n", repeat.Select(c => $"{c.App}: {c.Count} crashes in the last {e.LookbackDays} days")),
+                    "Update or repair those programs. If many different programs crash, test your memory and remove overclocks."));
+        }
+
+        if (inv.UptimeDays is >= 7 and var days)
+            f.Add(new("system.uptime", Severity.Info, $"Windows hasn't restarted in {days} days",
+                "Fast Startup means shutting down doesn't count. Leaks and pending updates pile up until a restart.",
+                "Use Restart from the Start menu."));
+
+        if (inv.Disks.Any(d => d.MediaType == "HDD"))
+            f.Add(new("storage.hard-disk", Severity.Info, "A hard disk drive is installed",
+                "Games on a hard disk load slowly and can stutter while streaming the world in.",
+                "Keep Windows and the games you play on an SSD."));
+
+        if (inv.GraphicsSettings?.HwSchModeRaw == 1)
+            f.Add(new("windows.hags-off", Severity.Info, "GPU scheduling is turned off",
+                "Hardware-accelerated GPU scheduling is needed for frame generation in some games.",
+                "Settings > System > Display > Graphics, then restart."));
     }
 
     private static void Probes(SystemInventory inv, List<Finding> f)

@@ -52,6 +52,9 @@ public static class InventoryCollector
         inv.Interrupts = ctx.RunList("interrupt modes (MSI)", () => Interrupts(inv));
         inv.InstalledApps = appsTask.GetAwaiter().GetResult();
         inv.Events = ctx.Run("event-log", Events);
+        try { inv.DeviceProblems = DeviceProblems(); }
+        catch (Exception e) { log?.Invoke("device problems: " + e.Message); }
+        inv.UptimeDays = (int)TimeSpan.FromMilliseconds(Environment.TickCount64).TotalDays;
         inv.Probes = ctx.Results;
         return inv;
     }
@@ -390,15 +393,40 @@ public static class InventoryCollector
         foreach (var e in Read($"*[System[Provider[@Name='Microsoft-Windows-Kernel-Power'] and (EventID=41) and {time}]]"))
             using (e) kp41++;
 
+        // 4101: "Display driver stopped responding and has successfully recovered."
+        var resets = 0;
+        foreach (var e in Read($"*[System[Provider[@Name='Display'] and (EventID=4101) and {time}]]"))
+            using (e) resets++;
+
+        // disk 7: bad block; disk 51: error during a paging operation.
+        var diskErrors = 0;
+        foreach (var e in Read($"*[System[Provider[@Name='disk'] and (EventID=7 or EventID=51) and {time}]]"))
+            using (e) diskErrors++;
+
+        // The first value of an Application Error 1000 event is the program's file name.
+        var crashed = new List<string>();
+        foreach (var e in Read($"*[System[Provider[@Name='Application Error'] and (EventID=1000) and {time}]]", "Application"))
+            using (e)
+                if (e.Properties.Count > 0 && e.Properties[0].Value is string app) crashed.Add(app);
+        var crashes = crashed.GroupBy(a => a, StringComparer.OrdinalIgnoreCase)
+            .Select(g => new AppCrash(g.Key, g.Count())).OrderByDescending(c => c.Count).ToList();
+
         var ordered = bugchecks.OrderByDescending(b => b.When).ToList();
         return new EventSummary(EventLookbackDays, wheaErr, wheaWarn, ordered.Count, kp41,
             ordered.Count > 0 ? new DateTimeOffset(ordered[0].When) : null,
-            ordered.Take(3).Select(b => $"- {b.When:yyyy-MM-dd HH:mm}: {b.Text.ReplaceLineEndings(" ")}").ToList());
+            ordered.Take(3).Select(b => $"- {b.When:yyyy-MM-dd HH:mm}: {b.Text.ReplaceLineEndings(" ")}").ToList(),
+            resets, diskErrors, crashes);
     }
 
-    private static IEnumerable<EventRecord> Read(string xpath)
+    // Code 22 is a device someone disabled on purpose, so it isn't a problem.
+    private static List<DeviceProblem> DeviceProblems() =>
+        Wmi.Query(Wmi.Cimv2, "SELECT Name, ConfigManagerErrorCode FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0 AND ConfigManagerErrorCode <> 22")
+            .Select(r => new DeviceProblem(r.Str("Name") ?? "Unknown device", r.Int("ConfigManagerErrorCode") ?? 0))
+            .ToList();
+
+    private static IEnumerable<EventRecord> Read(string xpath, string log = "System")
     {
-        var query = new EventLogQuery("System", PathType.LogName, xpath) { ReverseDirection = true };
+        var query = new EventLogQuery(log, PathType.LogName, xpath) { ReverseDirection = true };
         using var reader = new EventLogReader(query);
         for (var rec = reader.ReadEvent(); rec is not null; rec = reader.ReadEvent())
             yield return rec;

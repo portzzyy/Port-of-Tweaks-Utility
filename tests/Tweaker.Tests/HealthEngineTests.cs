@@ -191,6 +191,20 @@ public class HealthEngineTests
         var md = MarkdownReport.Render(new SystemInventory(), r);
         Assert.Contains("unknown", md);
     }
+
+    [Fact]
+    public void Deeper_checks_report_devices_driver_resets_disk_errors_and_repeat_crashes()
+    {
+        var inv = Healthy();
+        inv.Events = CleanEvents() with { DisplayDriverResets = 2, DiskErrors = 1, AppCrashes = [new AppCrash("game.exe", 4), new AppCrash("once.exe", 1)] };
+        inv.DeviceProblems = [new DeviceProblem("Unknown device", 28)];
+        inv.UptimeDays = 12;
+        var r = HealthEngine.Evaluate(inv, Opts);
+        Assert.False(r.StabilityGate);
+        foreach (var id in new[] { "devices.problem", "stability.display-resets", "storage.disk-errors", "stability.app-crashes", "system.uptime" })
+            Assert.Contains(id, Ids(r));
+        Assert.DoesNotContain("once.exe", r.Findings.Single(f => f.Id == "stability.app-crashes").Detail);
+    }
 }
 
 public class ReportTests

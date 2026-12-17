@@ -41,6 +41,12 @@ public sealed class SystemInventory
     public List<InstalledApp> InstalledApps { get; set; } = [];
     public EventSummary? Events { get; set; }
 
+    /// <summary>Devices Windows lists with an error code. Null when they couldn't be read.</summary>
+    public List<DeviceProblem>? DeviceProblems { get; set; }
+
+    /// <summary>Days since Windows last started its kernel afresh (Fast Startup shutdowns don't reset it).</summary>
+    public int? UptimeDays { get; set; }
+
     /// <summary>A copy that pretends to be a different kind of machine, for showing the other device's tweaks as reference.</summary>
     public SystemInventory AsChassis(ChassisKind kind)
     {
@@ -175,4 +181,12 @@ public sealed record EventSummary(
     int Bugchecks,
     int UnexpectedShutdowns,
     DateTimeOffset? MostRecentBugcheck,
-    IReadOnlyList<string> BugcheckSamples);
+    IReadOnlyList<string> BugcheckSamples,
+    int DisplayDriverResets = 0,
+    int DiskErrors = 0,
+    IReadOnlyList<AppCrash>? AppCrashes = null);
+
+public sealed record AppCrash(string App, int Count);
+
+/// <summary>A device with a Device Manager error code.</summary>
+public sealed record DeviceProblem(string Name, int Code);
