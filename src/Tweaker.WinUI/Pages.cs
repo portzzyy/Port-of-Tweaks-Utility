@@ -198,6 +198,7 @@ public sealed partial class MainWindow
                 Item($"{section.Title} {card.Title} {string.Join(" ", card.Rows.Select(r => r.Key + " " + r.Value))}",
                     Text(card.Title, [card.Subtitle ?? "", .. card.Rows.Select(r => $"{r.Key}: {r.Value}")]));
         }
+        CardsInColumns();
     }
 
     // ---------- Running apps ----------
