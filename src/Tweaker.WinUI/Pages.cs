@@ -277,12 +277,16 @@ public sealed partial class MainWindow
                 .Any(e => string.Equals(StartupCommand.ExecutablePath(e.Command), a.Path, StringComparison.OrdinalIgnoreCase));
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             var label = string.IsNullOrWhiteSpace(a.Name) ? a.ProcessName : a.Name;
-            text.Children.Add(Trimmed(label));
+            var title = Trimmed(label);
+            title.FontSize = 18;
+            title.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
+            text.Children.Add(title);
             var use = Trimmed($"{a.CpuPercent:0.0}% · {memory} MB{(startsWithWindows ? " · at startup" : "")}");
             use.Style = (Style)Application.Current.Resources["ChipOff"];
+            use.FontSize = 14;
             text.Children.Add(use);
             var icon = FileIcon(a.Path);
-            icon.Width = icon.Height = 22;
+            icon.Width = icon.Height = 28;
             icon.VerticalAlignment = VerticalAlignment.Center; // the tiles are tall enough for it to show
             var card = Card(WithIcon(icon, text), Row([.. buttons]));
             card.Tag = $"{a.Name} {a.ProcessName}";
