@@ -1977,6 +1977,33 @@
       "source": "Microsoft Learn: Windows Performance Toolkit; CapFrameX documentation; method tips from Alchemy: youtube.com/watch?v=GIuHZarx9SQ"
     },
     {
+      "id": "guide.per-game-settings",
+      "kind": "guide",
+      "open": "ms-settings:display-advancedgraphics",
+      "title": "Set up one game: graphics card and fullscreen optimizations",
+      "category": "Graphics",
+      "description": "Two Windows settings that apply to a single game. The graphics card choice matters on PCs with two graphics chips, such as many laptops. Turning off fullscreen optimizations is only worth trying if a game stutters or feels delayed: Microsoft says most players get the same performance with them on.",
+      "evidence": "documented",
+      "risk": 0,
+      "applies_when": [
+        "always"
+      ],
+      "blocked_when": [],
+      "steps": [
+        "Graphics card: open Settings > System > Display > Graphics (Windows 10: Graphics settings, at the bottom of the Display page).",
+        "Pick the game in the list. If it isn't there, add it with 'Add desktop app' (Windows 10: choose Desktop app, then Browse) and select the game's .exe.",
+        "Open its Options, choose High performance and save. Some games and graphics drivers have their own setting that can override this one.",
+        "Fullscreen optimizations: right-click the game's .exe (not a shortcut) and open Properties > Compatibility.",
+        "Tick 'Disable fullscreen optimizations', then press Apply.",
+        "Restart the game and compare. If nothing improves, untick the box and set the graphics card back to 'Let Windows decide'."
+      ],
+      "links": [
+        "https://devblogs.microsoft.com/directx/demystifying-full-screen-optimizations/",
+        "https://devblogs.microsoft.com/directx/navigating-the-redesigned-graphics-settings-page"
+      ],
+      "source": "Microsoft DirectX blog: Demystifying Fullscreen Optimizations; Navigating the redesigned graphics settings page"
+    },
+    {
       "id": "guide.gpu-clean-install",
       "kind": "guide",
       "title": "Clean-install your GPU driver (DDU)",
