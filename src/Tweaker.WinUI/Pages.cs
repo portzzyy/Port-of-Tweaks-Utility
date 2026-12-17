@@ -559,7 +559,8 @@ public sealed partial class MainWindow
         {
             var all = new HyperlinkButton
             {
-                Content = new TextBlock { Text = group.Key, TextWrapping = TextWrapping.Wrap, FontWeight = Microsoft.UI.Text.FontWeights.SemiBold },
+                Content = new TextBlock { Text = group.Key, TextWrapping = TextWrapping.Wrap, FontSize = 15, FontWeight = Microsoft.UI.Text.FontWeights.Bold,
+                    Foreground = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentFillColorDefaultBrush"] },
                 Padding = new Thickness(2), VerticalAlignment = VerticalAlignment.Center,
             };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, $"Select all {group.Key}");
@@ -570,14 +571,20 @@ public sealed partial class MainWindow
             foreach (var a in group.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
                 tiles.Children.Add(AppTile(a, _installedApps.Contains(a.Id)));
 
-            var line = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 1, 0, 1) };
+            var line = new Grid { ColumnSpacing = 10 };
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(112) });
             line.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             line.Children.Add(all);
             Grid.SetColumn(tiles, 1);
             line.Children.Add(tiles);
-            rows.Children.Add(line);
-            _appRows.Add((line, tiles));
+            // A rule and some room between categories, so it's clear which apps go with which name.
+            var section = new Border
+            {
+                Child = line, Padding = new Thickness(0, 9, 0, 9), BorderThickness = new Thickness(0, rows.Children.Count == 0 ? 0 : 1, 0, 0),
+                BorderBrush = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["AccentFillColorDefaultBrush"],
+            };
+            rows.Children.Add(section);
+            _appRows.Add((section, tiles));
         }
         List.Items.Add(Frame(rows));
         ApplySearch();
