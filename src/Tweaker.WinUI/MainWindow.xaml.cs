@@ -33,6 +33,7 @@ public sealed partial class MainWindow : Window
     private IReadOnlyList<TweakRow> _rows = [];
     private bool _busy;
     private bool _offeredRestorePoint;
+    private NavigationViewItem? _help;
     private readonly Image _brandIcon = new() { Width = 32, Height = 32 };
     private string _iconPath = Path.Combine(AppContext.BaseDirectory, "port.png");
 
@@ -167,17 +168,30 @@ public sealed partial class MainWindow : Window
         Group("Apps", ("Running apps", "running", "\uE9D9"), ("Startup", "startup", "\uE7E8"), ("Store apps", "store", "\uE719"), ("Install apps", "install", "\uE896"));
         Group("Tweaks", [.. Sections.Select(s => (s.Name, s.Section, s.Glyph))]);
         Group("Tools", ("Cleaner", "cleaner", "\uEA99"), ("Hosts file", "hosts", "\uE774"));
-        // Help opens and closes like a drop-down, so it doesn't sit on its own at the bottom of the list.
-        var help = NavItem("Help", "help", "\uE897");
-        help.SelectsOnInvoked = false;
-        help.MenuItems.Add(NavItem("Guides", "guides", "\uE82D"));
-        help.MenuItems.Add(NavItem("Report", "report", "\uE8A5"));
-        Nav.MenuItems.Add(help);
         Nav.FooterMenuItems.Add(NavItem("Changes", ChangesPage, "\uE7A7"));
+        // Help sits between Changes and Options and drops down a small menu, so those two never get pushed out of view.
+        _help = NavItem("Help", "help", "\uE897");
+        _help.Tag = "guides"; // clicking Help shows the guides; its menu switches between guides and report
+        var menu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Right };
+        foreach (var (name, tag) in new[] { ("Guides", "guides"), ("Report", "report") })
+        {
+            var entry = new MenuFlyoutItem { Text = name };
+            entry.Click += (_, _) => OpenHelp(tag);
+            menu.Items.Add(entry);
+        }
+        Nav.ItemInvoked += (_, e) => { if (ReferenceEquals(e.InvokedItemContainer, _help)) menu.ShowAt(_help); };
+        Nav.FooterMenuItems.Add(_help);
         Nav.FooterMenuItems.Add(NavItem("Options", OptionsPage, "\uE790"));
         Nav.SelectedItem = Environment.GetCommandLineArgs().Contains(ReopenOptions)
-            ? Nav.FooterMenuItems[1]
+            ? Nav.FooterMenuItems[^1]
             : Nav.MenuItems.OfType<NavigationViewItem>().First();
+    }
+
+    private void OpenHelp(string page)
+    {
+        _help!.Tag = page;
+        if (ReferenceEquals(Nav.SelectedItem, _help)) ShowPage();
+        else Nav.SelectedItem = _help; // selecting it shows the page
     }
 
     private void OnNavigate(NavigationView sender, NavigationViewSelectionChangedEventArgs args) => ShowPage();
@@ -186,7 +200,12 @@ public sealed partial class MainWindow : Window
     {
         _pageVersion++;
         KeepScroll();
-        Heading.Text = (Nav.SelectedItem as NavigationViewItem)?.Content as string ?? "";
+        Heading.Text = Page switch
+        {
+            "guides" => "Guides",
+            "report" => "Report",
+            _ => (Nav.SelectedItem as NavigationViewItem)?.Content as string ?? "",
+        };
         List.Items.Clear();
         var changes = _engine.Changes();
         UndoAllButton.IsEnabled = !_busy && changes.Any(c => c.CanUndo);
