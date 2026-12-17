@@ -578,14 +578,38 @@ public sealed partial class MainWindow : Window
             return rows;
         }
 
+        // Any colour at all. One picker shows at a time, so the box stays short.
+        var pickers = new List<ColorPicker>();
+        StackPanel Custom(string name, Func<string> current, Action<string> pick)
+        {
+            var picker = new ColorPicker { IsAlphaEnabled = false, IsMoreButtonVisible = false, Visibility = Visibility.Collapsed };
+            pickers.Add(picker);
+            picker.ColorChanged += (_, e) => { pick($"#{e.NewColor.R:X2}{e.NewColor.G:X2}{e.NewColor.B:X2}"); Refresh(); };
+            var open = new Button { Content = name };
+            open.Click += (_, _) =>
+            {
+                var show = picker.Visibility == Visibility.Collapsed;
+                foreach (var other in pickers) other.Visibility = Visibility.Collapsed;
+                if (!show) return;
+                picker.Color = Accent.Parse(current()); // start from the colour already chosen
+                picker.Visibility = Visibility.Visible;
+            };
+            var panel = new StackPanel { Spacing = 8 };
+            panel.Children.Add(open);
+            panel.Children.Add(picker);
+            return panel;
+        }
+
         var use = new Button { Content = "Use this theme", HorizontalAlignment = HorizontalAlignment.Stretch };
         var maker = new StackPanel { Spacing = 8 };
         maker.Children.Add(Line("1. Pick a background", "BodyStrongTextBlockStyle"));
         maker.Children.Add(Swatches(
             ["#0E0F12", "#1E2430", "#122A45", "#0F2E22", "#2E1A1A", "#2D1B36",
              "#33261A", "#1A1F3A", "#F3F3F5", "#EAF1FB", "#EDF7F0", "#FBF0F3"], "Background", hex => back = hex));
+        maker.Children.Add(Custom("Any background colour", () => back, hex => back = hex));
         maker.Children.Add(Line("2. Pick a highlight", "BodyStrongTextBlockStyle"));
         maker.Children.Add(Swatches(UserSettings.AccentPresets.Prepend(UserSettings.PortAccent), "Highlight", hex => accent = hex));
+        maker.Children.Add(Custom("Any highlight colour", () => accent, hex => accent = hex));
         maker.Children.Add(preview);
         maker.Children.Add(use);
         Refresh();
