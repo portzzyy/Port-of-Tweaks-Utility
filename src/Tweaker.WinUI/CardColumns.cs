@@ -10,7 +10,10 @@ namespace Tweaker.WinUI;
 /// </summary>
 public sealed partial class CardColumns : Panel
 {
-    private const double Gap = 10, TwoColumnsFrom = 700, ThreeColumnsFrom = 1150;
+    private const double Gap = 10, TwoColumnsFrom = 700;
+
+    /// <summary>Width from which there are three columns. Pages with long lists of small cards lower it.</summary>
+    public double ThreeColumnsFrom { get; set; } = 1150;
 
     protected override Size MeasureOverride(Size availableSize) => new(Finite(availableSize.Width), Layout(Finite(availableSize.Width), false));
 

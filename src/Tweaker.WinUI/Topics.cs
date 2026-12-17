@@ -97,6 +97,13 @@ public sealed partial class MainWindow
         };
     }
 
+    private CardColumns NewColumns()
+    {
+        var panel = new CardColumns();
+        if (Page is "registry_kernel" or "services") panel.ThreeColumnsFrom = 900;
+        return panel;
+    }
+
     /// <summary>One heading per topic. Inside: what you can change first, then what is already set or not for this PC.</summary>
     private void AddTopics(IReadOnlyList<TweakRow> rows, Func<TweakRow, bool> actionable)
     {
@@ -111,13 +118,13 @@ public sealed partial class MainWindow
         foreach (var group in groups)
         {
             var key = $"{Page}/{group.Key}";
-            var panel = new CardColumns();
+            var panel = NewColumns();
             foreach (var row in group.Where(actionable)) panel.Children.Add(TweakCard(row));
             var rest = group.Where(r => !actionable(r)).ToList();
             if (rest.Count > 0)
             {
                 // Already set, or not for this PC: kept out of the way until asked for.
-                var restPanel = new CardColumns();
+                var restPanel = NewColumns();
                 foreach (var row in rest) restPanel.Children.Add(TweakCard(row));
                 panel.Children.Add(new Expander
                 {
