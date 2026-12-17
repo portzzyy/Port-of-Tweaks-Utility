@@ -240,7 +240,7 @@ public sealed partial class MainWindow : Window
                         report => unfinished.Select(c => _engine.Undo(c, report)).ToList().All(r => r.Success))));
                 List.Items.Add(Btn("Open change log folder", () => { OpenFolder(FileJournalStore.DefaultPath); return Task.CompletedTask; }));
                 foreach (var change in changes.OrderByDescending(c => c.StartedAt)) List.Items.Add(ChangeCard(change));
-                if (changes.Count == 0) Note("Nothing has been changed yet.");
+                if (changes.Count == 0) Item("", Text("Nothing has been changed yet", "Every change you make is listed here with an Undo button."));
                 FrameCards();
                 break;
             case "dashboard": ShowDashboard(); FrameCards(); break;

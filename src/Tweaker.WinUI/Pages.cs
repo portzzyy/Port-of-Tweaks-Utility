@@ -840,8 +840,10 @@ public sealed partial class MainWindow
 
         List.Items.Add(Row(Btn("Refresh", () => { ShowPage(); return Task.CompletedTask; }),
             Btn("Open folder", () => { OpenFileLocation(HostsFile.DefaultPath); return Task.CompletedTask; })));
-        foreach (var entry in HostsFile.Parse(content)
-                     .Where(e => e.Enabled || !e.Hosts.All(h => h == "localhost" || h.EndsWith("acme.com", StringComparison.OrdinalIgnoreCase))))
+        var entries = HostsFile.Parse(content)
+            .Where(e => e.Enabled || !e.Hosts.All(h => h == "localhost" || h.EndsWith("acme.com", StringComparison.OrdinalIgnoreCase))).ToList();
+        if (entries.Count == 0) Item("", Text("Nothing is blocked or redirected", "Add a site above and it is listed here, with a switch and a Remove button."));
+        foreach (var entry in entries)
         {
             var names = string.Join(", ", entry.Hosts);
             Item($"{names} {entry.Address}", Text(names, $"{(entry.IsBlock ? "Blocked" : "Redirected")} · {entry.Address}", entry.Comment ?? ""),

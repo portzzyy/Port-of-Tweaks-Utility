@@ -109,13 +109,16 @@ public sealed partial class MainWindow
             .ThenBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
             .ToList();
         var columns = new GroupColumns { Fixed = true, MaxColumns = Page == "gpu" ? 2 : 3 };
-        // A page with a single group spreads that group's rows across the width instead.
-        if (groups.Count == 1) columns.MaxColumns = 1;
+        // A page showing a single group spreads that group's rows across the width instead.
+        var single = groups.Count(g => _filter != "All" || g.Any(actionable)) == 1;
+        if (single) columns.MaxColumns = 1;
+        // A page with only a handful of switches opens every box, so it isn't mostly empty.
+        _fewSwitches = rows.Count(r => _filter != "All" || actionable(r)) <= 8;
 
         foreach (var group in groups)
         {
             var block = new StackPanel();
-            Panel lines = groups.Count == 1 ? new CardColumns() : new StackPanel();
+            Panel lines = single ? new CardColumns() : new StackPanel();
             foreach (var row in group)
             {
                 var card = TweakCard(row);
@@ -137,7 +140,7 @@ public sealed partial class MainWindow
                 Header = Line(recommended > 0 ? $"{group.Key} ({recommended} recommended)" : $"{group.Key} ({count})", "BodyStrongTextBlockStyle"),
                 Content = lines,
                 Tag = key,
-                IsExpanded = groups.Count == 1 || _openTopics.Contains(key) || _filter != "All",
+                IsExpanded = single || _fewSwitches || _openTopics.Contains(key) || _filter != "All",
                 Margin = new Thickness(0, 0, 0, 6),
                 HorizontalAlignment = HorizontalAlignment.Stretch,
                 HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -159,6 +162,7 @@ public sealed partial class MainWindow
     }
 
     private readonly HashSet<string> _openTopics = [];
+    private bool _fewSwitches;
 
     /// <summary>Boxes a search opens are not remembered as opened by the user.</summary>
     private bool _searching;
@@ -189,7 +193,7 @@ public sealed partial class MainWindow
                 if (box is { Tag: string key })
                 {
                     _searching = q.Length > 0;
-                    box.IsExpanded = q.Length > 0 ? any : columns.MaxColumns == 1 || _openTopics.Contains(key) || _filter != "All";
+                    box.IsExpanded = q.Length > 0 ? any : columns.MaxColumns == 1 || _fewSwitches || _openTopics.Contains(key) || _filter != "All";
                 }
             }
             columns.InvalidateMeasure();

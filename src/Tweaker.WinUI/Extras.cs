@@ -203,10 +203,18 @@ public sealed partial class MainWindow
         ["browser"] = "Stop browsers running in the background and sending usage reports.",
     };
 
+    private void GoTo(string tag) => Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First(i => i.Tag as string == tag);
+
     private void AddPageTools()
     {
         var buttons = new List<UIElement>();
-        if (Page == "debloat") AddRevoCard();
+        if (Page == "debloat")
+        {
+            AddRevoCard();
+            Item("Store apps", Text("Store apps", "Remove the built-in and Microsoft Store apps you don't use."), Btn("Open", () => { GoTo("store"); return Task.CompletedTask; }));
+            Item("Cleaner", Text("Cleaner", "Frees space from temporary files, error reports and caches."), Btn("Open", () => { GoTo("cleaner"); return Task.CompletedTask; }));
+            FrameCards();
+        }
         if (Page is "debloat" or "privacy")
         {
             buttons.Add(CompanionButton("WPD", "WPD.WPD"));
