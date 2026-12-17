@@ -542,7 +542,7 @@ public sealed partial class MainWindow : Window
         var back = _settings.Theme;
         var accent = _settings.Accent;
 
-        var sample = new TextBlock { Text = "Sample setting" };
+        var sample = new TextBlock { Text = "Preview of your theme" };
         var dot = new Border { Width = 40, Height = 20, CornerRadius = new CornerRadius(10) };
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24 };
         row.Children.Add(sample);
