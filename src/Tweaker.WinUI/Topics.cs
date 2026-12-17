@@ -96,7 +96,7 @@ public sealed partial class MainWindow
         };
     }
 
-    /// <summary>Every group open under a small heading, groups side by side, one line per tweak.</summary>
+    /// <summary>A drop-down box per group, boxes side by side, one line per tweak.</summary>
     private void AddTopics(IReadOnlyList<TweakRow> rows, Func<TweakRow, bool> actionable)
     {
         var table = Page switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => [] };
@@ -108,17 +108,13 @@ public sealed partial class MainWindow
             .OrderBy(g => HeadingIndex(g.Key))
             .ThenBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
             .ToList();
-        var columns = new GroupColumns { Fixed = Page == "gpu", MaxColumns = Page == "gpu" ? 2 : 3 };
+        var columns = new GroupColumns { Fixed = true, MaxColumns = Page == "gpu" ? 2 : 3 };
         // A page with a single group spreads that group's rows across the width instead.
         if (groups.Count == 1) columns.MaxColumns = 1;
 
         foreach (var group in groups)
         {
             var block = new StackPanel();
-            var heading = Line(group.Key, "BodyStrongTextBlockStyle");
-            heading.Margin = new Thickness(2, 6, 0, 6);
-            block.Children.Add(heading);
-
             Panel lines = groups.Count == 1 ? new CardColumns() : new StackPanel();
             foreach (var row in group)
             {
@@ -132,12 +128,45 @@ public sealed partial class MainWindow
                 }
                 lines.Children.Add(card);
             }
-            block.Children.Add(lines);
             if (lines.Children.All(c => c.Visibility == Visibility.Collapsed)) block.Visibility = Visibility.Collapsed;
+            if (groups.Count == 1)
+                block.Children.Add(lines);
+            else
+            {
+                var key = $"{Page}/{group.Key}";
+                var recommended = group.Count(r => r.State == RowState.Recommended);
+                var count = group.Count(r => _filter != "All" || actionable(r));
+                var box = new Expander
+                {
+                    Header = Line(recommended > 0 ? $"{group.Key} ({recommended} recommended)" : $"{group.Key} ({count})", "BodyStrongTextBlockStyle"),
+                    Content = lines,
+                    Tag = key,
+                    IsExpanded = _openTopics.Contains(key) || _filter != "All",
+                    Margin = new Thickness(0, 0, 0, 6),
+                    HorizontalAlignment = HorizontalAlignment.Stretch,
+                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
+                };
+                box.Expanding += (_, _) =>
+                {
+                    if (_searching) return;
+                    _openTopics.Add(key);
+                    if (_filter != "All") return;
+                    // One box open at a time, so the page stays short.
+                    foreach (var other in columns.Children.OfType<StackPanel>().SelectMany(p => p.Children.OfType<Expander>()))
+                        if (other != box) other.IsExpanded = false;
+                };
+                box.Collapsed += (_, _) => { if (_searching) return; _openTopics.Remove(key); };
+                block.Children.Add(box);
+            }
             columns.Children.Add(block);
         }
         List.Items.Add(columns);
     }
+
+    private readonly HashSet<string> _openTopics = [];
+
+    /// <summary>Boxes a search opens are not remembered as opened by the user.</summary>
+    private bool _searching;
 
     /// <summary>Cards shown only when a search matches them.</summary>
     private readonly HashSet<Border> _quiet = [];
@@ -150,7 +179,9 @@ public sealed partial class MainWindow
             foreach (var block in columns.Children.OfType<StackPanel>())
             {
                 var any = false;
-                foreach (var card in block.Children.OfType<Panel>().SelectMany(p => p.Children.OfType<Border>()))
+                var box = block.Children.OfType<Expander>().FirstOrDefault();
+                var lines = box?.Content as Panel ?? block.Children.OfType<Panel>().First();
+                foreach (var card in lines.Children.OfType<Border>())
                 {
                     var match = q.Length == 0 ? !_quiet.Contains(card)
                         : card.Tag is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase);
@@ -158,6 +189,12 @@ public sealed partial class MainWindow
                     any |= match;
                 }
                 block.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+                // Searching opens the boxes with a match; clearing the search puts them back.
+                if (box is { Tag: string key })
+                {
+                    _searching = q.Length > 0;
+                    box.IsExpanded = q.Length > 0 ? any : _openTopics.Contains(key) || _filter != "All";
+                }
             }
             columns.InvalidateMeasure();
         }
