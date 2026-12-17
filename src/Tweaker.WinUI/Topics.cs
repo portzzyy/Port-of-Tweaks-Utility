@@ -129,35 +129,30 @@ public sealed partial class MainWindow
                 lines.Children.Add(card);
             }
             if (lines.Children.All(c => c.Visibility == Visibility.Collapsed)) block.Visibility = Visibility.Collapsed;
-            if (groups.Count == 1)
-                block.Children.Add(lines);
-            else
+            var key = $"{Page}/{group.Key}";
+            var recommended = group.Count(r => r.State == RowState.Recommended);
+            var count = group.Count(r => _filter != "All" || actionable(r));
+            var box = new Expander
             {
-                var key = $"{Page}/{group.Key}";
-                var recommended = group.Count(r => r.State == RowState.Recommended);
-                var count = group.Count(r => _filter != "All" || actionable(r));
-                var box = new Expander
-                {
-                    Header = Line(recommended > 0 ? $"{group.Key} ({recommended} recommended)" : $"{group.Key} ({count})", "BodyStrongTextBlockStyle"),
-                    Content = lines,
-                    Tag = key,
-                    IsExpanded = _openTopics.Contains(key) || _filter != "All",
-                    Margin = new Thickness(0, 0, 0, 6),
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalAlignment.Stretch,
-                };
-                box.Expanding += (_, _) =>
-                {
-                    if (_searching) return;
-                    _openTopics.Add(key);
-                    if (_filter != "All") return;
-                    // One box open at a time, so the page stays short.
-                    foreach (var other in columns.Children.OfType<StackPanel>().SelectMany(p => p.Children.OfType<Expander>()))
-                        if (other != box) other.IsExpanded = false;
-                };
-                box.Collapsed += (_, _) => { if (_searching) return; _openTopics.Remove(key); };
-                block.Children.Add(box);
-            }
+                Header = Line(recommended > 0 ? $"{group.Key} ({recommended} recommended)" : $"{group.Key} ({count})", "BodyStrongTextBlockStyle"),
+                Content = lines,
+                Tag = key,
+                IsExpanded = groups.Count == 1 || _openTopics.Contains(key) || _filter != "All",
+                Margin = new Thickness(0, 0, 0, 6),
+                HorizontalAlignment = HorizontalAlignment.Stretch,
+                HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            };
+            box.Expanding += (_, _) =>
+            {
+                if (_searching) return;
+                _openTopics.Add(key);
+                if (_filter != "All") return;
+                // One box open at a time, so the page stays short.
+                foreach (var other in columns.Children.OfType<StackPanel>().SelectMany(p => p.Children.OfType<Expander>()))
+                    if (other != box) other.IsExpanded = false;
+            };
+            box.Collapsed += (_, _) => { if (_searching) return; _openTopics.Remove(key); };
+            block.Children.Add(box);
             columns.Children.Add(block);
         }
         List.Items.Add(columns);
@@ -193,7 +188,7 @@ public sealed partial class MainWindow
                 if (box is { Tag: string key })
                 {
                     _searching = q.Length > 0;
-                    box.IsExpanded = q.Length > 0 ? any : _openTopics.Contains(key) || _filter != "All";
+                    box.IsExpanded = q.Length > 0 ? any : columns.MaxColumns == 1 || _openTopics.Contains(key) || _filter != "All";
                 }
             }
             columns.InvalidateMeasure();

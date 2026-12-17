@@ -185,7 +185,7 @@ public sealed partial class MainWindow : Window
             case "install": Load(ShowAppsAsync); break;
             case "devices": ShowSwitches(); Load(ShowDevicesAsync); return;
             case "network": ShowSwitches(); Load(ShowAdaptersAsync); return;
-            case "cleaner": ShowCleaner(); break;
+            case "cleaner": ShowCleaner(); CardsInColumns(); break;
             case "hosts": ShowHosts(); break;
             case "guides": ShowGuides(); break;
             case "report": ShowReport(); break;
