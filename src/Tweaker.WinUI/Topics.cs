@@ -44,6 +44,22 @@ public sealed partial class MainWindow
         ("Sleep and startup", []),
     ];
 
+    /// <summary>The Windows page has a dozen topics, so they sit under a few headings, in this order.</summary>
+    private static readonly (string Heading, string[] Topics)[] WindowsHeadings =
+    [
+        ("Gaming and input", ["Gaming and capture", "Mouse and keyboard", "Accessibility"]),
+        ("Desktop", ["Taskbar and Start", "File Explorer", "Search", "Notifications", "Looks and speed of the desktop"]),
+        ("Privacy and security", ["App permissions", "Privacy", "Updates and security"]),
+        ("Everything else", []),
+    ];
+
+    private int HeadingIndex(string topic)
+    {
+        if (Page != "windows") return 0;
+        var i = Array.FindIndex(WindowsHeadings, h => h.Topics.Contains(topic));
+        return i >= 0 ? i : WindowsHeadings.Length - 1;
+    }
+
     private static string Topic(TweakDefinition t)
     {
         var table = t.Section switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => null };
@@ -67,20 +83,21 @@ public sealed partial class MainWindow
         var table = Page switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => [] };
         var order = table.Select(x => x.Topic).ToList();
         var groups = rows.GroupBy(r => Topic(r.Definition))
-            .OrderBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
+            .OrderBy(g => HeadingIndex(g.Key))
+            .ThenBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
             .ToList();
         var sections = new List<Expander>();
 
         foreach (var group in groups)
         {
             var key = $"{Page}/{group.Key}";
-            var panel = new StackPanel { Spacing = 4 };
+            var panel = new CardColumns();
             foreach (var row in group.Where(actionable)) panel.Children.Add(TweakCard(row));
             var rest = group.Where(r => !actionable(r)).ToList();
             if (rest.Count > 0)
             {
                 // Already set, or not for this PC: kept out of the way until asked for.
-                var restPanel = new StackPanel { Spacing = 4 };
+                var restPanel = new CardColumns();
                 foreach (var row in rest) restPanel.Children.Add(TweakCard(row));
                 panel.Children.Add(new Expander
                 {
@@ -120,7 +137,13 @@ public sealed partial class MainWindow
             List.Items.Add(Row(
                 Btn("Open all", () => { foreach (var s in sections) { s.IsExpanded = true; _openTopics.Add((string)s.Tag); } return Task.CompletedTask; }),
                 Btn("Close all", () => { foreach (var s in sections) { s.IsExpanded = false; _openTopics.Remove((string)s.Tag); } return Task.CompletedTask; })));
-        foreach (var section in sections) List.Items.Add(section);
+        var heading = -1;
+        foreach (var section in sections)
+        {
+            var next = HeadingIndex(((string)section.Tag)[(Page.Length + 1)..]);
+            if (Page == "windows" && next != heading) Heading2(WindowsHeadings[heading = next].Heading);
+            List.Items.Add(section);
+        }
     }
 
     /// <summary>Searching opens the topics that have a match and hides the rest.</summary>
@@ -128,11 +151,11 @@ public sealed partial class MainWindow
     {
         foreach (var section in List.Items.OfType<Expander>())
         {
-            if (section.Tag is not string key || section.Content is not StackPanel panel) continue;
+            if (section.Tag is not string key || section.Content is not Panel panel) continue;
             var any = false;
             foreach (var child in panel.Children.OfType<FrameworkElement>())
             {
-                if (child is Expander { Tag: "rest", Content: StackPanel restPanel } rest)
+                if (child is Expander { Tag: "rest", Content: Panel restPanel } rest)
                 {
                     var restAny = false;
                     foreach (var card in restPanel.Children.OfType<Border>())

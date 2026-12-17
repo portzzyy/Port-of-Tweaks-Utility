@@ -266,7 +266,7 @@ public sealed partial class MainWindow : Window
         if (vendor.Length > 0) text.Children.Add(Line($"{vendor.ToUpperInvariant()} GRAPHICS CARDS ONLY", "SectionText"));
         text.Children.Add(Line(Name(row), "BodyStrongTextBlockStyle"));
         var description = Line(row.ItemDescription);
-        description.MaxLines = 2;
+        description.MaxLines = 3;
         description.TextTrimming = TextTrimming.CharacterEllipsis;
         ToolTipService.SetToolTip(description, row.ItemDescription);
         text.Children.Add(description);

@@ -29,6 +29,8 @@ public static class HealthEngine
         Displays(inv, o, f);
         Firmware(inv, o, f);
         Os(inv, f);
+        Gaming(inv, f);
+        Network(inv, f);
         Probes(inv, f);
 
         return new HealthReport(f);
@@ -205,6 +207,66 @@ public static class HealthEngine
             f.Add(new("os.windows10", Severity.Info, "Windows 10 is past end of support",
                 "Windows 10 stopped receiving regular security updates on 14 October 2025 unless enrolled in Extended Security Updates.",
                 "Plan an upgrade to Windows 11 if your hardware supports it."));
+    }
+
+    private static void Gaming(SystemInventory inv, List<Finding> f)
+    {
+        if (inv.Power?.ActiveSchemeGuid == new Guid("a1841308-3541-4fab-bc81-f71556f20b4a"))
+            f.Add(new("power.saver-plan", Severity.Warning, "The Power saver plan is active",
+                "Power saver holds the processor back, which lowers frame rates.",
+                "Choose Balanced on the Power page, or in Control Panel > Power Options."));
+
+        if (inv.GraphicsSettings?.AutoGameModeEnabledRaw == 0)
+            f.Add(new("windows.game-mode-off", Severity.Warning, "Game Mode is turned off",
+                "Game Mode gives the running game priority and holds back Windows Update restarts while you play.",
+                "Settings > Gaming > Game Mode."));
+
+        var modules = inv.Memory?.Modules.Count ?? 0;
+        if (modules == 1)
+            f.Add(new("memory.single-module", Severity.Info, "Only one memory module is installed",
+                "One module usually means single-channel memory, which can cost a lot of frame rate in games. Some laptops add soldered memory that may not be listed.",
+                "Check your board or laptop manual; a matched second module gives dual channel."));
+
+        var total = inv.Memory?.Modules.Sum(m => m.CapacityBytes ?? 0) ?? 0;
+        if (total > 0 && total < 15L << 30)
+            f.Add(new("memory.low-capacity", Severity.Info, $"{total / (1L << 30)} GB of memory installed",
+                "Many current games want 16 GB. With less, Windows moves data to disk and games can stutter.",
+                "Close background apps before playing, or add memory."));
+
+        foreach (var bar in inv.Firmware?.GpuBars ?? [])
+            if (bar.ResizableBarOn == false)
+                f.Add(new($"firmware.rebar-off.{bar.Gpu}", Severity.Info, $"Resizable BAR is off for {bar.Gpu}",
+                    "Some games run faster with it on; a few run slower. It is a BIOS setting and needs a supported CPU, board and graphics card.",
+                    "See the Resizable BAR guide."));
+
+        if (inv.Firmware?.SecureBootOn == false)
+            f.Add(new("firmware.secure-boot-off", Severity.Info, "Secure Boot is off",
+                "Some anti-cheat systems require it, and it protects the boot process.",
+                "It is turned on in the BIOS; check your board vendor's instructions first."));
+
+        if (inv.StartupEntries.Count >= 10)
+            f.Add(new("startup.many", Severity.Info, $"{inv.StartupEntries.Count} programs start with Windows",
+                "Each one uses memory and can run in the background while you play.",
+                "Review them on the Startup page."));
+
+        if (inv.BackgroundSoftware.Count > 0)
+            f.Add(new("software.background", Severity.Info, "Background software that can affect games",
+                string.Join("\n", inv.BackgroundSoftware.Select(s => $"{s.Name} ({s.Category})")),
+                "Close what you don't need before playing."));
+    }
+
+    private static void Network(SystemInventory inv, List<Finding> f)
+    {
+        var connected = inv.NetworkAdapters.Where(a => a.Connected == true).ToList();
+        foreach (var a in connected.Where(a => a.Kind == "Ethernet" && a.LinkSpeedBps is > 0 and <= 100_000_000))
+            f.Add(new($"network.slow-link.{a.Name}", Severity.Warning, $"{a.Name} is connected at {a.LinkSpeedBps / 1_000_000} Mbps",
+                "A wired link this slow is often a damaged or old cable, or a slow router port.",
+                "Try another cable (Cat 5e or better) and another router port."));
+
+        if (connected.Count > 0 && connected.All(a => a.Kind == "Wi-Fi"))
+            f.Add(new("network.wifi-only", Severity.Info, "Connected over Wi-Fi only",
+                "Wi-Fi adds more delay and more delay spikes than a cable.",
+                "Use an Ethernet cable for online games if you can."));
     }
 
     private static void Probes(SystemInventory inv, List<Finding> f)

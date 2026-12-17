@@ -150,6 +150,41 @@ public sealed partial class MainWindow
             foreach (var link in f.Links ?? []) text.Children.Add(Link(link, link));
             Item(f.Title + " " + f.Detail, text);
         }
+
+        var notes = _health.Ordered.Where(f => f.Severity > Severity.Warning).ToList();
+        if (notes.Count > 0)
+            List.Items.Add(Fold($"Good to know ({notes.Count})", notes.Select(f => Text(f.Title, f.Detail, f.Action ?? ""))));
+
+        // Everything that was looked at, so "no problems" says what it covers.
+        var inv = _inventory;
+        var found = _health.Ordered.Select(f => f.Id).ToList();
+        string Result(bool known, params string[] prefixes) =>
+            !known ? "Couldn't be read" : found.Any(id => prefixes.Any(p => id.StartsWith(p, StringComparison.Ordinal))) ? "See above" : "OK";
+        (string Area, string Result)[] checks =
+        [
+            ("Blue screens, hardware errors and unexpected shutdowns", Result(inv.Events is not null, "stability.", "events.")),
+            ("Drive health and free space", Result(inv.Disks.Count > 0 || inv.Volumes.Count > 0, "storage.")),
+            ("Memory speed, channels and amount", Result(inv.Memory?.Modules.Count > 0, "memory.")),
+            ("Processor and power plan", Result(inv.Cpu is not null, "cpu.", "power.")),
+            ("Monitor refresh rate", Result(inv.Displays.Count > 0, "display.")),
+            ("BIOS, Secure Boot and Resizable BAR", Result(inv.Board is not null || inv.Firmware is not null, "firmware.")),
+            ("Graphics driver age", Result(inv.Gpus.Count > 0, "driver.")),
+            ("Windows version and Game Mode", Result(inv.Os is not null, "os.", "windows.")),
+            ("Network link", Result(inv.NetworkAdapters.Count > 0, "network.")),
+            ("Startup and background programs", Result(true, "startup.", "software.")),
+        ];
+        List.Items.Add(Fold($"What was checked ({checks.Length})", checks.Select(c => Text(c.Area, c.Result))));
+    }
+
+    private static Expander Fold(string title, IEnumerable<UIElement> rows)
+    {
+        var panel = new StackPanel { Spacing = 12 };
+        foreach (var row in rows) panel.Children.Add(row);
+        return new Expander
+        {
+            Header = title, Content = panel,
+            HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Stretch,
+        };
     }
 
     private void ShowHardware()
