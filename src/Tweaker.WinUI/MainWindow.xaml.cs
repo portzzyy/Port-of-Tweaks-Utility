@@ -171,8 +171,14 @@ public sealed partial class MainWindow : Window
         Nav.FooterMenuItems.Add(NavItem("Changes", ChangesPage, "\uE7A7"));
         // Help sits between Changes and Options and drops down a small menu, so those two never get pushed out of view.
         _help = NavItem("Help", "help", "\uE897");
-        _help.Tag = "guides"; // clicking Help shows the guides; its menu switches between guides and report
+        _help.SelectsOnInvoked = false; // clicking Help only drops the menu down; the page changes when one is picked
         var menu = new MenuFlyout { Placement = Microsoft.UI.Xaml.Controls.Primitives.FlyoutPlacementMode.Right };
+        // The menu's own see-through backdrop looks black on top of a theme, so give it the theme's colours.
+        menu.SystemBackdrop = null;
+        var presenter = new Style(typeof(MenuFlyoutPresenter));
+        presenter.Setters.Add(new Setter(Control.BackgroundProperty, Palette.Card));
+        presenter.Setters.Add(new Setter(Control.BorderBrushProperty, Palette.Stroke));
+        menu.MenuFlyoutPresenterStyle = presenter;
         foreach (var (name, tag) in new[] { ("Guides", "guides"), ("Report", "report") })
         {
             var entry = new MenuFlyoutItem { Text = name };
@@ -191,7 +197,13 @@ public sealed partial class MainWindow : Window
     {
         _help!.Tag = page;
         if (ReferenceEquals(Nav.SelectedItem, _help)) ShowPage();
-        else Nav.SelectedItem = _help; // selecting it shows the page
+        else
+        {
+            // The menu refuses to select an item that can't be clicked into, so allow it just for this.
+            _help.SelectsOnInvoked = true;
+            Nav.SelectedItem = _help; // selecting it shows the page
+            _help.SelectsOnInvoked = false;
+        }
     }
 
     private void OnNavigate(NavigationView sender, NavigationViewSelectionChangedEventArgs args) => ShowPage();

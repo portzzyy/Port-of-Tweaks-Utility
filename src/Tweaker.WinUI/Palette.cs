@@ -18,6 +18,10 @@ internal static class Palette
         ("Plum", "#241C2E"), ("Charcoal", "#15171B"), ("Light", "#F3F3F5"),
     ];
 
+    /// <summary>The current theme's box and line colours, for pop-ups that ignore the shared resources.</summary>
+    public static SolidColorBrush Card { get; private set; } = new();
+    public static SolidColorBrush Stroke { get; private set; } = new();
+
     public static bool IsLight(Color c) => Luma(c) >= 0.5;
 
     private static double Luma(Color c) => (0.299 * c.R + 0.587 * c.G + 0.114 * c.B) / 255;
@@ -44,6 +48,8 @@ internal static class Palette
         Set("PortBackBrush", back);
         Set("PortCardBrush", card);
         Set("PortStrokeBrush", line);
+        Card = (SolidColorBrush)theme["PortCardBrush"];
+        Stroke = (SolidColorBrush)theme["PortStrokeBrush"];
         Set("NavigationViewDefaultPaneBackground", back);
         Set("NavigationViewExpandedPaneBackground", back);
         Set("NavigationViewContentGridBorderBrush", line);
