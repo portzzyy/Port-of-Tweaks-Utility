@@ -43,8 +43,8 @@ public sealed class UserSettings
 
     public bool SquareCorners { get; set; }
 
-    /// <summary>The icon's line art, faint, behind the pages. A chosen picture takes its place.</summary>
-    public bool IconArt { get; set; } = true;
+    /// <summary>The built-in background behind the pages: Port, Waves, Boat or Blank. A chosen picture takes its place.</summary>
+    public string Backdrop { get; set; } = "Port";
 
     /// <summary>Always this one file: a path read from settings could point an administrator at anything.</summary>
     public static string PictureFile => Path.Combine(Product.DataFolder, "background.img");

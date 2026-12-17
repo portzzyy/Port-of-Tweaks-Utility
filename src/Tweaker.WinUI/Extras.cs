@@ -518,7 +518,7 @@ public sealed partial class MainWindow
             if (!await AskAsync("Reset the app's options?", "The app restarts to apply the colour.", "Reset")) return;
             (_settings.SkipIntro, _settings.ScanOnLaunch, _settings.DarkMode, _settings.RiskTolerance) = (false, true, true, 0);
             _settings.Background = null;
-            (_settings.BackgroundPicture, _settings.PictureDim, _settings.SquareCorners, _settings.IconArt) = (false, 70, false, true);
+            (_settings.BackgroundPicture, _settings.PictureDim, _settings.SquareCorners, _settings.Backdrop) = (false, 70, false, "Port");
             _settings.Save();
             ApplyTheme();
             SaveAccent(UserSettings.PortAccent);

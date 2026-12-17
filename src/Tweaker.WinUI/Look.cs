@@ -33,8 +33,11 @@ public sealed partial class MainWindow
         Picture.Visibility = Shade.Visibility = image is null ? Visibility.Collapsed : Visibility.Visible;
         Shade.Opacity = Math.Clamp(_settings.PictureDim, 30, 95) / 100.0;
 
-        var art = image is null && _settings.IconArt;
-        Art.Source = art ? await ArtAsync() : null;
+        var backdrop = image is null ? _settings.Backdrop : "Blank";
+        Art.Source = backdrop == "Port" ? await ArtAsync() : null;
+        Waves.Visibility = backdrop == "Waves" ? Visibility.Visible : Visibility.Collapsed;
+        Boat.Visibility = backdrop == "Boat" ? Visibility.Visible : Visibility.Collapsed;
+        var art = backdrop is "Port" or "Waves" or "Boat";
 
         // The side menu and the frames round each group turn clear, or they would hide what is behind them.
         var theme = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[_settings.DarkMode ? "Dark" : "Light"];
@@ -93,24 +96,26 @@ public sealed partial class MainWindow
     private void AddLookOption()
     {
         var text = new StackPanel { Spacing = 8 };
-        text.Children.Add(Line("Background picture", "BodyStrongTextBlockStyle"));
-        text.Children.Add(Line("Your own picture behind the app."));
-        var buttons = Row(new Button { Content = "Choose a picture" });
-        ((Button)buttons.Children[0]).Click += async (_, _) => await ChoosePictureAsync();
-        if (_settings.BackgroundPicture)
+        text.Children.Add(Line("Background", "BodyStrongTextBlockStyle"));
+        text.Children.Add(Line("Pick a built-in one, leave it blank, or use a picture of your own."));
+        var built = new WrapRow();
+        foreach (var (value, name) in new[] { ("Blank", "Blank"), ("Port", "Port logo"), ("Waves", "Waves"), ("Boat", "Boat") })
         {
-            var remove = new Button { Content = "Remove" };
-            remove.Click += async (_, _) =>
+            var chosen = !_settings.BackgroundPicture && _settings.Backdrop == value;
+            var pick = new Button { Content = chosen ? $"\u2713 {name}" : name };
+            pick.Click += async (_, _) =>
             {
-                _settings.BackgroundPicture = false;
+                (_settings.Backdrop, _settings.BackgroundPicture) = (value, false);
                 _settings.Save();
-                try { File.Delete(UserSettings.PictureFile); } catch (Exception) { /* left behind, but no longer shown */ }
                 await ShowPictureAsync();
                 ShowPage();
             };
-            buttons.Children.Add(remove);
+            built.Children.Add(pick);
         }
-        text.Children.Add(buttons);
+        var own = new Button { Content = _settings.BackgroundPicture ? "\u2713 My picture" : "My picture…" };
+        own.Click += async (_, _) => await ChoosePictureAsync();
+        built.Children.Add(own);
+        text.Children.Add(built);
         if (_settings.BackgroundPicture)
         {
             var dim = new Slider { Header = "Dim the picture", Minimum = 30, Maximum = 95, StepFrequency = 5, Value = _settings.PictureDim };
@@ -123,8 +128,6 @@ public sealed partial class MainWindow
             text.Children.Add(dim);
         }
         List.Items.Add(Card(text, null));
-        AddOption("Port artwork", "The icon's line art, faint behind the pages.",
-            Switch(_settings.IconArt, "Port artwork", async () => { _settings.IconArt = !_settings.IconArt; _settings.Save(); await ShowPictureAsync(); }));
         AddOption("Square corners", "Sharp edges instead of rounded ones. The app restarts to apply it.",
             Switch(_settings.SquareCorners, "Square corners", () =>
             {

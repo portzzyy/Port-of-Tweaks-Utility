@@ -7,6 +7,20 @@
         <Border x:Name="Shade" Background="{ThemeResource PortBackBrush}" IsHitTestVisible="False" Visibility="Collapsed" />
         <Image x:Name="Art" Width="600" Stretch="Uniform" Opacity="0.04" IsHitTestVisible="False" Margin="280,40,0,0"
                HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <!-- Two more built-in backgrounds, drawn from the app's own waves and boat so they follow the theme. -->
+        <Grid x:Name="Waves" VerticalAlignment="Bottom" Height="190" Opacity="0.09" IsHitTestVisible="False" Visibility="Collapsed">
+            <Path Stretch="Fill" Height="70" VerticalAlignment="Top" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="2" Data="M0,30 C50,0 100,60 150,30 S250,0 300,30 S400,60 450,30 S550,0 600,30 S700,60 750,30 S850,0 900,30 S1000,60 1050,30 S1150,0 1200,30" />
+            <Path Stretch="Fill" Height="70" VerticalAlignment="Center" Margin="-90,0,0,0" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="3" Data="M0,30 C50,0 100,60 150,30 S250,0 300,30 S400,60 450,30 S550,0 600,30 S700,60 750,30 S850,0 900,30 S1000,60 1050,30 S1150,0 1200,30" />
+            <Path Stretch="Fill" Height="70" VerticalAlignment="Bottom" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="4" Data="M0,30 C50,0 100,60 150,30 S250,0 300,30 S400,60 450,30 S550,0 600,30 S700,60 750,30 S850,0 900,30 S1000,60 1050,30 S1150,0 1200,30" />
+        </Grid>
+        <Viewbox x:Name="Boat" Width="420" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,30" Opacity="0.07" IsHitTestVisible="False" Visibility="Collapsed">
+            <Canvas Width="110" Height="114">
+                <Path Fill="{ThemeResource TextFillColorPrimaryBrush}" Data="M54,6 L54,70 L100,70 Z" />
+                <Path Fill="{ThemeResource TextFillColorPrimaryBrush}" Data="M50,16 L50,70 L14,70 Z" />
+                <Path Fill="{ThemeResource TextFillColorPrimaryBrush}" Data="M6,76 L104,76 L88,98 L22,98 Z" />
+                <Path Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="2" Data="M0,108 C9,101 18,115 27,108 S45,101 55,108 S73,115 82,108 S100,101 110,108" />
+            </Canvas>
+        </Viewbox>
         <NavigationView x:Name="Nav" IsBackButtonVisible="Collapsed" IsSettingsVisible="False"
                         PaneTitle="Port of Tweaks Util" SelectionChanged="OnNavigate">
             <Grid Padding="32,16,32,16" RowSpacing="12">
