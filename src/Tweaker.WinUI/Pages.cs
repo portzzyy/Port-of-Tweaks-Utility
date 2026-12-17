@@ -36,7 +36,7 @@ public sealed partial class MainWindow
     /// <summary>A spaced-out label with a thin line running off it, like the pipe in the icon.</summary>
     private void Heading2(string text)
     {
-        var row = new Grid { ColumnSpacing = 12, Margin = new Thickness(0, 14, 0, 6) };
+        var row = new Grid { ColumnSpacing = 12, Margin = new Thickness(0, 6, 0, 2) };
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         row.Children.Add(Line(text.ToUpperInvariant(), "SectionText"));

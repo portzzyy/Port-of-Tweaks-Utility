@@ -18,6 +18,9 @@ public sealed partial class CardColumns : Panel
     /// <summary>A nested section takes the whole width. Off where the sections themselves are the cards (Guides).</summary>
     public bool ExpandersSpanAll { get; set; } = true;
 
+    /// <summary>A closed section sits in a column like a card, and takes the whole width once opened.</summary>
+    public bool OpenSectionsSpanAll { get; set; }
+
     protected override Size MeasureOverride(Size availableSize) => new(Finite(availableSize.Width), Layout(Finite(availableSize.Width), false));
 
     protected override Size ArrangeOverride(Size finalSize)
@@ -48,7 +51,7 @@ public sealed partial class CardColumns : Panel
 
         foreach (var child in Children.Where(c => c.Visibility == Visibility.Visible))
         {
-            var whole = ExpandersSpanAll && child is Expander;
+            var whole = child is Expander section && (ExpandersSpanAll || (OpenSectionsSpanAll && section.IsExpanded));
             if (whole) Flush();
             if (!arrange) child.Measure(new Size(whole ? width : columnWidth, double.PositiveInfinity));
             if (whole)

@@ -164,19 +164,28 @@ public sealed partial class MainWindow
             List.Items.Add(Row(
                 Btn("Open all", () => { foreach (var s in sections) { s.IsExpanded = true; _openTopics.Add((string)s.Tag); } return Task.CompletedTask; }),
                 Btn("Close all", () => { foreach (var s in sections) { s.IsExpanded = false; _openTopics.Remove((string)s.Tag); } return Task.CompletedTask; })));
+        // Closed topics sit side by side, so the whole page fits without scrolling.
         var heading = -1;
+        CardColumns? grid = null;
         foreach (var section in sections)
         {
             var next = HeadingIndex(((string)section.Tag)[(Page.Length + 1)..]);
-            if (Page == "windows" && next != heading) Heading2(WindowsHeadings[heading = next].Heading);
-            List.Items.Add(section);
+            if (Page == "windows" && next != heading) { Heading2(WindowsHeadings[heading = next].Heading); grid = null; }
+            if (grid is null) List.Items.Add(grid = new CardColumns { ExpandersSpanAll = false, OpenSectionsSpanAll = true });
+            var owner = grid;
+            section.Expanding += (_, _) => owner.InvalidateMeasure();
+            section.Collapsed += (_, _) => owner.InvalidateMeasure();
+            grid.Children.Add(section);
         }
     }
+
+    private IEnumerable<Expander> TopicSections =>
+        List.Items.OfType<CardColumns>().SelectMany(c => c.Children.OfType<Expander>()).Where(e => e.Tag is string);
 
     /// <summary>Searching opens the topics that have a match and hides the rest.</summary>
     private void SearchTopics(string q)
     {
-        foreach (var section in List.Items.OfType<Expander>())
+        foreach (var section in TopicSections)
         {
             if (section.Tag is not string key || section.Content is not Panel panel) continue;
             var any = false;
@@ -202,7 +211,7 @@ public sealed partial class MainWindow
             }
             section.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             if (q.Length > 0) section.IsExpanded = any;
-            else section.IsExpanded = _filter != "All" || _openTopics.Contains(key) || List.Items.OfType<Expander>().Count(e => e.Tag is string) == 1;
+            else section.IsExpanded = _filter != "All" || _openTopics.Contains(key) || TopicSections.Count() == 1;
         }
     }
 
