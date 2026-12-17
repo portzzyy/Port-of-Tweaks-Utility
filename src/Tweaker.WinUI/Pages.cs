@@ -293,6 +293,24 @@ public sealed partial class MainWindow
         FillPage(tiles);
     }
 
+    /// <summary>One card per line, stretched down the window so a short list doesn't leave it half empty.</summary>
+    private void FillWithCards()
+    {
+        var cards = List.Items.OfType<Border>().Where(b => b.Child is Grid).ToList();
+        if (cards.Count == 0) return;
+        var lines = new CardColumns { OneColumn = true, MaxFilledRow = 140 };
+        foreach (var card in cards)
+        {
+            List.Items.Remove(card);
+            var content = (Grid)card.Child;
+            content.VerticalAlignment = VerticalAlignment.Center;
+            foreach (var icon in content.Children.OfType<Grid>().SelectMany(g => g.Children.OfType<Image>())) icon.VerticalAlignment = VerticalAlignment.Center;
+            lines.Children.Add(card);
+        }
+        List.Items.Add(Frame(lines));
+        FillPage(lines);
+    }
+
     /// <summary>Stretches the tiles down to the bottom of the window, and again when the window is resized.</summary>
     private void FillPage(CardColumns tiles)
     {

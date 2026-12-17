@@ -245,7 +245,7 @@ public sealed partial class MainWindow : Window
             case "dashboard": ShowDashboard(); FrameCards(); break;
             case "hardware": ShowHardware(); break;
             case "running": Load(ShowRunningAsync); break;
-            case "startup": ShowStartup(); FrameCards(); break;
+            case "startup": ShowStartup(); FillWithCards(); break;
             case "store": ShowStoreApps(); break;
             case "install": Load(ShowAppsAsync); break;
             case "devices": ShowSwitches(); Load(ShowDevicesAsync); return;
