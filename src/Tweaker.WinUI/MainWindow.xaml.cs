@@ -167,7 +167,12 @@ public sealed partial class MainWindow : Window
         Group("Apps", ("Running apps", "running", "\uE9D9"), ("Startup", "startup", "\uE7E8"), ("Store apps", "store", "\uE719"), ("Install apps", "install", "\uE896"));
         Group("Tweaks", [.. Sections.Select(s => (s.Name, s.Section, s.Glyph))]);
         Group("Tools", ("Cleaner", "cleaner", "\uEA99"), ("Hosts file", "hosts", "\uE774"));
-        Group("Help", ("Guides", "guides", "\uE82D"), ("Report", "report", "\uE8A5"));
+        // Help opens and closes like a drop-down, so it doesn't sit on its own at the bottom of the list.
+        var help = NavItem("Help", "help", "\uE897");
+        help.SelectsOnInvoked = false;
+        help.MenuItems.Add(NavItem("Guides", "guides", "\uE82D"));
+        help.MenuItems.Add(NavItem("Report", "report", "\uE8A5"));
+        Nav.MenuItems.Add(help);
         Nav.FooterMenuItems.Add(NavItem("Changes", ChangesPage, "\uE7A7"));
         Nav.FooterMenuItems.Add(NavItem("Options", OptionsPage, "\uE790"));
         Nav.SelectedItem = Environment.GetCommandLineArgs().Contains(ReopenOptions)

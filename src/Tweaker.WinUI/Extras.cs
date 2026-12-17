@@ -234,7 +234,7 @@ public sealed partial class MainWindow
         if (Page == "gpu")
             buttons.Add(Btn("Clean install and driver guides", () =>
             {
-                Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().First(i => (string)i.Tag == "guides");
+                Nav.SelectedItem = Nav.MenuItems.OfType<NavigationViewItem>().SelectMany(i => i.MenuItems.OfType<NavigationViewItem>()).First(i => (string)i.Tag == "guides");
                 return Task.CompletedTask;
             }));
         if (Page == "power")
