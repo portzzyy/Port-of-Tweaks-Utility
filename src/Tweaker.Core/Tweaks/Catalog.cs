@@ -19,6 +19,8 @@ public sealed class TweakDefinition
     public int Risk { get; init; }
     /// <summary>False = offered as an optional switch for a before/after test, never pushed as a fix.</summary>
     public bool Recommend { get; init; } = true;
+    /// <summary>Repeats another entry: no longer listed, but kept so a change made with it can still be undone.</summary>
+    public bool Retired { get; init; }
     public List<string> AppliesWhen { get; init; } = [];
     public List<string> BlockedWhen { get; init; } = [];
     /// <summary>"none", or one row per "display", network "adapter" or "startup" entry.</summary>
@@ -70,7 +72,7 @@ public sealed class TweakCatalog
     public List<TweakDefinition> Tweaks { get; init; } = [];
 
     /// <summary>Settings and actions the app can run.</summary>
-    public IEnumerable<TweakDefinition> Applicable => Tweaks.Where(t => t.IsApplicable);
+    public IEnumerable<TweakDefinition> Applicable => Tweaks.Where(t => t.IsApplicable && !t.Retired);
 
     public IEnumerable<TweakDefinition> Guides => Tweaks.Where(t => t.Kind == TweakKind.Guide);
 

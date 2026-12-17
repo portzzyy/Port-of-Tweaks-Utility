@@ -5776,29 +5776,6 @@
       "source": "Maker overclocking guidance (AMD, Intel, NVIDIA tools); frame-time gains are not measured here"
     },
     {
-      "id": "guide.resizable-bar",
-      "kind": "guide",
-      "recommend": false,
-      "title": "Resizable BAR (lets the CPU see all of the graphics card's memory)",
-      "category": "Graphics",
-      "description": "A BIOS setting that lets the processor reach the whole graphics memory at once. Some games get faster, some get slower, so measure each one.",
-      "evidence": "anecdotal",
-      "risk": 0,
-      "applies_when": [
-        "always"
-      ],
-      "blocked_when": [],
-      "steps": [
-        "What it does: normally the processor reads graphics memory in small 256 MB pieces. Resizable BAR lets it use the whole memory in one go. It is set in your BIOS, not in Windows.",
-        "How to turn it on: update your BIOS, then in the BIOS enable 'Above 4G Decoding' and 'Resizable BAR' (names vary by board). Your graphics card must support it and be using UEFI mode.",
-        "Check it worked: NVIDIA Control Panel > System Information shows 'Resizable BAR: Yes'. On AMD, Radeon Software shows 'Smart Access Memory: Enabled'.",
-        "Problems it can cause: some games run a little faster, others a little slower, so test the games you play with it on and off. A BIOS update can fail or reset your settings, so write them down first.",
-        "NVIDIA only enables it for games on its own list. Tools such as NVIDIA Profile Inspector can force it on for others, but that is not tested here, so only try it per game and compare frame times.",
-        "Undo it by turning both settings off in the BIOS."
-      ],
-      "source": "NVIDIA and AMD Resizable BAR / Smart Access Memory documentation; per-game speed changes are not measured here"
-    },
-    {
       "id": "guide.easy-overclocking",
       "kind": "guide",
       "recommend": false,
@@ -5823,28 +5800,6 @@
         "To undo: set the BIOS or the tool back to default or Auto, or clear CMOS. The app never changes clocks or voltages for you."
       ],
       "source": "AMD and Intel overclocking guidance; gains are not measured here"
-    },
-    {
-      "id": "guide.ram-overclocking",
-      "kind": "guide",
-      "recommend": false,
-      "title": "RAM overclocking: XMP / EXPO and manual timings",
-      "category": "Overclocking",
-      "description": "Making memory run faster than its default speed. Turning on XMP or EXPO is the simple, safe step; changing timings and voltages by hand is for experienced users.",
-      "evidence": "anecdotal",
-      "risk": 0,
-      "applies_when": [
-        "always"
-      ],
-      "blocked_when": [],
-      "steps": [
-        "Step 1, the safe one: open your BIOS and switch on XMP (Intel) or EXPO (AMD). It loads the speed and timings your memory was sold at. Save, restart, and confirm the speed in Task Manager > Performance > Memory.",
-        "Step 2, manual changes: only after step 1 is stable. Change one setting at a time, in small steps, and test each with a memory test for hours, not minutes. Keep a note of every value.",
-        "Problems it can cause: crashes, black screens, corrupted files and a Windows install that will not start. Errors can be silent, so a PC that 'seems fine' can still be corrupting data. Raising voltage adds heat and can shorten the life of the memory and the processor's memory controller.",
-        "It can void a warranty with some makers. Keep the Clear CMOS button or jumper in mind: it resets the BIOS to defaults if the PC will not start.",
-        "Do not copy someone else's voltages or timings; chips differ. The app does not change BIOS settings."
-      ],
-      "source": "Memory and motherboard maker documentation (XMP, EXPO); gains depend on the game and are not measured here"
     },
     {
       "id": "guide.nvidia-registry-keys",
@@ -6304,6 +6259,7 @@
     },
     {
       "id": "debloat.chrome-background-off",
+      "retired": true,
       "section": "browser",
       "where": "Registry policy: HKLM\\SOFTWARE\\Policies\\Google\\Chrome > BackgroundModeEnabled",
       "open": "",
@@ -6542,6 +6498,7 @@
     },
     {
       "id": "windows.notifications-tips-off",
+      "retired": true,
       "section": "windows",
       "where": "Settings > System > Notifications > Additional settings > Get tips and suggestions",
       "open": "ms-settings:notifications",
@@ -7171,9 +7128,9 @@
       "open": "ms-settings:privacy-general",
       "kind": "setting",
       "recommend": false,
-      "title": "Hide suggested content in Settings (1 of 3)",
+      "title": "Hide suggested content in Settings",
       "category": "Windows Settings",
-      "description": "Stops ads and suggestions inside the Settings app (the first of three switches that control them).",
+      "description": "Stops suggested content inside the Settings app. The suggestions and promoted apps switch on the Privacy page covers the rest.",
       "evidence": "documented",
       "risk": 0,
       "applies_when": [
@@ -7205,6 +7162,7 @@
     },
     {
       "id": "privacy.settings-suggestions-2",
+      "retired": true,
       "section": "windows",
       "where": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
       "open": "ms-settings:privacy-general",
@@ -7244,6 +7202,7 @@
     },
     {
       "id": "privacy.settings-suggestions-3",
+      "retired": true,
       "section": "windows",
       "where": "Settings > Privacy & security > Recommendations & offers > Show me suggested content in the Settings app",
       "open": "ms-settings:privacy-general",
