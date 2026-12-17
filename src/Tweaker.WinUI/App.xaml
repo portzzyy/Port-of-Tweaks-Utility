@@ -17,18 +17,7 @@
                     <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#15171B" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
                     <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#31353D" />
-                    <!-- Drop-down boxes, cards and page use the same three colours, so nothing looks patched on. -->
-                    <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ExpanderContentBackground" ResourceKey="PortBackBrush" />
-                    <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="PortStrokeBrush" />
-                    <StaticResource x:Key="ExpanderContentBorderBrush" ResourceKey="PortStrokeBrush" />
                     <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="Transparent" />
-                    <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ContentDialogBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ToolTipBackground" ResourceKey="PortCardBrush" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="PortBackBrush" Color="#F3F3F5" />
@@ -38,18 +27,7 @@
                     <SolidColorBrush x:Key="NavigationViewExpandedPaneBackground" Color="#F3F3F5" />
                     <SolidColorBrush x:Key="NavigationViewContentBackground" Color="Transparent" />
                     <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="#D5D7DD" />
-                    <!-- Drop-down boxes, cards and page use the same three colours, so nothing looks patched on. -->
-                    <StaticResource x:Key="ExpanderHeaderBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ExpanderContentBackground" ResourceKey="PortBackBrush" />
-                    <StaticResource x:Key="ExpanderHeaderBorderBrush" ResourceKey="PortStrokeBrush" />
-                    <StaticResource x:Key="ExpanderContentBorderBrush" ResourceKey="PortStrokeBrush" />
                     <SolidColorBrush x:Key="LayerFillColorDefaultBrush" Color="Transparent" />
-                    <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ContentDialogBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ContentDialogTopOverlay" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="PortCardBrush" />
-                    <StaticResource x:Key="ToolTipBackground" ResourceKey="PortCardBrush" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <x:Double x:Key="ExpanderMinHeight">52</x:Double>

@@ -50,6 +50,14 @@ internal static class Palette
         Set("PortStrokeBrush", line);
         Card = (SolidColorBrush)theme["PortCardBrush"];
         Stroke = (SolidColorBrush)theme["PortStrokeBrush"];
+        // Put these straight into the app's resources: as entries in the theme dictionaries, the built-in
+        // controls ignored them and drop-down lists stayed dark grey.
+        var shared = Application.Current.Resources;
+        foreach (var key in new[] { "ExpanderHeaderBackground", "FlyoutPresenterBackground", "ComboBoxDropDownBackground",
+                                    "ContentDialogBackground", "ContentDialogTopOverlay", "MenuFlyoutPresenterBackground", "ToolTipBackground" })
+            shared[key] = Card;
+        shared["ExpanderContentBackground"] = theme["PortBackBrush"];
+        shared["ExpanderHeaderBorderBrush"] = shared["ExpanderContentBorderBrush"] = Stroke;
         Set("NavigationViewDefaultPaneBackground", back);
         Set("NavigationViewExpandedPaneBackground", back);
         Set("NavigationViewContentGridBorderBrush", line);
