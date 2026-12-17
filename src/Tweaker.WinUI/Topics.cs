@@ -175,8 +175,9 @@ public sealed partial class MainWindow
             {
                 var any = false;
                 var box = block.Children.OfType<Expander>().FirstOrDefault();
-                var lines = box?.Content as Panel ?? block.Children.OfType<Panel>().First();
-                foreach (var card in lines.Children.OfType<Border>())
+                // Without a box the cards are in one of the block's panels; its heading is a panel too.
+                var panels = box?.Content is Panel boxed ? [boxed] : block.Children.OfType<Panel>().ToArray();
+                foreach (var card in panels.SelectMany(p => p.Children.OfType<Border>()).ToList())
                 {
                     var match = q.Length == 0 ? !_quiet.Contains(card)
                         : card.Tag is string s && s.Contains(q, StringComparison.OrdinalIgnoreCase);

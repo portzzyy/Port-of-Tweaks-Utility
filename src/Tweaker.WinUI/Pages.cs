@@ -190,15 +190,26 @@ public sealed partial class MainWindow
     private void ShowHardware()
     {
         if (_inventory is null) return;
+        // Sections side by side: most have only a card or two, so stacking them wastes the width.
+        var columns = new GroupColumns();
         foreach (var section in InventoryView.Sections(_inventory))
         {
-            Heading2(section.Title);
-            if (section.Note is { Length: > 0 } note) Note(note);
+            var block = new StackPanel();
+            var heading = Line(section.Title, "BodyStrongTextBlockStyle");
+            heading.Margin = new Thickness(2, 6, 0, 4);
+            block.Children.Add(heading);
+            if (section.Note is { Length: > 0 } note) block.Children.Add(Line(note));
+            var cards = new StackPanel();
             foreach (var card in section.Cards)
-                Item($"{section.Title} {card.Title} {string.Join(" ", card.Rows.Select(r => r.Key + " " + r.Value))}",
-                    Text(card.Title, [card.Subtitle ?? "", .. card.Rows.Select(r => $"{r.Key}: {r.Value}")]));
+            {
+                var item = Card(Text(card.Title, [card.Subtitle ?? "", .. card.Rows.Select(r => $"{r.Key}: {r.Value}")]), null);
+                item.Tag = $"{section.Title} {card.Title} {string.Join(" ", card.Rows.Select(r => r.Key + " " + r.Value))}";
+                cards.Children.Add(item);
+            }
+            block.Children.Add(cards);
+            columns.Children.Add(block);
         }
-        CardsInColumns();
+        List.Items.Add(columns);
     }
 
     // ---------- Running apps ----------
@@ -332,13 +343,20 @@ public sealed partial class MainWindow
                 return ChangeAsync($"Remove {chosen.Count} apps", string.Join("\n", chosen.Select(c => "• " + c.Title)) + "\n\nRemoved for your account only.", "Remove",
                     report => chosen.Select(c => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(c.Name, c.Title), _inventory!, report).Success).ToList().All(ok => ok));
             })));
-        foreach (var a in _inventory.InstalledApps.DistinctBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
-                     .Where(TweakCatalog.IsRemovableApp).OrderBy(a => a.DisplayName ?? a.Name, StringComparer.OrdinalIgnoreCase))
+        // Three across, one line each; the package name is on hover.
+        var tiles = new CardColumns { ThreeColumnsFrom = 900 };
+        List.Items.Add(tiles);
+        foreach (var a in removable.OrderBy(a => a.DisplayName ?? a.Name, StringComparer.OrdinalIgnoreCase))
         {
             var title = string.IsNullOrWhiteSpace(a.DisplayName) ? a.Name : a.DisplayName!;
-            Item($"{title} {a.Name}", Text(title, a.Name, preinstalled.ContainsKey(a.Name) ? "Came with Windows" : ""),
-                Row(Tick(title, _pickedStore, a.Name), Btn("Remove", () => ChangeAsync($"Remove {title}", "Removed for your account only.", "Remove",
-                    report => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(a.Name, title), _inventory!, report).Success))));
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            text.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
+            if (preinstalled.ContainsKey(a.Name)) text.Children.Add(Line("Came with Windows"));
+            var card = Card(text, Row(Tick(title, _pickedStore, a.Name), Btn("Remove", () => ChangeAsync($"Remove {title}", "Removed for your account only.", "Remove",
+                report => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(a.Name, title), _inventory!, report).Success))));
+            card.Tag = $"{title} {a.Name}";
+            ToolTipService.SetToolTip(card, a.Name);
+            tiles.Children.Add(card);
         }
 
         var kept = _inventory.InstalledApps.DistinctBy(a => a.Name, StringComparer.OrdinalIgnoreCase).Where(a => !TweakCatalog.IsRemovableApp(a))
