@@ -368,6 +368,63 @@ public sealed partial class MainWindow
 
     // ---------- Install apps ----------
 
+    private Border AppTile(AppEntry a, Winget winget, bool has)
+    {
+        var name = new TextBlock { Text = a.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+        var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+        text.Children.Add(name);
+        if (has) text.Children.Add(Line("Installed"));
+
+        // A light plate, so dark logos show on the dark theme.
+        var image = AppIcon(a.Id);
+        image.Width = image.Height = 22;
+        image.VerticalAlignment = VerticalAlignment.Center;
+        var plate = new Border
+        {
+            Width = 28, Height = 28, CornerRadius = new CornerRadius(6), VerticalAlignment = VerticalAlignment.Center,
+            Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.ColorHelper.FromArgb(255, 236, 236, 240)),
+            Child = image,
+        };
+        // No logo for this one: show its first letter.
+        if (image.Source is null)
+            plate.Child = new TextBlock
+            {
+                Text = a.Name[..1].ToUpperInvariant(), FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+                Foreground = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Black),
+                HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+            };
+
+        var tick = Tick(a.Name, _pickedApps, a.Id);
+        var verb = has ? "Uninstall" : "Install";
+        var button = Btn(verb, async () =>
+        {
+            if (_busy || !await AskAsync($"{verb} {a.Name}?", "winget gets it from the publisher and checks the download.", verb)) return;
+            await RunAsync($"{verb}ing {a.Name}", report =>
+            {
+                void Out(string line) => Say(report, StepKind.Working, line);
+                var code = has ? winget.Uninstall(a.Id, Out) : winget.Install(a.Id, Out);
+                Say(report, code == 0 ? StepKind.Done : StepKind.Error, code == 0 ? $"{a.Name}: done." : $"{a.Name}: winget exit code {code}.");
+                _installedApps = null; // ask again next time the page is drawn
+                return code == 0;
+            });
+        });
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"{verb} {a.Name}");
+
+        var grid = new Grid { ColumnSpacing = 10, MinHeight = 38 };
+        foreach (var width in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto, GridLength.Auto })
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = width });
+        var column = 0;
+        foreach (var part in new FrameworkElement[] { plate, text, tick, button })
+        {
+            part.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetColumn(part, column++);
+            grid.Children.Add(part);
+        }
+        var card = new Border { Child = grid, Style = (Style)Application.Current.Resources["CardStyle"], Tag = $"{a.Name} {a.Description} {a.Category}" };
+        ToolTipService.SetToolTip(card, a.Description);
+        return card;
+    }
+
     private async Task ShowAppsAsync()
     {
         var version = _pageVersion;
@@ -390,26 +447,20 @@ public sealed partial class MainWindow
             Btn("Clear", () => { _pickedApps.Clear(); ShowPage(); return Task.CompletedTask; })));
         foreach (var group in catalog.GroupBy(a => a.Category))
         {
-            Heading2(group.Key);
-            List.Items.Add(Btn($"Select all {group.Key}", () => { _pickedApps.UnionWith(group.Select(a => a.Id)); ShowPage(); return Task.CompletedTask; }));
+            // Three tiles across: heading and "Select all" share a line, the description is on hover.
+            var title = Line(group.Key, "BodyStrongTextBlockStyle");
+            title.VerticalAlignment = VerticalAlignment.Center;
+            var all = new HyperlinkButton { Content = "Select all", Padding = new Thickness(6, 2, 6, 2) };
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, $"Select all {group.Key}");
+            all.Click += (_, _) => { _pickedApps.UnionWith(group.Select(a => a.Id)); ShowPage(); };
+            var heading = Row(title, all);
+            heading.Margin = new Thickness(2, 4, 0, 0);
+            List.Items.Add(heading);
+
+            var tiles = new CardColumns { ThreeColumnsFrom = 900 };
+            List.Items.Add(tiles);
             foreach (var a in group.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
-            {
-                var has = _installedApps.Contains(a.Id);
-                Item($"{a.Name} {a.Description} {a.Category}", WithIcon(AppIcon(a.Id), Text(a.Name, a.Description, has ? "Installed" : "")),
-                    Row(Tick(a.Name, _pickedApps, a.Id), Btn(has ? "Uninstall" : "Install", async () =>
-                    {
-                        var verb = has ? "Uninstall" : "Install";
-                        if (_busy || !await AskAsync($"{verb} {a.Name}?", "winget gets it from the publisher and checks the download.", verb)) return;
-                        await RunAsync($"{verb}ing {a.Name}", report =>
-                        {
-                            void Out(string line) => Say(report, StepKind.Working, line);
-                            var code = has ? winget.Uninstall(a.Id, Out) : winget.Install(a.Id, Out);
-                            Say(report, code == 0 ? StepKind.Done : StepKind.Error, code == 0 ? $"{a.Name}: done." : $"{a.Name}: winget exit code {code}.");
-                            _installedApps = null; // ask again next time the page is drawn
-                            return code == 0;
-                        });
-                    })));
-            }
+                tiles.Children.Add(AppTile(a, winget, _installedApps.Contains(a.Id)));
         }
         ApplySearch();
     }
