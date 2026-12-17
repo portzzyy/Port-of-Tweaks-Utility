@@ -1,59 +1,43 @@
 # Port of Tweaks Util
 
-A portable tweaking tool for Windows 10 22H2 and Windows 11, aimed at lower latency and higher FPS. It checks your PC first, shows what each change does and how strong the evidence is, and records your old value so you can undo it. There is no "optimize everything" button and no telemetry.
+A free app that helps your Windows PC run smoother in games: more frames per second and less delay.
 
-## For users
+It works on Windows 10 (22H2) and Windows 11. It checks your PC, explains each change in plain words, and saves your old setting so you can undo it. It has no "optimize everything" button and does not track you.
 
-**Requirements:** Windows 10 22H2 or Windows 11. No installation and no .NET needed. Scanning needs no admin rights; changes that do will ask for permission.
+## How to get it
 
-1. Download a zip from the [Releases page](https://github.com/portzzyy/Port-of-Tweaks-Utility/releases): **win-x64** for Intel and AMD PCs, **win-arm64** for ARM PCs.
-2. Unzip it to a folder you can write to.
-3. Run `PortOfTweaksUtil.exe`.
+1. Go to the [Releases page](https://github.com/portzzyy/Port-of-Tweaks-Utility/releases).
+2. Download **win-x64** (most PCs, Intel or AMD) or **win-arm64** (ARM PCs).
+3. Unzip it anywhere and run `PortOfTweaksUtil.exe`. There is nothing to install.
 
-The programs are not code-signed yet, so Windows may show "Windows protected your PC". Click **More info → Run anyway** only if you downloaded the file from this repository.
+Windows may say "Windows protected your PC" because the app is not code-signed. Click **More info**, then **Run anyway**, only if you downloaded it from here.
 
-This is an early version. It has automated tests, but has not been tried on a clean PC.
+This is an early version. It has automated tests, but it has not been tried on a freshly set up PC.
 
-It is portable: the change log, logs and reports stay in the `Data` folder next to the program.
+## What it can do
 
-### What's in it
+- **Check your PC:** find crashes, failing drives, slow memory or a wrong screen refresh rate. Fix those first.
+- **Change settings:** switches for Windows, graphics, power, network, privacy, browsers and more.
+- **Tidy up:** see what is running or starting with Windows, clean files and repair Windows.
+- **Get apps:** install useful programs.
+- **Learn:** step-by-step guides for things the app doesn't change itself, like BIOS settings.
+- **Undo:** the Changes page lists what you changed.
 
-| Page | What it does |
-|---|---|
-| Dashboard | Health check, with the most serious findings first. |
-| Hardware | CPU, GPU, memory, drives, displays and network adapters. |
-| Background, Startup | Overlays, RGB tools and startup entries. |
-| Tweaks | Switches for Windows, GPU, power, storage, network, devices, timers, services, registry and kernel, privacy, debloat and browsers, with PC and laptop views. |
-| Repair, Cleaner, Hosts | Repair tools, file cleanup and a hosts file editor. |
-| Changes | What the app has changed, with Undo. |
-| Apps, Guides | Useful programs to install, and steps for things the app doesn't change itself, such as BIOS settings. |
-| Report | Save the results as HTML, Markdown or JSON. |
+Your settings and history are saved in the `Data` folder next to the app.
 
-If the health check finds crashes, hardware errors or a failing drive, fix those before tuning.
+## Before you flip a switch
 
-### How tweaks work
+Each one says how sure we are that it helps:
 
-1. The app reads your current value and saves it to the change log.
-2. It makes the change.
-3. It reads the value back. If the change didn't take, it restores the old one.
+- **Documented:** the maker, such as Microsoft, describes it.
+- **Measurable:** you can test it yourself.
+- **Not recommended:** no solid proof. Test it before keeping it.
 
-Some one-off actions, such as cleaning files or removing an app, can't be undone.
+Some switches **make your PC less safe**, for example turning off automatic updates, Defender protection, SmartScreen, the permission prompt (UAC) or Memory Integrity. Some can use more battery, run hotter or turn off features you use. Read the side effects first. Nothing changes unless you choose it.
 
-Each tweak has an evidence level:
+Cleaning files and removing apps can't be undone.
 
-- **Documented:** described by the vendor, such as Microsoft.
-- **Measurable:** you can test the effect yourself, and each tweak says how.
-- **Not recommended:** there is no solid proof that it helps. Test it before keeping it.
-
-### Read before switching these
-
-The app includes switches that **turn off Windows protections**: automatic updates and update services, Defender real-time and cloud protection, SmartScreen, the UAC prompt, and Memory Integrity. They leave your PC less safe. None of them is applied unless you choose it.
-
-Other changes can cost battery life, raise temperatures or remove features you use, including disabling services. Each tweak lists its side effects.
-
-The app's switches do not touch Secure Boot, TPM, CPU security mitigations or anti-cheat.
-
-The app works offline for scanning. Features such as installing apps and the latency test use your internet connection.
+The switches do not touch Secure Boot, TPM, processor security fixes or anti-cheat.
 
 ## Command line (advanced)
 
