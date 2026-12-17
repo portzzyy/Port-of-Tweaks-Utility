@@ -24,12 +24,13 @@ jobs:
         run: ./.github/switch-test/run.ps1
         env:
           ONLY_LAST_GROUP: ${{ contains(github.event.head_commit.message, '[rest]') }}
+          ONLY_BROWSER: ${{ contains(github.event.head_commit.message, '[browser]') }}
       - name: Other commands
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[browser]') }}
         shell: pwsh
         run: ./.github/switch-test/commands.ps1
       - name: Open the WinUI app
-        if: always()
+        if: ${{ always() && !contains(github.event.head_commit.message, '[browser]') }}
         shell: powershell
         run: |
           dotnet publish src/Tweaker.WinUI -c Release -r ${{ matrix.rid }} -p:Platform=${{ matrix.rid == 'win-arm64' && 'ARM64' || 'x64' }} -o out-winui

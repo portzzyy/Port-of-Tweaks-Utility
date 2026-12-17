@@ -48,6 +48,9 @@ $seen = [Collections.Generic.HashSet[string]]::new()
 # "[rest]" in the commit message: only the last group, which a slow machine doesn't reach within the time limit.
 if ($env:ONLY_LAST_GROUP -eq 'true') { $rows = @($rows | Where-Object { $_.Id -match '^(network|net|device|devices|service|services|security|update)\.' }) }
 
+# "[browser]" in the commit message: only the browser switches, for a quick check of new ones.
+if ($env:ONLY_BROWSER -eq 'true') { $rows = @($rows | Where-Object { $_.Id -match '^(browser|debloat\.edge|debloat\.chrome)' }) }
+
 foreach ($row in $rows) {
     if ($row.State -notin 'Optional', 'Recommended') { Add-Result $row "not-flipped-$($row.State)" $row.Now; continue }
     $arguments = @('apply', $row.Id)
