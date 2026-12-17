@@ -103,7 +103,14 @@ public sealed class InterruptAffinityProvider : ISettingProvider
     {
         using var k = Registry.LocalMachine.OpenSubKey(Key(target));
         var policy = k?.GetValue("DevicePolicy") as int?;
-        var bytes = k?.GetValue("AssignmentSetOverride") as byte[];
+        // Other tools write this as a number; reading it too means Undo puts it back instead of losing it.
+        var bytes = k?.GetValue("AssignmentSetOverride") switch
+        {
+            byte[] b => b,
+            int n => BitConverter.GetBytes(n),
+            long n => BitConverter.GetBytes(n),
+            _ => null,
+        };
         if (policy is null && bytes is null) return SettingValue.Absent;
         ulong mask = 0;
         if (bytes is { Length: > 0 })
