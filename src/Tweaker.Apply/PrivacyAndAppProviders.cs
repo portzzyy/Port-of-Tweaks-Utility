@@ -268,7 +268,7 @@ public sealed partial class AppxPackageProvider : ISettingProvider
         return target.Id;
     }
 
-    private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    private static string Quote(string s) => Tweaker.Core.PowerShellText.Quote(s);
 
     // One listing of installed apps answers every debloat row (instead of one PowerShell per app).
     private static readonly ReadCache Installed = new(() => ReadCache.Parse(

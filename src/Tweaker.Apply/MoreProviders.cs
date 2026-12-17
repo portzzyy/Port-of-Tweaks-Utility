@@ -85,7 +85,7 @@ public sealed class NetAdapterAdvancedProvider : ISettingProvider
 {
     public string Kind => "net.advanced";
 
-    private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    private static string Quote(string s) => Tweaker.Core.PowerShellText.Quote(s);
 
     private static string Keyword(TweakDefinition t)
     {

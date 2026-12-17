@@ -12,7 +12,7 @@ public sealed class NetAdapterPropertyProvider : ISettingProvider
     public string Kind => "net.property";
     public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
 
-    private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    private static string Quote(string s) => Tweaker.Core.PowerShellText.Quote(s);
 
     public SettingValue Read(TweakDefinition t, TweakTarget target)
     {
@@ -45,7 +45,7 @@ public sealed class DnsServersProvider : ISettingProvider
     public string Kind => "net.dns";
     public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
 
-    private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    private static string Quote(string s) => Tweaker.Core.PowerShellText.Quote(s);
 
     private static string Alias(TweakTarget target) =>
         NetIds.IsAlias(target.Id) ? target.Id : throw new InvalidOperationException("Bad adapter name.");

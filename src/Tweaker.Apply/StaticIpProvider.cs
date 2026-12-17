@@ -11,7 +11,7 @@ public sealed class StaticIpProvider : ISettingProvider
     public string Kind => "net.ipv4";
     public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
 
-    private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    private static string Quote(string s) => Tweaker.Core.PowerShellText.Quote(s);
 
     private static string Alias(TweakTarget target) =>
         NetIds.IsAlias(target.Id) ? target.Id : throw new InvalidOperationException("Bad adapter name.");

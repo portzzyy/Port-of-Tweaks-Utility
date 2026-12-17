@@ -13,7 +13,7 @@ public sealed class TcpNagleProvider : ISettingProvider
     public string Kind => "tcp.nagle";
     public bool RequiresAdmin(TweakDefinition t, TweakTarget target) => true;
 
-    private static string Quote(string s) => "'" + s.Replace("'", "''") + "'";
+    private static string Quote(string s) => Tweaker.Core.PowerShellText.Quote(s);
 
     private static string KeyScript(TweakTarget target)
     {
