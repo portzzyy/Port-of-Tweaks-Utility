@@ -43,6 +43,26 @@
             <Style x:Key="CardOnStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
                 <Setter Property="BorderBrush" Value="{ThemeResource AccentFillColorDefaultBrush}" />
             </Style>
+            <Style x:Key="GroupBox" TargetType="StackPanel">
+                <Setter Property="Padding" Value="8,4,8,4" />
+                <Setter Property="Margin" Value="0,0,0,12" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Background" Value="{ThemeResource PortBackBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource PortStrokeBrush}" />
+            </Style>
+            <Style x:Key="GroupFrame" TargetType="Border">
+                <Setter Property="Padding" Value="8,8,8,4" />
+                <Setter Property="Margin" Value="0,0,0,12" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Background" Value="{ThemeResource PortBackBrush}" />
+                <Setter Property="BorderBrush" Value="{ThemeResource PortStrokeBrush}" />
+            </Style>
+            <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Foreground" Value="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+            </Style>
             <Style x:Key="SectionText" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
                 <Setter Property="CharacterSpacing" Value="160" />
                 <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />

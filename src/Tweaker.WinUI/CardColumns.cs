@@ -15,6 +15,9 @@ public sealed partial class CardColumns : Panel
     /// <summary>Width from which there are three columns. Pages with long lists of small cards lower it.</summary>
     public double ThreeColumnsFrom { get; set; } = 1150;
 
+    /// <summary>Width from which there are four. Only pages of one-line tiles ask for it.</summary>
+    public double FourColumnsFrom { get; set; } = double.PositiveInfinity;
+
     /// <summary>A nested section takes the whole width. Off where the sections themselves are the cards (Guides).</summary>
     public bool ExpandersSpanAll { get; set; } = true;
 
@@ -34,7 +37,7 @@ public sealed partial class CardColumns : Panel
     /// <summary>Walks the rows once; measures, or places when <paramref name="arrange"/> is set. Returns the height used.</summary>
     private double Layout(double width, bool arrange)
     {
-        var columns = width >= ThreeColumnsFrom ? 3 : width >= TwoColumnsFrom ? 2 : 1;
+        var columns = width >= FourColumnsFrom ? 4 : width >= ThreeColumnsFrom ? 3 : width >= TwoColumnsFrom ? 2 : 1;
         var columnWidth = Math.Max(0, (width - Gap * (columns - 1)) / columns);
         var row = new List<UIElement>();
         double y = 0;

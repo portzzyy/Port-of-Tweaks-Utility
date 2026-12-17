@@ -176,17 +176,18 @@ public sealed partial class MainWindow : Window
                 List.Items.Add(Btn("Open change log folder", () => { OpenFolder(FileJournalStore.DefaultPath); return Task.CompletedTask; }));
                 foreach (var change in changes.OrderByDescending(c => c.StartedAt)) List.Items.Add(ChangeCard(change));
                 if (changes.Count == 0) Note("Nothing has been changed yet.");
+                FrameCards();
                 break;
-            case "dashboard": ShowDashboard(); break;
+            case "dashboard": ShowDashboard(); FrameCards(); break;
             case "hardware": ShowHardware(); break;
             case "running": Load(ShowRunningAsync); break;
-            case "startup": ShowStartup(); break;
+            case "startup": ShowStartup(); FrameCards(); break;
             case "store": ShowStoreApps(); break;
             case "install": Load(ShowAppsAsync); break;
             case "devices": ShowSwitches(); Load(ShowDevicesAsync); return;
             case "network": ShowSwitches(); Load(ShowAdaptersAsync); return;
             case "cleaner": ShowCleaner(); CardsInColumns(); break;
-            case "hosts": ShowHosts(); break;
+            case "hosts": ShowHosts(); FrameCards(); break;
             case "guides": ShowGuides(); break;
             case "report": ShowReport(); break;
             default: ShowSwitches(); break;
@@ -262,7 +263,7 @@ public sealed partial class MainWindow : Window
     private static string Name(TweakRow row) =>
         row.ItemTitle == row.Definition.Title && row.Target.Label.Length > 0 ? $"{row.ItemTitle} ({row.Target.Label})" : row.ItemTitle;
 
-    /// <summary>One line per tweak: its name and its switch. The rest is on hover and behind the info button.</summary>
+    /// <summary>A tweak's name and switch, what it does and what it could break. The full text is on hover and behind the info button.</summary>
     private Border TweakCard(TweakRow row)
     {
         var t = row.Definition;
@@ -275,6 +276,10 @@ public sealed partial class MainWindow : Window
         text.Children.Add(Line(Name(row), "BodyTextBlockStyle"));
         var (label, style) = State(row);
         if (row.State is RowState.Recommended or RowState.Unreadable) text.Children.Add(Line(label, style));
+        if (row.ItemDescription.Length > 0) text.Children.Add(Short(row.ItemDescription, "ChipOff"));
+        // The note every service shares says nothing about what could break, so it stays behind the info button.
+        var risks = t.SideEffects.Where(e => !e.StartsWith("Disabling services frees", StringComparison.Ordinal)).ToList();
+        if (risks.Count > 0) text.Children.Add(Short("Heads up: " + string.Join(" ", risks), "ChipRecommended"));
 
         FrameworkElement? control = null;
         if (ViewingOther) { }

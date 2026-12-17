@@ -79,6 +79,35 @@ public sealed partial class MainWindow
         return button;
     }
 
+    /// <summary>At most two lines of small text; the rest is behind the info button.</summary>
+    private static TextBlock Short(string text, string style)
+    {
+        var line = Line(text, style);
+        line.MaxLines = 2;
+        line.TextTrimming = TextTrimming.CharacterEllipsis;
+        return line;
+    }
+
+    private static TextBlock Trimmed(string text) => new() { Text = text, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+
+    /// <summary>A small picture button for tiles; its name is on hover and read aloud.</summary>
+    private static Button IconBtn(string glyph, string name, Func<Task> click)
+    {
+        var button = Btn("", click);
+        button.Content = new FontIcon { Glyph = glyph, FontSize = 14 };
+        button.Padding = new Thickness(8, 5, 8, 5);
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, name);
+        ToolTipService.SetToolTip(button, name);
+        return button;
+    }
+
+    /// <summary>A framed group with its own heading, so neighbouring groups don't run together. Styles the panel itself: search walks its children.</summary>
+    private static StackPanel Boxed(StackPanel block)
+    {
+        block.Style = (Style)Application.Current.Resources["GroupBox"];
+        return block;
+    }
+
     private static ToggleSwitch Switch(bool on, string name, Func<Task> flipped, string onText = "On", string offText = "Off")
     {
         var toggle = new ToggleSwitch { IsOn = on, MinWidth = 0, OnContent = onText, OffContent = offText };
@@ -103,7 +132,8 @@ public sealed partial class MainWindow
     {
         var q = Search.Text.Trim();
         SearchTopics(q);
-        foreach (var card in List.Items.OfType<Border>().Concat(List.Items.OfType<CardColumns>().SelectMany(c => c.Children.OfType<Border>())))
+        var framed = List.Items.OfType<Border>().Select(b => b.Child).OfType<Panel>().Where(p => p is StackPanel or CardColumns);
+        foreach (var card in List.Items.OfType<Border>().Concat(framed.Concat(List.Items.OfType<CardColumns>()).SelectMany(p => p.Children.OfType<Border>())).ToList())
             if (card.Tag is string s)
                 card.Visibility = q.Length == 0 || s.Contains(q, StringComparison.OrdinalIgnoreCase) ? Visibility.Visible : Visibility.Collapsed;
     }
@@ -200,8 +230,8 @@ public sealed partial class MainWindow
         var columns = new GroupColumns();
         foreach (var section in InventoryView.Sections(_inventory))
         {
-            var block = new StackPanel();
-            var heading = Line(section.Title, "BodyStrongTextBlockStyle");
+            var block = Boxed(new StackPanel());
+            var heading = Line(section.Title, "GroupTitle");
             heading.Margin = new Thickness(2, 6, 0, 4);
             block.Children.Add(heading);
             if (section.Note is { Length: > 0 } note) block.Children.Add(Line(note));
@@ -228,12 +258,14 @@ public sealed partial class MainWindow
         if (version != _pageVersion) return;
         List.Items.Clear();
         List.Items.Add(Btn("Measure again", () => { ShowPage(); return Task.CompletedTask; }));
+        var tiles = new CardColumns { ThreeColumnsFrom = 900 };
+        List.Items.Add(Frame(tiles));
         foreach (var a in apps)
         {
             var memory = (a.MemoryBytes / 1024d / 1024).ToString("N0", CultureInfo.CurrentCulture);
             var buttons = new List<UIElement>();
-            if (a.Path is { Length: > 0 } path) buttons.Add(Btn("Open location", () => { OpenFileLocation(path); return Task.CompletedTask; }));
-            if (!a.IsProtected) buttons.Add(Btn("End task", async () =>
+            if (a.Path is { Length: > 0 } path) buttons.Add(IconBtn("\uE8B7", $"Open the folder of {a.Name}", () => { OpenFileLocation(path); return Task.CompletedTask; }));
+            if (!a.IsProtected) buttons.Add(Btn("End", async () =>
                 {
                     if (!await AskAsync($"End {a.Name}?", "Anything unsaved in that app is lost.", "End task")) return;
                     var (ended, failed) = await Task.Run(() => RunningApps.End(a));
@@ -243,9 +275,18 @@ public sealed partial class MainWindow
                 }));
             var startsWithWindows = a.Path is not null && (_inventory?.StartupEntries ?? [])
                 .Any(e => string.Equals(StartupCommand.ExecutablePath(e.Command), a.Path, StringComparison.OrdinalIgnoreCase));
-            Item($"{a.Name} {a.ProcessName}", WithIcon(FileIcon(a.Path), Text(a.Name,
-                $"{a.ProcessName}.exe · {a.CpuPercent:0.0}% processor · {memory} MB", startsWithWindows ? "Starts with Windows" : "", a.Note ?? "")),
-                Row([.. buttons]));
+            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var label = string.IsNullOrWhiteSpace(a.Name) ? a.ProcessName : a.Name;
+            text.Children.Add(Trimmed(label));
+            var use = Trimmed($"{a.CpuPercent:0.0}% · {memory} MB{(startsWithWindows ? " · at startup" : "")}");
+            use.Style = (Style)Application.Current.Resources["ChipOff"];
+            text.Children.Add(use);
+            var icon = FileIcon(a.Path);
+            icon.Width = icon.Height = 22;
+            var card = Card(WithIcon(icon, text), Row([.. buttons]));
+            card.Tag = $"{a.Name} {a.ProcessName}";
+            ToolTipService.SetToolTip(card, $"{a.ProcessName}.exe{(a.Note is { Length: > 0 } n ? "\n" + n : "")}");
+            tiles.Children.Add(card);
         }
         ApplySearch();
     }
@@ -349,19 +390,18 @@ public sealed partial class MainWindow
                 return ChangeAsync($"Remove {chosen.Count} apps", string.Join("\n", chosen.Select(c => "• " + c.Title)) + "\n\nRemoved for your account only.", "Remove",
                     report => chosen.Select(c => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(c.Name, c.Title), _inventory!, report).Success).ToList().All(ok => ok));
             })));
-        // Three across, one line each; the package name is on hover.
-        var tiles = new CardColumns { ThreeColumnsFrom = 900 };
-        List.Items.Add(tiles);
+        // Four across, one line each; the package name and where it came from are on hover.
+        var tiles = new CardColumns { ThreeColumnsFrom = 760, FourColumnsFrom = 1000 };
+        List.Items.Add(Frame(tiles));
         foreach (var a in removable.OrderBy(a => a.DisplayName ?? a.Name, StringComparer.OrdinalIgnoreCase))
         {
             var title = string.IsNullOrWhiteSpace(a.DisplayName) ? a.Name : a.DisplayName!;
-            var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            text.Children.Add(new TextBlock { Text = title, TextTrimming = TextTrimming.CharacterEllipsis });
-            if (preinstalled.ContainsKey(a.Name)) text.Children.Add(Line("Came with Windows"));
-            var card = Card(text, Row(Tick(title, _pickedStore, a.Name), Btn("Remove", () => ChangeAsync($"Remove {title}", "Removed for your account only.", "Remove",
+            // Without a friendly name, drop the maker's prefix so the part that differs fits.
+            var shown = title != a.Name ? title : a.Name.Replace("MicrosoftWindows.", "").Replace("Microsoft.", "");
+            var card = Card(Trimmed(shown), Row(Tick(title, _pickedStore, a.Name), IconBtn("\uE74D", $"Remove {title}", () => ChangeAsync($"Remove {title}", "Removed for your account only.", "Remove",
                 report => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(a.Name, title), _inventory!, report).Success))));
             card.Tag = $"{title} {a.Name}";
-            ToolTipService.SetToolTip(card, a.Name);
+            ToolTipService.SetToolTip(card, preinstalled.ContainsKey(a.Name) ? $"{a.Name}\nCame with Windows" : a.Name);
             tiles.Children.Add(card);
         }
 
@@ -475,7 +515,7 @@ public sealed partial class MainWindow
         List.Items.Add(columns);
         foreach (var group in catalog.GroupBy(a => a.Category))
         {
-            var title = Line(group.Key, "BodyStrongTextBlockStyle");
+            var title = Line(group.Key, "GroupTitle");
             title.VerticalAlignment = VerticalAlignment.Center;
             var all = new HyperlinkButton { Content = "Select all", Padding = new Thickness(6, 2, 6, 2) };
             Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(all, $"Select all {group.Key}");
@@ -487,7 +527,7 @@ public sealed partial class MainWindow
             foreach (var a in group.OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase))
                 tiles.Children.Add(AppTile(a, winget, _installedApps.Contains(a.Id)));
 
-            var block = new StackPanel();
+            var block = Boxed(new StackPanel());
             block.Children.Add(heading);
             block.Children.Add(tiles);
             columns.Children.Add(block);
@@ -527,6 +567,8 @@ public sealed partial class MainWindow
         List.Items.Clear();
         Note("Changes here need a restart and can be undone on the Changes page.");
         Heading2("Interrupts");
+        Note("MSI mode changes how a device signals the processor. Priority and CPUs set how urgently its signals are handled, and on which cores. " +
+             "Heads up: a wrong choice can stop the device working or add stutter, so change one thing at a time and test.");
         foreach (var d in pci)
         {
             var msi = d.MsiSupported == true;
@@ -535,10 +577,7 @@ public sealed partial class MainWindow
 
             var priority = Choice($"Priority for {d.Name}", ["Default priority", "Low", "Normal", "High"], d.DevicePriority is int p and >= 1 and <= 3 ? p : 0,
                 i => DeviceChange(d.InstanceId, d.Name, "device.interrupt-priority", i == 0 ? SettingValue.Absent : SettingValue.Of(i.ToString()), "Interrupt priority"));
-            var single = d.DevicePolicy == 4 && d.AffinityMask is { } m && ulong.PopCount(m) == 1 ? (int)ulong.TrailingZeroCount(m) : -1;
-            var cpus = Enumerable.Range(0, Math.Min(Environment.ProcessorCount, 64)).Select(i => $"CPU {i}").Prepend("Windows picks the CPU").ToList();
-            var core = Choice($"CPU for {d.Name}", cpus, single + 1,
-                i => DeviceChange(d.InstanceId, d.Name, "device.interrupt-affinity", i == 0 ? SettingValue.Absent : SettingValue.Of($"4:{1UL << (i - 1):x}"), "Interrupt CPU"));
+            var core = CorePicker(d);
             text.Children.Add(Row(priority, core));
 
             Item($"{d.Name} {d.PnpClass}", text, Switch(msi, $"MSI mode for {d.Name}",
@@ -552,6 +591,58 @@ public sealed partial class MainWindow
         ApplySearch();
     }
 
+    /// <summary>Tick any mix of CPUs for a device's interrupts, or hand the choice back to Windows.</summary>
+    private DropDownButton CorePicker(PciDevice d)
+    {
+        var count = Math.Min(Environment.ProcessorCount, 64);
+        var current = d.DevicePolicy == 4 ? d.AffinityMask ?? 0 : 0;
+        var grid = new Grid { ColumnSpacing = 8 };
+        for (var c = 0; c < 4; c++) grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var boxes = new List<CheckBox>();
+        for (var i = 0; i < count; i++)
+        {
+            if (i % 4 == 0) grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var box = new CheckBox { Content = $"CPU {i}", MinWidth = 80, IsChecked = (current & (1UL << i)) != 0 };
+            Grid.SetRow(box, i / 4);
+            Grid.SetColumn(box, i % 4);
+            grid.Children.Add(box);
+            boxes.Add(box);
+        }
+
+        var flyout = new Flyout();
+        Task Set(SettingValue value)
+        {
+            flyout.Hide();
+            return DeviceChange(d.InstanceId, d.Name, "device.interrupt-affinity", value, "Interrupt CPUs");
+        }
+        var apply = Btn("Apply", () =>
+        {
+            ulong mask = 0;
+            for (var i = 0; i < boxes.Count; i++)
+                if (boxes[i].IsChecked == true) mask |= 1UL << i;
+            if (mask == 0) { flyout.Hide(); Show(InfoBarSeverity.Warning, "No CPU ticked", "Tick at least one, or press Windows picks."); return Task.CompletedTask; }
+            return Set(SettingValue.Of($"4:{mask:x}"));
+        });
+
+        var panel = new StackPanel { Spacing = 8 };
+        panel.Children.Add(new ScrollViewer { Content = grid, MaxHeight = 320 });
+        panel.Children.Add(Row(apply,
+            Btn("All", () => { boxes.ForEach(b => b.IsChecked = true); return Task.CompletedTask; }),
+            Btn("None", () => { boxes.ForEach(b => b.IsChecked = false); return Task.CompletedTask; }),
+            Btn("Windows picks", () => Set(SettingValue.Absent))));
+        flyout.Content = panel;
+        // Without this the flyout is capped narrower than four columns of boxes.
+        var wide = new Style(typeof(FlyoutPresenter));
+        wide.Setters.Add(new Setter(FrameworkElement.MaxWidthProperty, 520d));
+        flyout.FlyoutPresenterStyle = wide;
+
+        var cores = Enumerable.Range(0, count).Where(i => (current & (1UL << i)) != 0).ToList();
+        var label = cores.Count == 0 ? "Windows picks the CPU" : cores.Count == count ? "All CPUs" : cores.Count <= 4 ? $"CPU {string.Join(", ", cores)}" : $"{cores.Count} CPUs";
+        var button = new DropDownButton { Content = label, Flyout = flyout, MinWidth = 140 };
+        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, $"CPUs for {d.Name}: {label}");
+        return button;
+    }
+
     /// <summary>Puts each run of cards side by side, so a long page scrolls half as far.</summary>
     private void CardsInColumns()
     {
@@ -563,6 +654,25 @@ public sealed partial class MainWindow
             if (columns is null) List.Items.Insert(i, columns = new CardColumns());
             else i--;
             columns.Children.Add(card);
+        }
+        for (var i = 0; i < List.Items.Count; i++)
+            if (List.Items[i] is CardColumns run) { List.Items.RemoveAt(i); List.Items.Insert(i, Frame(run)); }
+    }
+
+    /// <summary>The same frame the named groups have, so every page looks alike.</summary>
+    private static Border Frame(Panel content) => new() { Child = content, Style = (Style)Application.Current.Resources["GroupFrame"] };
+
+    /// <summary>Frames each run of full-width cards, for lists that read better one per line.</summary>
+    private void FrameCards()
+    {
+        StackPanel? stack = null;
+        for (var i = 0; i < List.Items.Count; i++)
+        {
+            if (List.Items[i] is not Border { Child: Grid } card) { stack = null; continue; }
+            List.Items.RemoveAt(i);
+            if (stack is null) List.Items.Insert(i, Frame(stack = new StackPanel()));
+            else i--;
+            stack.Children.Add(card);
         }
     }
 
