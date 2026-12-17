@@ -37,6 +37,7 @@ public static class SettingHelp
         ("Roaming", "How eagerly Wi-Fi hops to a stronger access point. Low avoids mid-game hops if you don't move."),
         ("Transmit Power", "Wi-Fi signal strength from this PC. Highest helps weak signals."),
         ("MIMO", "Saves power by using fewer Wi-Fi antennas. Off keeps them all working."),
+        ("channel bandwidth", "How wide a slice of the airwaves this Wi-Fi band uses. Wider is faster but picks up more interference."),
         ("Channel Width", "How wide a slice of the airwaves Wi-Fi uses. Wider is faster but picks up more interference."),
         ("Throughput Booster", "Sends Wi-Fi data in bursts for speed. It can be unfair to other devices and add delay."),
         ("Packet Coalescing", "Holds back some incoming packets to save power. It can add a little delay."),
