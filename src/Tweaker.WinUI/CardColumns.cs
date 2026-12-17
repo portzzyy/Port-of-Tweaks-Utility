@@ -68,6 +68,45 @@ public sealed partial class CardColumns : Panel
     }
 }
 
+/// <summary>Groups in two or three columns, each under the shortest one so far. Nothing moves when a group grows.</summary>
+public sealed partial class GroupColumns : Panel
+{
+    private const double Gap = 16;
+
+    /// <summary>Deal the groups left, right, left, right instead, so each keeps its side.</summary>
+    public bool Alternate { get; set; }
+
+    public int MaxColumns { get; set; } = 3;
+
+    protected override Size MeasureOverride(Size availableSize)
+    {
+        var width = double.IsInfinity(availableSize.Width) ? 700 : availableSize.Width;
+        return new Size(width, Layout(width, false));
+    }
+
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        Layout(finalSize.Width, true);
+        return finalSize;
+    }
+
+    private double Layout(double width, bool arrange)
+    {
+        var count = Math.Min(MaxColumns, width >= 1100 && !Alternate ? 3 : width >= 640 ? 2 : 1);
+        var columnWidth = Math.Max(0, (width - Gap * (count - 1)) / count);
+        var heights = new double[count];
+        var n = 0;
+        foreach (var child in Children.Where(c => c.Visibility == Visibility.Visible))
+        {
+            if (!arrange) child.Measure(new Size(columnWidth, double.PositiveInfinity));
+            var column = Alternate ? n++ % count : Array.IndexOf(heights, heights.Min());
+            if (arrange) child.Arrange(new Rect(column * (columnWidth + Gap), heights[column], columnWidth, child.DesiredSize.Height));
+            heights[column] += child.DesiredSize.Height;
+        }
+        return heights.Max();
+    }
+}
+
 /// <summary>Buttons side by side that move to the next line when the window is too narrow, so none is cut off.</summary>
 public sealed partial class WrapRow : Panel
 {
