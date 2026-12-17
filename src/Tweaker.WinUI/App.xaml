@@ -11,6 +11,9 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="PortBackBrush" Color="#15171B" />
+                    <SolidColorBrush x:Key="PortFrameBrush" Color="#15171B" />
+                    <CornerRadius x:Key="PortCorner">6</CornerRadius>
+                    <CornerRadius x:Key="PortGroupCorner">10</CornerRadius>
                     <SolidColorBrush x:Key="PortCardBrush" Color="#1B1E23" />
                     <SolidColorBrush x:Key="PortStrokeBrush" Color="#31353D" />
                     <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#15171B" />
@@ -21,6 +24,9 @@
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="PortBackBrush" Color="#F3F3F5" />
+                    <SolidColorBrush x:Key="PortFrameBrush" Color="#F3F3F5" />
+                    <CornerRadius x:Key="PortCorner">6</CornerRadius>
+                    <CornerRadius x:Key="PortGroupCorner">10</CornerRadius>
                     <SolidColorBrush x:Key="PortCardBrush" Color="#FFFFFF" />
                     <SolidColorBrush x:Key="PortStrokeBrush" Color="#D5D7DD" />
                     <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="#F3F3F5" />
@@ -36,7 +42,7 @@
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Padding" Value="12,2" />
                 <Setter Property="Margin" Value="0,0,0,4" />
-                <Setter Property="CornerRadius" Value="6" />
+                <Setter Property="CornerRadius" Value="{ThemeResource PortCorner}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="Background" Value="{ThemeResource PortCardBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource PortStrokeBrush}" />
@@ -48,17 +54,17 @@
             <Style x:Key="GroupBox" TargetType="StackPanel">
                 <Setter Property="Padding" Value="8,4,8,4" />
                 <Setter Property="Margin" Value="0,0,0,12" />
-                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="CornerRadius" Value="{ThemeResource PortGroupCorner}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="Background" Value="{ThemeResource PortBackBrush}" />
+                <Setter Property="Background" Value="{ThemeResource PortFrameBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource PortStrokeBrush}" />
             </Style>
             <Style x:Key="GroupFrame" TargetType="Border">
                 <Setter Property="Padding" Value="8,8,8,4" />
                 <Setter Property="Margin" Value="0,0,0,12" />
-                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="CornerRadius" Value="{ThemeResource PortGroupCorner}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="Background" Value="{ThemeResource PortBackBrush}" />
+                <Setter Property="Background" Value="{ThemeResource PortFrameBrush}" />
                 <Setter Property="BorderBrush" Value="{ThemeResource PortStrokeBrush}" />
             </Style>
             <Style x:Key="GroupTitle" TargetType="TextBlock" BasedOn="{StaticResource BodyStrongTextBlockStyle}">

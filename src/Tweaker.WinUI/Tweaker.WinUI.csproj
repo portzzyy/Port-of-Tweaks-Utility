@@ -36,6 +36,7 @@
 
   <ItemGroup>
     <Content Include="app.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="art.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\icon\PortOfTweaksUtil-icon-128.png" Link="port.png" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\assets\appicons\*.png" Link="appicons\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

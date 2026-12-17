@@ -513,11 +513,12 @@ public sealed partial class MainWindow
         AddOption("Files", "Everything stays on this PC. Nothing is sent online.", Row(
             Btn("Open logs", () => { OpenFolder(AppPaths.LogFolder); return Task.CompletedTask; }),
             Btn("Open change log", () => { OpenFolder(FileJournalStore.DefaultPath); return Task.CompletedTask; })));
-        AddOption("Reset options", "Theme, colour, animation and scanning go back to the start. Windows is not touched.", Btn("Reset", async () =>
+        AddOption("Reset options", "Theme, colour, background, animation and scanning go back to the start. Windows is not touched.", Btn("Reset", async () =>
         {
             if (!await AskAsync("Reset the app's options?", "The app restarts to apply the colour.", "Reset")) return;
             (_settings.SkipIntro, _settings.ScanOnLaunch, _settings.DarkMode, _settings.RiskTolerance) = (false, true, true, 0);
             _settings.Background = null;
+            (_settings.BackgroundPicture, _settings.PictureDim, _settings.SquareCorners, _settings.IconArt) = (false, 70, false, true);
             _settings.Save();
             ApplyTheme();
             SaveAccent(UserSettings.PortAccent);

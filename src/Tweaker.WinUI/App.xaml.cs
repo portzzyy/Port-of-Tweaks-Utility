@@ -18,11 +18,24 @@ public partial class App : Application
         };
     }
 
+    /// <summary>Called before anything is drawn, so every card picks the square corners up.</summary>
+    private void SquareCorners()
+    {
+        var square = new CornerRadius(0);
+        Resources["ControlCornerRadius"] = Resources["OverlayCornerRadius"] = square;
+        foreach (var name in new[] { "Dark", "Light" })
+        {
+            var theme = (ResourceDictionary)Resources.ThemeDictionaries[name];
+            theme["PortCorner"] = theme["PortGroupCorner"] = square;
+        }
+    }
+
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         var settings = UserSettings.Load(); // colours are set before any control is built
         Accent.Apply(settings.Accent);
         Palette.Apply(settings.Theme);
+        if (settings.SquareCorners) SquareCorners();
         try
         {
             _window = new MainWindow();

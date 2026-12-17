@@ -48,6 +48,7 @@ internal static class Palette
         var theme = (ResourceDictionary)Application.Current.Resources.ThemeDictionaries[light ? "Light" : "Dark"];
         void Set(string key, Color color) => ((SolidColorBrush)theme[key]).Color = color;
         Set("PortBackBrush", back);
+        Set("PortFrameBrush", back);
         Set("PortCardBrush", card);
         Set("PortStrokeBrush", line);
         Card = (SolidColorBrush)theme["PortCardBrush"];

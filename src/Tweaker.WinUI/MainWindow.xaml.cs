@@ -49,6 +49,7 @@ public sealed partial class MainWindow : Window
         ApplyTheme();
         Root.Loaded += async (_, _) =>
         {
+            await ShowPictureAsync();
             await ThemeIconAsync();
             RemoveContentLayer(Nav);
             PlaySplash();
@@ -452,6 +453,7 @@ public sealed partial class MainWindow : Window
     private void ShowOptions()
     {
         AddThemeOption();
+        AddLookOption();
 
         var swatches = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Margin = new Thickness(0, 8, 0, 0) };
         foreach (var hex in UserSettings.AccentPresets.Prepend(UserSettings.PortAccent))
@@ -491,7 +493,15 @@ public sealed partial class MainWindow : Window
         accentText.Children.Add(new Button { Content = "Custom colour", Flyout = flyout, Margin = new Thickness(0, 12, 0, 0) });
         List.Items.Add(Card(accentText, null));
         AddMoreOptions();
-        CardsInColumns();
+        // Each card keeps its own height, packed under the shorter column, so none is stretched to match a tall neighbour.
+        var columns = new GroupColumns { MaxColumns = 2 };
+        foreach (var card in List.Items.OfType<Border>().ToList())
+        {
+            List.Items.Remove(card);
+            card.Margin = new Thickness(0, 0, 0, 8);
+            columns.Children.Add(card);
+        }
+        List.Items.Add(Frame(columns));
     }
 
     private void AddThemeOption()

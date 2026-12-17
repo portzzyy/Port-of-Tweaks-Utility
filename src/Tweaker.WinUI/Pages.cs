@@ -446,7 +446,9 @@ public sealed partial class MainWindow
         {
             var title = string.IsNullOrWhiteSpace(a.DisplayName) ? a.Name : a.DisplayName!;
             // Without a friendly name, drop the maker's prefix so the part that differs fits.
-            var shown = title != a.Name ? title : a.Name.Replace("MicrosoftWindows.", "").Replace("Microsoft.", "");
+            var shown = title != a.Name ? title : System.Text.RegularExpressions.Regex.Replace(
+                a.Name.Replace("MicrosoftWindows.", "").Replace("Microsoft.", "").Replace('.', ' '),
+                "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " "); // "AV1VideoExtension" reads "AV1 Video Extension"
             var card = Card(Trimmed(shown), Row(Tick(title, _pickedStore, a.Name), IconBtn("\uE74D", $"Remove {title}", () => ChangeAsync($"Remove {title}", "Removed for your account only.", "Remove",
                 report => _engine.Apply(Def("debloat.remove-app"), new TweakTarget(a.Name, title), _inventory!, report).Success))));
             card.Tag = $"{title} {a.Name}";

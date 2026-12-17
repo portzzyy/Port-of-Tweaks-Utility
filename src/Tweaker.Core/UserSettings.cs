@@ -35,6 +35,20 @@ public sealed class UserSettings
     /// <summary>Accent colour as #RRGGBB.</summary>
     public string Accent { get; set; } = StartingAccent;
 
+    /// <summary>A picture of the user's own sits behind the pages. The app keeps its own copy.</summary>
+    public bool BackgroundPicture { get; set; }
+
+    /// <summary>How much of the theme colour lies over the picture, in percent, so text stays readable.</summary>
+    public int PictureDim { get; set; } = 70;
+
+    public bool SquareCorners { get; set; }
+
+    /// <summary>The icon's line art, faint, behind the pages. A chosen picture takes its place.</summary>
+    public bool IconArt { get; set; } = true;
+
+    /// <summary>Always this one file: a path read from settings could point an administrator at anything.</summary>
+    public static string PictureFile => Path.Combine(Product.DataFolder, "background.img");
+
     /// <summary>Scan automatically when the app opens (after the intro, or straight away if the intro is skipped).</summary>
     public bool ScanOnLaunch { get; set; } = true;
 
