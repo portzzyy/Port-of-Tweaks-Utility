@@ -5,12 +5,12 @@ using Windows.Foundation;
 namespace Tweaker.WinUI;
 
 /// <summary>
-/// Cards side by side in two columns, or one column in a narrow window. Hidden cards leave no gap, and a
+/// Cards side by side in two columns (three in a wide window, one in a narrow one). Hidden cards leave no gap, and a
 /// nested section (an Expander) takes the whole width.
 /// </summary>
 public sealed partial class CardColumns : Panel
 {
-    private const double Gap = 10, TwoColumnsFrom = 700;
+    private const double Gap = 10, TwoColumnsFrom = 700, ThreeColumnsFrom = 1150;
 
     protected override Size MeasureOverride(Size availableSize) => new(Finite(availableSize.Width), Layout(Finite(availableSize.Width), false));
 
@@ -25,7 +25,7 @@ public sealed partial class CardColumns : Panel
     /// <summary>Walks the rows once; measures, or places when <paramref name="arrange"/> is set. Returns the height used.</summary>
     private double Layout(double width, bool arrange)
     {
-        var columns = width >= TwoColumnsFrom ? 2 : 1;
+        var columns = width >= ThreeColumnsFrom ? 3 : width >= TwoColumnsFrom ? 2 : 1;
         var columnWidth = Math.Max(0, (width - Gap * (columns - 1)) / columns);
         var row = new List<UIElement>();
         double y = 0;

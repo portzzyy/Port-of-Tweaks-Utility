@@ -60,6 +60,26 @@ public sealed partial class MainWindow
         return i >= 0 ? i : WindowsHeadings.Length - 1;
     }
 
+    /// <summary>The services list is long, so it is split by what each service is for. The words are service names.</summary>
+    private static readonly (string Topic, string[] Names)[] ServiceTopics =
+    [
+        ("Xbox and Game Pass", ["XblAuthManager", "XblGameSave", "XboxNetApiSvc", "XboxGipSvc"]),
+        ("Data collection and diagnostics", ["DiagTrack", "dmwappushservice", "WerSvc", "wisvc", "PcaSvc", "lfsvc"]),
+        ("Speed and indexing", ["SysMain", "WSearch", "TrkWks"]),
+        ("Remote access", ["TermService", "SessionEnv", "UmRdpService", "RemoteAccess", "WinRM", "RemoteRegistry"]),
+        ("Network and sharing", ["WebClient", "SSDPSRV", "upnphost", "lltdsvc", "ALG", "AJRouter", "icssvc", "DusmSvc", "WFDSConMgrSvc", "CscService", "WMPNetworkSvc"]),
+        ("Printing, phone and devices", ["Spooler", "Fax", "stisvc", "PhoneSvc", "SmsRouter", "TapiSrv", "bthserv", "WbioSrvc", "SCardSvr", "SEMgrSvc", "FrameServer", "MixedRealityOpenXRSvc", "TabletInputService"]),
+        ("Other services", []),
+    ];
+
+    private static string Topic(TweakRow row)
+    {
+        if (row.Definition.Target != "service") return Topic(row.Definition);
+        foreach (var (topic, names) in ServiceTopics)
+            if (names.Length == 0 || names.Contains(row.Target.Id, StringComparer.OrdinalIgnoreCase)) return topic;
+        return "Other services";
+    }
+
     private static string Topic(TweakDefinition t)
     {
         var table = t.Section switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => null };
@@ -81,8 +101,8 @@ public sealed partial class MainWindow
     private void AddTopics(IReadOnlyList<TweakRow> rows, Func<TweakRow, bool> actionable)
     {
         var table = Page switch { "windows" => WindowsTopics, "privacy" => PrivacyTopics, "power" => PowerTopics, _ => [] };
-        var order = table.Select(x => x.Topic).ToList();
-        var groups = rows.GroupBy(r => Topic(r.Definition))
+        var order = Page == "services" ? ServiceTopics.Select(x => x.Topic).ToList() : table.Select(x => x.Topic).ToList();
+        var groups = rows.GroupBy(r => Topic(r))
             .OrderBy(g => HeadingIndex(g.Key))
             .ThenBy(g => order.IndexOf(g.Key) is var i && i >= 0 ? i : int.MaxValue)
             .ToList();
