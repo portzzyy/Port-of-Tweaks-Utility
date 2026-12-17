@@ -266,7 +266,7 @@ public sealed partial class MainWindow
         if (version != _pageVersion) return;
         List.Items.Clear();
         List.Items.Add(Btn("Measure again", () => { ShowPage(); return Task.CompletedTask; }));
-        var tiles = new CardColumns { ThreeColumnsFrom = 900 };
+        var tiles = new CardColumns { ThreeColumnsFrom = 900, Uniform = true };
         List.Items.Add(Frame(tiles));
         foreach (var a in apps)
         {
@@ -292,6 +292,7 @@ public sealed partial class MainWindow
             var use = Trimmed($"{a.CpuPercent:0.0}% · {memory} MB{(startsWithWindows ? " · at startup" : "")}");
             use.Style = (Style)Application.Current.Resources["ChipOff"];
             use.FontSize = 14;
+            use.TextWrapping = TextWrapping.NoWrap; // one line, so every tile is the same height
             text.Children.Add(use);
             var icon = FileIcon(a.Path);
             icon.Width = icon.Height = 28;
@@ -310,7 +311,7 @@ public sealed partial class MainWindow
     {
         var cards = List.Items.OfType<Border>().Where(b => b.Child is Grid).ToList();
         if (cards.Count == 0) return;
-        var lines = new CardColumns { OneColumn = true, MaxFilledRow = 140 };
+        var lines = new CardColumns { OneColumn = true, MaxFilledRow = 140, Uniform = true };
         foreach (var card in cards)
         {
             List.Items.Remove(card);

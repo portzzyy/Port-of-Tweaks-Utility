@@ -27,6 +27,9 @@ public sealed partial class CardColumns : Panel
     /// <summary>Set for small tiles: as many columns as fit at this width.</summary>
     public double MinColumnWidth { get; set; }
 
+    /// <summary>Every card as tall as the tallest, not just as tall as its own row.</summary>
+    public bool Uniform { get; set; }
+
     /// <summary>One card per line at any width.</summary>
     public bool OneColumn { get; set; }
 
@@ -56,6 +59,12 @@ public sealed partial class CardColumns : Panel
         var rows = (Children.Count(c => c.Visibility == Visibility.Visible) + columns - 1) / columns;
         // Capped, so a search that leaves two cards doesn't blow them up.
         var shortest = rows > 0 ? Math.Min(MaxFilledRow, Math.Floor(FillHeight / rows)) : 0;
+        if (Uniform)
+            foreach (var child in Children.Where(c => c.Visibility == Visibility.Visible))
+            {
+                if (!arrange) child.Measure(new Size(columnWidth, double.PositiveInfinity));
+                shortest = Math.Max(shortest, child.DesiredSize.Height);
+            }
 
         void Flush()
         {
